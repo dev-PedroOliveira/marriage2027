@@ -1,0 +1,59 @@
+# Regras do Projeto — noiva2026
+
+## Contexto
+Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Baptista** (25, Medicina UERJ), criado por **Pedro** (23) — juntos há **8 anos** (completam **9 anos em 14/04/2027**), com seu cachorrinho **Bento**, rumo ao casamento em **09/08/2027**.
+- **Referência estética:** Editorial minimalista luminoso (DNA ElevenLabs + leveza de casamento de dia), com paleta oficial do casamento como tema padrão: **Branco + Azul Bebê / Azul Clarinho** (`#fbfdff`, `#f0f6fc`, acento `#5b9bd5` / `#89c4f4`, texto azul-marinho profundo `#14243b`) e modo noturno azul-profundo opcional no toggle.
+- **Diferencial interativo:** Dois bonequinhos 2D articulados (*cutout rig*) com física 2D e colisão com elementos da página — **Pedro** (arrastável/arremessável) e **Dra. Luíza** (jaleco + estetoscópio, intocável, que corre para cuidar do Pedro quando ele cai).
+
+## Estado Atual & Stack
+- **Status do repositório:** Passos 1–7 concluídos e aprovados (Hero, Nossa História, Galeria com 74 mídias WebP/MP4, Carta + Waveform, Cápsulas & Planos de 2027, Bonequinhos 2D com Física e PrivacyGate `09082027`); pronto para deploy na Vercel (Passo 8).
+- **Sistema Operacional / Shell:** Windows 10 (build 19045) com **Windows PowerShell 5.1**.
+- **Runtimes detectados:** Node.js `v26.15.0`, npm `11.21.3` (Python não instalado).
+- **Stack definida:**
+  - **Framework:** Next.js (App Router) + React + TypeScript (`strict: true`)
+  - **Estilização:** Tailwind CSS v4 (`@tailwindcss/postcss`) + CSS custom properties para Dark/Light
+  - **Animações / Ícones:** `framer-motion` + `lucide-react`
+  - **Fontes:** `Instrument Serif` (display editorial), `Plus Jakarta Sans` (UI/corpo), `JetBrains Mono` (datas/contador/metadados) via `next/font/google`
+- **Pastas principais:**
+  - `src/app/` — App Router (`layout.tsx`, `page.tsx`, `globals.css`)
+  - `src/components/` — Componentes de UI, seções e (futuramente) engine de física dos bonequinhos
+  - `src/data/` — Conteúdo estruturado e tipado (`couple.ts`)
+  - `public/media/` — Fotos, vídeos e áudio do casal (substituíveis sem mexer em layout)
+  - `public/avatars/` — Sprites 2D articulados do Pedro e da Dra. Luíza
+
+## Roadmap em Passos Atômicos (para execução segura e enxuta)
+1. **Passo 1:** Fundação Next.js + Design System Dark/Light + estrutura `src/data/couple.ts` + página base.
+2. **Passo 2:** Navbar fixa + Hero cinematográfico com contagem regressiva ao vivo (`09.08.2027`) e marcadores `data-ledge`.
+3. **Passo 3:** Ato I ("Ela" — Editorial Luíza) + Ato II (Galeria de Memórias com suporte a foto e vídeo).
+4. **Passo 4:** Ato III (Carta da Virada + Player Waveform estilo ElevenLabs) + Ato IV (Timeline & Cápsulas de 2027 + Metas).
+5. **Passo 5:** Arte 2D dos bonequinhos (Pedro & Dra. Luíza) a partir das fotos reais.
+6. **Passo 6:** Engine de física 2D + interações (Pedro arremessável, Luíza intocável cuidando dele, balões de fala, cena do pedido).
+7. **Passo 7:** Mídia real (fotos, vídeos, carta, áudio) + tela de entrada privada (`09082027`).
+8. **Passo 8:** QA final (Mobile + Desktop), otimização de performance e deploy na Vercel.
+
+## Arquivos-Chave
+- `.agents/HANDOFF.md` — Contrato de passagem de tarefas e relatórios entre Aba 1 (Construtor) e Aba 2 (Executor).
+- `.agents/rules/projeto.md` — Regras e contexto permanente do projeto (este arquivo).
+- `.agents/skills/construtor/SKILL.md` — Procedimento do Agente Construtor (Aba 1).
+- `.agents/skills/executor/SKILL.md` — Procedimento do Agente Executor (Aba 2).
+
+## Regras Técnicas Críticas
+1. **PowerShell 5.1:** Não usar `&&` ou `||` em comandos de terminal; usar `;` e verificar `$LASTEXITCODE` ou `$?`. Preferir cmdlets PowerShell em vez de flags POSIX (`rm -rf`, `grep`, `head`, `tail`).
+2. **Manutenção de contexto:** Sempre que a stack, dependências, scripts ou pastas principais mudarem, atualizar este arquivo para mantê-lo fiel à realidade do repositório.
+3. **Privacidade:** Site com `robots: { index: false, follow: false }` (`noindex`). Não expor tokens, senhas ou dados sensíveis em arquivos versionados ou logs.
+
+## Comandos Obrigatórios de Validação
+Executar em toda entrega (sintaxe PowerShell 5.1):
+- **Typecheck:** `npx tsc --noEmit`
+- **Lint:** `npm run lint`
+- **Build:** `npm run build`
+- **Validação Visual / E2E:** Obrigatória no navegador (`http://localhost:3000`) sempre que houver mudança de UI, testando desktop e mobile.
+
+## Padrão de Git
+- Repositório conectado a `https://github.com/dev-PedroOliveira/marriage2027.git` (branch `main`).
+- Commits atômicos, claros e descritivos (Conventional Commits em PT-BR).
+- **Regra absoluta:** Nunca executar `git commit` ou `git push` sem autorização explícita do usuário.
+
+## Comunicação
+- Responder sempre em **PT-BR**.
+- Ser **direto, conciso e crítico**: não concordar por educação; apontar riscos, inconsistências ou alternativas melhores com honestidade técnica.
