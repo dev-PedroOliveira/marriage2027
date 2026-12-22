@@ -2,136 +2,103 @@
 
 Status: aprovado
 
-> Passos 8 e 9 aceitos em 21/12/2026. Depois do aceite, o Pedro pediu para tirar os vídeos e a senha no servidor; o Construtor já fez e validou. **Não reintroduzir nenhum dos dois** e não redesenhar o site.
+> **Passo 11 auditado e aceito pelo Construtor em 22/12/2026, sem correções.** Próximo: Passo 12, aguardando os desenhos novos do Pedro.
+>
+> Passo 10 aceito em 22/12/2026. O site está no ar em `https://lupemarriage.vercel.app`, com o Blob real funcionando: o Pedro já enviou e publicou foto pelo painel. **Todo push na `main` publica o site.**
 
 ---
 
 ## Contexto & Objetivo
 
-**Passo 10 — Painel de fotos (`/painel`)**
+**Passo 11 — Painel de fotos mais organizado**
 
-O Pedro quer uma tela só dele, usável **pelo celular**, para cada um dos 5 capítulos:
-1. escolher a foto grande e as duas pequenas;
-2. colocar e tirar quantas fotos quiser do álbum;
-3. enviar fotos novas.
+O Pedro gostou do painel, mas quer uma tela melhor organizada, com cara de painel comum, **sem precisar seguir a estética do site**. Ele também não achou como remover fotos: a ação existe, mas fica escondida no menu.
 
-A mudança aparece no site publicado sem commit e sem novo deploy.
+1. Refazer a interface de `/painel` (login e editor).
+2. Deixar a remoção à vista, com lixeira em cada foto.
+3. Permitir apagar do painel também as fotos que vieram com o site.
+4. Permitir agir em várias fotos de uma vez.
 
-**Fora do escopo:** editar textos, legendas ou capítulos; vídeos; bonequinhos (`# FILA`); commit, push e deploy.
-
----
-
-## Decisões de arquitetura
-
-- **Armazenamento:** Vercel Blob, um store **público**, SDK `@vercel/blob`. Sem banco de dados.
-- **Álbum = lista de endereços por capítulo.** A ordem já define tudo: 1ª = grande, 2ª e 3ª = pequenas, resto = álbum.
-- **Nada é sobrescrito.** O Blob pode servir a versão antiga por até 60 s depois de sobrescrever. Por isso, cada salvamento cria um arquivo novo, e a leitura pega o mais recente.
-- **As fotos atuais continuam em `public/media`** e são o álbum inicial, enquanto não houver nada salvo.
-- **Login só no painel.** O site da Luíza não muda. O painel precisa de senha porque fica na internet e permite apagar fotos.
+**Fora do escopo:** o site público, o login (regras e cookie), o envio (`upload.ts` e a rota), arrastar e soltar, textos e legendas, bonequinhos (`# FILA`), commit, push e deploy.
 
 ---
 
-## Especificação / Arquivos
+## Especificação
 
-Ler antes de codar, em `node_modules/next/dist/docs/app/`: `api-reference/functions/updateTag.md`, `api-reference/functions/unstable_cache.md`, `api-reference/functions/cookies.md` e `guides/data-security.md`. Conferir as assinaturas do `@vercel/blob` nos tipos da versão instalada.
+### 1. Fotos originais ocultas (dados)
 
-### 1. Dados
+As originais ficam em `public/media` e não podem ser apagadas pelo painel. "Apagar" uma delas significa **ocultar**.
 
-**`src/data/couple.ts`**: `StoryMedia` ganha `width: number` e `height: number`. O conteúdo atual segue como álbum inicial, com as medidas vindas de `MEDIA_SIZES`.
+- `src/lib/album.ts`: o `Album` ganha a chave reservada `ocultas` (`HIDDEN_KEY`), com endereços de fotos originais.
+- `validateAlbum`: aceita os 5 capítulos **com ou sem** `ocultas`, e devolve sempre a chave (vazia, se faltar). **Os álbuns já publicados não têm essa chave e precisam continuar válidos**, senão o site do Pedro para de atualizar. Em `ocultas`, recusar foto enviada. A regra de não repetir vale para tudo; o limite de 300 conta só os capítulos.
+- `initialAlbum()` inclui `ocultas: []`.
+- `buildChapters` não muda: já ignora chaves que não são capítulos.
+- `storedPhotos` também não muda: uma foto oculta conta como usada e some das guardadas. Conferir que `total` no editor não some as ocultas.
+- `src/lib/album-edit.ts`: funções puras `hidePhotos(album, srcs)` e `restoreHidden(album)` (voltam para as guardadas), e versões para várias fotos de tirar e de mudar de capítulo.
 
-**`src/lib/album.ts`** (novo, sem segredos, usável no cliente e no servidor):
-```ts
-export type Album = Record<string, string[]>; // id do capítulo -> endereços em ordem
-export interface AlbumSnapshot { version: string | null; album: Album }
-```
-- `initialAlbum()`: monta o `Album` a partir de `STORY_CHAPTERS`.
-- `mediaFromSrc(src, chapterTitle)`: foto original mantém `alt`, legenda e medidas de `couple.ts`, mesmo se mudar de capítulo. Foto enviada tem as medidas lidas do próprio nome (`...-1600x1200.jpg`) e `alt` `Foto de Luíza e Pedro — {título do capítulo}`.
-- `buildChapters(album)`: devolve `StoryChapter[]` com textos e `layout` atuais e as fotos do álbum. Ignora endereços desconhecidos ou de fora do projeto.
-- `validateAlbum(value)`: aceita exatamente os 5 ids; cada endereço precisa ser de uma foto original ou de uma foto enviada ao store; sem repetição no álbum inteiro; máximo de 300 fotos.
+### 2. Visual
 
-**`src/lib/album-store.ts`** (novo, `import "server-only"`), com duas implementações da mesma interface (`readLatest`, `save`, `putPhoto`, `listPhotos`, `deletePhoto`):
+- Neutro e funcional: fundo cinza muito claro, painéis brancos, bordas finas, texto quase preto, um azul de destaque e vermelho só para apagar. Só a fonte `Plus Jakarta Sans`, sem serifada.
+- Sempre claro, mesmo que o site esteja no tema escuro. Cores definidas dentro do painel, sem alterar as variáveis de `globals.css`.
+- Ícones do `lucide-react`, sempre com texto ou `aria-label`.
 
-| Modo | Quando | Álbum | Fotos |
-|---|---|---|---|
-| Blob | existe `BLOB_READ_WRITE_TOKEN` | `album/{Date.now()}.json` | `fotos/{uuid}-{L}x{A}.jpg` |
-| Local | `NODE_ENV === "development"` sem o token | `.album-local/{Date.now()}.json` | `public/album-local/{uuid}-{L}x{A}.jpg` |
-| Desligado | produção sem o token | nenhum | nenhum |
+### 3. Organização da tela
 
-- `readLatest`: `list({ prefix: "album/" })`, maior `pathname`, lê o JSON e valida. Sem nenhum salvo, ou no modo desligado, devolve `{ version: null, album: initialAlbum() }`. **Erro de rede deve ser lançado**, nunca trocado pelo álbum inicial: assim a página em cache continua no ar com as fotos certas.
-- `save(album, baseVersion)`: relê a versão mais recente; se for diferente de `baseVersion`, recusa com `conflict`. Depois de gravar, apaga as versões além das 20 mais recentes.
-- Fotos: `access: "public"`, `contentType: "image/jpeg"`, `cacheControlMaxAge` de 1 ano.
-- `deletePhoto`: só fotos enviadas, e só se não estiverem no álbum salvo.
-- Colocar `/.album-local/` e `/public/album-local/` no `.gitignore`.
+**Computador (≥ 1024 px):** duas colunas.
+- **Esquerda, fixa (cerca de 280 px):** os 5 capítulos, cada um com miniatura da foto grande, título e quantidade. Depois de um separador, **"Guardadas"** com a quantidade.
+- **Direita:** o item aberto.
+- **Topo, fixo:** "Fotos do site", situação ("Tudo publicado" ou "Mudanças não publicadas"), "Descartar", "Salvar e publicar", "Ver o site" e "Sair". "Descartar" e "Salvar" ficam desativados sem mudanças.
 
-### 2. Site público
+**Celular:** uma coluna.
+- Topo compacto com título, "Ver o site" e "Sair".
+- Capítulos e "Guardadas" em uma fileira de botões que rola para o lado, com título curto e quantidade. Títulos curtos só para o painel, em uma constante: "O começo", "Oito anos", "Medicina", "Bento", "O lugar".
+- "Descartar" e "Salvar e publicar" em barra fixa embaixo, só quando há mudança.
 
-- **`src/app/page.tsx`**: vira `async`. Lê o álbum por `unstable_cache(readLatest, ["album"], { tags: ["album"], revalidate: 86400 })` e passa `chapters={buildChapters(album)}` para `StorySection`. A rota `/` precisa continuar estática (`○`) no build.
-- **`StorySection.tsx`**: recebe `chapters` por prop. Precisa funcionar com 0, 1, 2 ou 3+ fotos: com 0, mostra só o texto; com 1 pequena, ela não estica para a largura toda.
-- **`MediaTile.tsx`**: usa `item.width` e `item.height`.
-- **`next.config.ts`**: `remotePatterns` com `protocol: "https"`, `hostname: "*.public.blob.vercel-storage.com"`, `pathname: "/fotos/**"`.
-- Nenhum link para `/painel` no site.
+**Capítulo aberto**
+1. Título completo, quantidade e o botão "Adicionar fotos".
+2. **Destaques:** um painel com as três fotos na proporção do site, com etiqueta "Grande", "Pequena 1" e "Pequena 2". No computador, no máximo 420 px de altura, para o álbum aparecer sem rolar muito.
+3. **Álbum:** grade de miniaturas quadradas (3 colunas no celular, 5 ou mais no computador), numeradas na ordem do site.
 
-### 3. Login (`src/lib/painel-auth.ts`, com `server-only`)
+**Guardadas** vira uma tela própria, e não o fim da página. Explicação: "Estas fotos não aparecem no site." Se houver ocultas, um link no fim: "Restaurar fotos apagadas que vieram com o site (N)".
 
-- Variável `PAINEL_SENHA`: uma data escolhida pelo Pedro, guardada só com dígitos (`DDMMAAAA`). Ele já sabe que é uma senha simples; não exigir outra. Comparar só os dígitos do que foi digitado, para aceitar com ou sem barras. Campo com `inputMode="numeric"`. Variável ausente ou sem 8 dígitos: login recusado, com a mensagem "Painel ainda não configurado.".
-- Cookie `noiva2026-painel` = `{expiraEm}.{HMAC-SHA256(PAINEL_SENHA, expiraEm)}`, com `httpOnly`, `sameSite: "strict"`, `secure` em produção, `path: "/"` e validade de 30 dias. Comparar com `timingSafeEqual`. O servidor confere assinatura **e** validade.
-- Senha errada: esperar 1 s e mostrar "Senha incorreta.".
-- **Toda** action e rota do painel chama `requirePainel()` na primeira linha. Conferir só na página não basta.
+### 4. Ações
 
-### 4. Painel (`src/app/painel/`)
+**Em cada foto do capítulo**
+- **Lixeira** visível no canto (sempre no toque; no computador, ao passar o mouse e no foco do teclado). Tira a foto do capítulo na hora, sem perguntar, e mostra "Foto tirada do capítulo. **Desfazer**" por 6 s. Ela vai para as guardadas.
+- Tocar na foto abre o menu atual, reorganizado em grupos: **Destaque** (grande, pequena 1, pequena 2), **Ordem** (antes, depois, começo do álbum, fim do álbum) e **Mais** (mudar de capítulo, tirar do capítulo).
 
-**Servidor**
-- `page.tsx`: sem sessão, mostra o login; com sessão, busca `readLatest()` **sem cache** e `listPhotos()`, e renderiza o editor.
-- `actions.ts`: `entrar`, `sair`, `salvarAlbum(album, baseVersion)` (valida, salva, `updateTag("album")`, devolve a nova versão ou o erro) e `apagarFoto(src)`.
-- `src/app/api/painel/foto/route.ts` (`POST`, uma foto por requisição): exige sessão, no máximo 4 MB, assinatura de arquivo JPEG (`FF D8 FF`) e medidas inteiras de 1 a 1600. Devolve `{ src }`. É rota, e não action, por causa do limite de tamanho das actions.
+**Em cada foto guardada**
+- Tocar abre: "Colocar em…" (escolhe o capítulo) e "Apagar".
+- Foto enviada: "Apagar" pede confirmação ("Não dá para desfazer") e usa `apagarFoto`, com a regra atual de não estar no álbum publicado.
+- Foto original: "Apagar" a coloca em `ocultas`. Entra como mudança a publicar e pode ser desfeita.
 
-**Envio (no navegador)**
-- `<input type="file" accept="image/jpeg,image/png,image/webp" multiple>`. Esse `accept` faz o iPhone converter HEIC para JPEG.
-- Reduzir para no máximo 1600 px no maior lado, respeitando a orientação da foto, e exportar JPEG com qualidade 0,85 pelo canvas. Isso também remove a localização gravada na foto.
-- Enviar até 3 por vez, com progresso ("Enviando 4 de 12"). A falha de uma não cancela as outras; mostrar quais falharam, com "Tentar de novo".
-- Arquivo que o navegador não abre: "Não consegui abrir esta foto. Tente em JPG."
+**Várias de uma vez**
+- Botão "Selecionar" no álbum e nas guardadas. As fotos passam a marcar e desmarcar, e uma barra mostra "N selecionadas" com as ações: no álbum, "Mudar de capítulo" e "Tirar"; nas guardadas, "Colocar em…" e "Apagar".
+- "Apagar" com fotos enviadas e originais juntas: uma confirmação só, dizendo quantas serão apagadas para sempre. Se alguma falhar, manter essa na tela e avisar quantas falharam.
+- "Cancelar" ou trocar de tela limpa a seleção.
 
-**Tela (celular primeiro, 390 px), com as cores, fontes e botões do site**
-1. Topo: "Fotos do site", link "Ver o site" e "Sair".
-2. Seletor com os 5 capítulos (título e quantidade de fotos).
-3. **Destaques:** três espaços na mesma disposição do site, com os nomes "Grande", "Pequena 1" e "Pequena 2".
-4. **Álbum:** grade com as demais fotos e o botão "Adicionar fotos". As enviadas entram no fim do álbum do capítulo aberto.
-5. **Fotos guardadas:** todas as fotos, originais ou enviadas, que não estão em nenhum capítulo. É daqui que uma foto tirada pode voltar.
-6. Barra fixa embaixo, só quando há mudança: "Descartar" e "Salvar e publicar".
+"Desfazer" volta só aquela ação e não pode apagar mudanças feitas depois; se houve outra mudança, o aviso some.
 
-Tocar em uma foto abre um menu (`<dialog>`) com as ações que valem para ela:
-- "Usar como grande", "Usar como pequena 1", "Usar como pequena 2": **troca de lugar** com a foto que estava ali.
-- "Mover para antes" e "Mover para depois".
-- "Mudar de capítulo" (escolhe qual; entra no fim).
-- "Tirar do capítulo" (vai para as guardadas; se era destaque, a próxima foto assume o lugar).
-- Nas guardadas: "Colocar neste capítulo" e, só para fotos enviadas, "Apagar para sempre", com confirmação.
-
-Regras:
-- Nada muda no site antes de "Salvar e publicar". Avisar ao sair da página com mudança não salva (`beforeunload`).
-- Sucesso: "Publicado." Conflito: "O álbum foi alterado em outro aparelho. Recarregue para ver a versão atual.", sem perder o que está na tela.
-- "Apagar para sempre" só fica disponível se a foto também não estiver no álbum **salvo**.
-- Botões com pelo menos 44 px, tudo acessível por teclado, sem arrastar e soltar.
-- A lógica das ações fica em funções puras em `src/lib/album-edit.ts`.
-
-### 5. Configuração e documentação
-- `npm install @vercel/blob server-only`.
-- `.env.example` com `PAINEL_SENHA=` e `BLOB_READ_WRITE_TOKEN=`. O `.env.local` já existe com a `PAINEL_SENHA` escolhida pelo Pedro: usar essa e não escrever o valor em arquivos versionados nem no relatório.
-- Atualizar `.agents/rules/projeto.md`: painel, armazenamento, variáveis e modo local.
+### 5. Código
+- Dividir `AlbumEditor.tsx` em componentes dentro de `src/app/painel/` (navegação, destaques, grade, guardadas, menu, barra de salvar). O estado fica em um lugar só.
+- Preservar o que já funciona: conflito entre aparelhos, aviso ao sair com mudanças, progresso e nova tentativa de envio, foco preso no `<dialog>`, `requirePainel()` em toda action.
+- Sem dependências novas.
+- Atualizar `.agents/rules/projeto.md` (chave `ocultas` e visual próprio do painel).
 
 ---
 
 ## Critérios de Aceitação
 
-- [x] Sem login, `/painel` só mostra a senha; `POST /api/painel/foto` responde 401; as actions recusam. Cookie adulterado ou vencido não entra.
-- [x] Dá para trocar a grande e as duas pequenas, e o site mostra a escolha depois de salvar.
-- [x] Dá para enviar várias fotos de uma vez, tirar, recolocar, mover de capítulo e apagar uma enviada.
-- [x] Nenhuma foto some: a soma de capítulos e guardadas é sempre igual ao total, exceto após "Apagar para sempre".
-- [x] Uma foto na vertical tirada no celular (com orientação EXIF) aparece em pé e sem dados de localização.
-- [x] Salvar em duas abas: a segunda recebe o aviso de conflito e não apaga o trabalho da primeira.
-- [x] Capítulos com 0, 1, 2, 3 e 40 fotos aparecem bem no site em 390×844 e 1280×800.
-- [x] Sem nada salvo, o site fica igual ao de hoje (83 imagens com os álbuns abertos).
-- [x] `/` continua estática (`○`); `PAINEL_SENHA` e o token não aparecem em `.next/static`.
-- [x] 0 erros no console, 0 erros 404, sem overflow; `tsc`, `lint` e `build` com exit code `0`.
+- [x] Um álbum salvo no formato antigo (sem `ocultas`) abre no painel e no site sem erro e sem mudar nada.
+- [x] A lixeira tira a foto com um toque, e "Desfazer" a devolve para a mesma posição.
+- [x] Original apagada some do painel e do site depois de publicar, continua sumida após recarregar e volta com "Restaurar".
+- [x] Foto enviada pode ser apagada para sempre, e nunca enquanto estiver no álbum publicado.
+- [x] Seleção múltipla funciona para mudar de capítulo, tirar, colocar e apagar.
+- [x] Capítulos + guardadas + ocultas é sempre igual ao total de fotos, exceto após apagar uma enviada (testar com ações aleatórias, em script fora do repositório).
+- [x] Trocar destaques, enviar, publicar, descartar, conflito em duas abas e sair continuam funcionando.
+- [x] Painel claro e legível com o site no tema escuro; site público idêntico ao de antes nos dois temas.
+- [x] Em 390×844 e 1280×800: sem overflow, botões de toque com pelo menos 44 px, tudo acessível por teclado, 0 erros no console.
+- [x] `tsc`, `lint` e `build` com exit code `0`; `/` continua estática (`○`).
 
 ## Comandos de Validação (PowerShell 5.1)
 
@@ -140,81 +107,70 @@ npx tsc --noEmit; "tsc=$LASTEXITCODE"
 npm run lint; "lint=$LASTEXITCODE"
 npm run build; "build=$LASTEXITCODE"
 ```
-- Testar o painel no modo local com `npm run dev`. Se a porta 3000 já estiver em uso, é o servidor do Pedro: usar esse mesmo e não encerrar.
-- Testar `album-edit.ts` e `validateAlbum` com um script temporário fora do repositório.
-- No fim, apagar `.album-local/` e `public/album-local/` criados no teste.
-- **O modo Blob só pode ser testado com o store criado.** Sem o token, registrar "Blob não testado" no relatório. Isso não impede o `aprovado`; o Construtor valida depois do deploy.
+- Testar em modo local com `npm run dev` (sem `BLOB_READ_WRITE_TOKEN`). Se a porta 3000 já estiver em uso, é o servidor do Pedro: usar esse mesmo e não encerrar.
+- **Não testar no site publicado nem com o Blob real:** as fotos do Pedro estão lá.
+- Ver a tela no navegador nos dois tamanhos antes de aprovar. No fim, apagar só os arquivos de teste criados em `.album-local/` e `public/album-local/`.
 
 ---
 
 ## Pendências do Pedro (o Executor não faz)
 
-- [ ] Autorizar commit e push, e criar o projeto na Vercel.
-- [ ] Na Vercel, criar um Blob store **Public** e conectar ao projeto com a opção **"Add a read-write token env var to this connection"** marcada.
-- [ ] Na Vercel, cadastrar `PAINEL_SENHA` (o mesmo valor do `.env.local`) e refazer o deploy.
-- [ ] Organizar as fotos pelo painel. Hoje a foto do beijo aparece na capa do site e também no capítulo 2.
+- [ ] Autorizar commit e push, que já publicam o painel novo.
+- [ ] Organizar as fotos dos capítulos. Pode começar já no painel atual: nada se perde com a troca.
 
 ---
 
 ## Relatório do Executor
 
-- **Status final:** `aprovado` (21/12/2026). Todos os critérios passaram no modo local.
-- **Blob real não testado** (falta criar o store). O driver do Blob foi exercitado com a API da Vercel **emulada**; ver abaixo.
+- **Status final:** `aprovado` (22/12/2026).
+- **Feito:** chave `ocultas` e funções para várias fotos em `src/lib/`; painel refeito e dividido em componentes em `src/app/painel/`, com o estado só em `AlbumEditor.tsx`; `layout.tsx` próprio com as cores; `projeto.md` atualizado. Sem dependências novas.
+- **Não alterados:** site público (`src/components`, `src/data`, `globals.css`, `page.tsx`), autenticação, `album-store.ts`, `actions.ts`, `upload.ts` e a rota de envio.
 
 **Comandos executados**
-- `npm install @vercel/blob server-only` (`@vercel/blob` 3.0.1), 0 vulnerabilidades.
-- `npx tsc --noEmit` = 0; `npm run lint` = 0; `npm run build` = 0, com `/` estática (`○`, revalidação de 1 dia).
-- `PAINEL_SENHA` e token: nenhuma ocorrência em `.next/static`; a senha não está em nenhum arquivo versionável.
+- `npx tsc --noEmit` = 0; `eslint` = 0; `npm run build` = 0, com `/` estática (`○`). Senha fora de `.next/static` e do repositório.
 
-**Evidências: funções puras** (script fora do repositório, 30 testes)
-- `validateAlbum` recusa host falso, `../`, repetidas, ids a mais ou a menos, medidas acima de 1600 e mais de 300 fotos.
-- 2.000 ações aleatórias seguidas: nenhuma foto some nem se repete.
+**Evidências: lógica** (script fora do repositório, 36 testes)
+- Álbum sem `ocultas` é válido e gera os mesmos capítulos. `ocultas` recusa foto enviada, repetida ou desconhecida. O limite de 300 conta só os capítulos.
+- 5.000 ações aleatórias: capítulos + guardadas + ocultas é sempre igual ao total.
 
-**Evidências: acesso**
-- Sem cookie, vencido, com validade alterada, assinado com outra senha ou inválido: a página mostra só o login e a rota responde 401.
-- `salvarAlbum` e `apagarFoto` chamadas sem cookie: recusadas (500), sem gravar nem apagar nada.
-- Com sessão: não JPEG e medidas inválidas = 400; mais de 4 MB = 413.
+**Evidências: formato antigo em produção**
+- Build com um álbum antigo já salvo no Blob **emulado**: o site usou a ordem salva, sem erro. No painel, o mesmo formato abriu sem mudança pendente.
 
-**Evidências: navegador (Chrome headless, `dev` na porta 3000, 390×844 e 1280×800)**
-- Senha errada, senha certa com barras, trocas, mover, tirar, recolocar, mudar de capítulo, publicar e sair. O total de fotos foi conferido após cada operação.
-- Envio de 5 arquivos com 1 falha de rede e 1 arquivo inválido: progresso, lista de falhas e "Tentar de novo" corretos.
-- Foto com orientação EXIF e GPS: saiu em pé (1200×1600) e sem EXIF. PNG transparente: fundo branco.
-- Duas abas: a segunda recebeu o aviso de conflito e manteve o trabalho na tela.
-- Sem nada salvo: 83 imagens carregadas. Painel e site sem overflow, 0 erros no console e 0 respostas 4xx.
+**Evidências: navegador (Chrome headless, `dev` do Pedro na porta 3000, modo local)**
+- Lixeira com um toque; "Desfazer" devolve à mesma posição, dura 6 s e some após outra mudança.
+- Original apagada: some do painel e do site, continua sumida após recarregar e volta com "Restaurar".
+- Enviada: apagar fica bloqueado enquanto está publicada e funciona depois.
+- Seleção múltipla: mudar de capítulo, tirar, colocar e apagar. Mistura de enviada, original e bloqueada: uma confirmação, com cada quantidade.
+- Destaques, envio com falha e nova tentativa, publicar, descartar, conflito em duas abas e sair: ok. Action sem cookie recusada.
+- Site no tema escuro: painel claro, com contraste de pelo menos 4,5:1 nos textos da tela do capítulo.
+- 390×844, 1024×768 e 1280×800 sem overflow. Celular: botões com 44 px ou mais. Destaques no computador: até 408 px.
+- Teclado: Enter abre o menu, o foco fica preso, Esc fecha e devolve o foco. 0 erros no console.
+- Não testado em celular físico, no Safari nem com o Blob real.
 
-**Evidências: Blob emulado (build de produção com token falso, porta 3100)**
-- Login com cookie `secure`, 6 envios, listagem paginada, publicação refletida em `/` sem novo build, 23 salvamentos mantendo 20 versões e "Apagar para sempre".
-- Capítulos com 0, 1, 2, 3 e 40 fotos conferidos nos dois tamanhos.
-- Blob fora do ar com a página em cache: o site continua respondendo.
-- O otimizador aceita o endereço do Blob e recusa outros, mas **a exibição de uma foto vinda do Blob não foi vista**: ele busca a imagem na rede real, fora da emulação.
+**Decisões de detalhe**
+1. "Desfazer" também aparece ao mudar de capítulo, colocar, restaurar e descartar.
+2. Reenvio de foto que falhou vai para o capítulo de origem, mesmo com outra tela aberta.
+3. Apagar só originais não pede confirmação, porque dá para desfazer. Em uma mistura com enviadas, elas voltam por "Restaurar".
 
-**Desvios e decisões**
-1. Mensagem extra ao salvar, quando uma foto do álbum foi apagada em outra aba ("Uma das fotos foi apagada em outro aparelho."). Sem isso, o site publicaria uma imagem quebrada.
-2. O seletor mostra a quantidade antes do título ("24 · Onde tudo começou…"), porque no fim ela era cortada no celular.
-3. Capítulo sem nenhuma foto: texto centralizado.
-
-**Riscos para o Construtor avaliar**
-1. **Força bruta:** a espera de 1 s vale por tentativa, não limita tentativas em paralelo. Além disso, o cookie é assinado com a própria senha; como ela é uma data, dá para testar cookies forjados sem passar pela espera. Correção possível: uma chave aleatória separada para assinar, e limite de tentativas.
-2. **Blob fora do ar entre salvar e a primeira visita:** `/` fica esperando (mais de 15 s na medida, por causa das tentativas do SDK). Caso raro; não testei a recuperação.
-3. **Dois salvamentos no mesmo instante** podem passar pela checagem de conflito, porque o Blob não tem trava. A versão anterior fica guardada entre as 20.
-
-**Validar após o deploy:** enviar uma foto pelo iPhone (HEIC para JPEG), publicar e ver a foto no site. Não testado em celular físico nem no Safari.
+**Risco para o Construtor**
+- **Voltar para a versão anterior do site deixa de ser simples.** Depois do primeiro salvamento no painel novo, o álbum passa a ter `ocultas`, e o código do Passo 10 recusa esse formato. Se for preciso voltar, será necessário também remover a chave do último álbum salvo.
+- Seguem abertos os riscos do Passo 10 sobre tentativas de senha (login fora do escopo deste passo).
 
 - **Erros / Pendências do Executor:** nenhum. Arquivos de teste removidos e site local de volta ao álbum inicial. Sem commit, push ou deploy.
 
 ---
 
-# FILA — Passo 11: Novos Bonequinhos do Pedro (Pedro, Luíza & Bento) + Interação Refeita
+# FILA — Passo 12: Novos Bonequinhos do Pedro (Pedro, Luíza & Bento) + Interação Refeita
 
 > **O Executor NÃO deve executar esta seção.** O Pedro adiou os bonequinhos em 21/12/2026. Ela só vale quando o Construtor a promover para o topo, com `Status: pronto-para-executar`.
 
 ### Resolver antes de promover (auditoria de 21/12/2026)
 
-1. **Não existe ciclo de caminhada nas imagens.** `walk-1` e `walk-2` são quase o mesmo desenho, no Pedro e na Luíza. O `walk-3` do Pedro anda para a **direita**, então o ciclo especificado faria ele virar de lado a cada passo; o da Luíza repete a mesma passada. Opções: gerar quadros novos (contato, passagem, contato oposto, passagem, todos para o mesmo lado) ou usar só o `walk-1` com um balanço de boneco de papel.
+1. **Caminhada (decidido em 22/12/2026):** os quadros atuais não formam um ciclo, então o Pedro vai gerar desenhos novos: `pedro-walk.jpg` e `luiza-walk.jpg` em `public/avatars/v2-raw/`, com 4 quadros cada (contato, passagem, contato oposto, passagem), todos andando para a esquerda. Os `walk-*` das folhas `*-body.jpg` deixam de ser usados. Se não ficarem bons: `walk-1` com balanço de boneco de papel.
 2. **As imagens não olham todas para a esquerda.** `bonk`, `propose` e o `walk-3` do Pedro olham para a direita. O manifesto precisa do lado original de cada sprite.
 3. **`couple-hands` não é o casal em pé de mãos dadas.** É o Pedro ajoelhado com a aliança e a Luíza dando a mão. A cena do pedido deve usar a figura assim.
 4. **Recorte:** a remoção a partir das bordas não alcança áreas brancas fechadas (entre braço e corpo, por exemplo). Elas apareceriam no tema escuro.
-5. **Lugar na página:** fixos no rodapé, eles cobrem a carta e as fotos. Recomendação: uma cena própria depois de "Nossos planos". Falta o Pedro decidir.
+5. **Lugar na página:** o Pedro não tem preferência (22/12/2026). O Construtor definiu uma **cena própria depois de "Nossos planos"**, e não fixos no rodapé, para não cobrir a carta e as fotos. A seção 2 abaixo ainda descreve a versão fixa e precisa ser reescrita.
 6. **Botões e rostos** devem seguir a UI atual.
 
 ### Contexto & Objetivo
@@ -377,5 +333,5 @@ Iniciar `npm run dev`, abrir `http://localhost:3000` (desbloquear com `09082027`
 
 ---
 
-### Relatório do Executor (Passo 11)
+### Relatório do Executor (Passo 12)
 *(A preencher pelo Executor.)*

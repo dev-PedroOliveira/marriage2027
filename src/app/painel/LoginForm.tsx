@@ -2,18 +2,16 @@
 
 import { useActionState } from "react";
 import { entrar } from "./actions";
+import { PANEL, PRIMARY } from "./ui";
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(entrar, { error: null });
 
   return (
-    <main className="flex min-h-dvh items-center justify-center px-6 py-8">
-      <form action={formAction} className="w-full max-w-xs text-center">
-        <h1 className="font-serif text-4xl font-normal">Fotos do site</h1>
-        <label
-          htmlFor="painel-senha"
-          className="mt-8 block text-sm text-text-secondary"
-        >
+    <main className="flex min-h-dvh items-center justify-center px-4 py-8">
+      <form action={formAction} className={`${PANEL} w-full max-w-sm sm:p-6`}>
+        <h1 className="text-xl font-semibold">Fotos do site</h1>
+        <label htmlFor="painel-senha" className="mt-6 block text-sm font-medium">
           Senha
         </label>
         <input
@@ -24,22 +22,22 @@ export function LoginForm() {
           autoComplete="current-password"
           required
           aria-describedby="painel-erro"
-          className="mt-3 h-12 w-full border-b border-accent bg-transparent text-center text-xl focus-visible:border-b-2 focus-visible:border-accent-strong focus-visible:outline-none"
+          className="mt-1.5 h-11 w-full rounded-lg border border-neutral-400 bg-white px-3 text-base"
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="mt-7 h-12 w-full cursor-pointer rounded-full bg-accent-strong px-6 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-        >
-          {pending ? "Entrando…" : "Entrar"}
-        </button>
         <p
           id="painel-erro"
           role="status"
-          className="mt-4 min-h-10 text-sm text-accent-strong"
+          className="mt-2 min-h-5 text-sm text-red-700"
         >
           {pending ? null : state.error}
         </p>
+        <button
+          type="submit"
+          disabled={pending}
+          className={`${PRIMARY} mt-3 w-full`}
+        >
+          {pending ? "Entrando…" : "Entrar"}
+        </button>
       </form>
     </main>
   );

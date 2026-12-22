@@ -6,7 +6,7 @@ Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Bap
 - **Diferencial interativo (adiado):** Bonequinhos 2D de **Pedro**, **Dra. Luíza** e **Bento**, a partir das imagens em `public/avatars/v2-raw/`. Fora da página por enquanto; especificação na seção `# FILA` do `HANDOFF.md`.
 
 ## Estado Atual & Stack
-- **Status do repositório:** Passos 8 e 9 aceitos. Em 21/12/2026 o Pedro pediu para tirar os vídeos e a senha no servidor; site só com fotos. Passo 10 aceito: painel de fotos em `/painel`, usável pelo celular (Blob real ainda não testado). Falta publicar antes de 31/12/2026. Bonequinhos na fila (Passo 11).
+- **Status do repositório:** Passos 8 a 11 aceitos. Site publicado em 22/12/2026 em `https://lupemarriage.vercel.app` (projeto `lupemarriage` na Vercel); push na `main` publica. Só fotos, sem vídeos, e sem senha no servidor para o site, a pedido do Pedro. Próximo: bonequinhos (Passo 12), em uma cena própria no fim do site, aguardando os desenhos de caminhada do Pedro.
 - **Sistema Operacional / Shell:** Windows 10 (build 19045) com **Windows PowerShell 5.1**.
 - **Runtimes detectados:** Node.js `v26.15.0`, npm `11.21.3` (Python não instalado).
 - **Stack definida:**
@@ -49,6 +49,9 @@ Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Bap
 6. **Armazenamento do álbum:** Vercel Blob público, sem banco. Cada salvamento cria `album/{timestamp}.json` (ficam os 20 mais recentes) e a leitura pega o maior; fotos enviadas ficam em `fotos/`. Nunca sobrescrever arquivos. `/` é estática e lê o álbum pelo cache de tag `album`, renovado por `updateTag` ao salvar. Sem nada salvo, vale o conteúdo de `couple.ts`; depois do primeiro salvamento, mudar as fotos em `couple.ts` não altera a ordem publicada, e remover de lá uma foto em uso invalida o álbum salvo.
 7. **Modo local:** em `npm run dev` sem `BLOB_READ_WRITE_TOKEN`, o painel grava em `.album-local/` e `public/album-local/` (ignorados pelo Git). Em produção sem o token, o painel abre só para leitura.
 8. **Variáveis de ambiente (só no servidor):** `PAINEL_SENHA` (data em `DDMMAAAA`) e `BLOB_READ_WRITE_TOKEN` (criada pela Vercel ao conectar o Blob). Modelo em `.env.example`; valores só no `.env.local` e na Vercel. Trocar a senha encerra as sessões do painel.
+
+9. **Fotos originais "apagadas" no painel:** ficam na chave reservada `ocultas` do álbum salvo, porque os arquivos de `public/media` não podem ser excluídos pelo painel. Álbuns antigos não têm essa chave e devem continuar válidos (`validateAlbum` a completa). Só fotos originais entram nela; ela não conta no limite de 300.
+10. **Visual do painel:** `/painel` não segue a estética do site. É neutro (cinza, branco, azul de destaque, vermelho só para apagar), sempre claro, só com `Plus Jakarta Sans`. As cores ficam em `src/app/painel/`, sem mexer nas variáveis de `globals.css`.
 
 ## Comandos Obrigatórios de Validação
 Executar em toda entrega (sintaxe PowerShell 5.1):

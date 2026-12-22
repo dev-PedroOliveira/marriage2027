@@ -1,4 +1,4 @@
-import type { Album } from "./album";
+import { HIDDEN_KEY, isOriginalPhoto, type Album } from "./album";
 
 // Funções puras: nenhuma altera o álbum recebido
 
@@ -27,12 +27,26 @@ export function movePhoto(
   return from < 0 ? album : swapInto(album, chapterId, src, from + delta);
 }
 
-/** Tira a foto de onde estiver; as seguintes assumem o lugar. */
-export function removePhoto(album: Album, src: string): Album {
+/** Leva a foto para a posição `index` do capítulo; as outras se ajeitam. */
+export function movePhotoTo(
+  album: Album,
+  chapterId: string,
+  src: string,
+  index: number,
+): Album {
+  const photos = album[chapterId].filter((photo) => photo !== src);
+  if (photos.length === album[chapterId].length) return album;
+  photos.splice(index, 0, src);
+  return { ...album, [chapterId]: photos };
+}
+
+/** Tira as fotos de onde estiverem; as seguintes assumem o lugar. */
+export function removePhotos(album: Album, srcs: string[]): Album {
+  const removed = new Set(srcs);
   return Object.fromEntries(
     Object.entries(album).map(([id, photos]) => [
       id,
-      photos.filter((photo) => photo !== src),
+      photos.filter((photo) => !removed.has(photo)),
     ]),
   );
 }
@@ -44,11 +58,21 @@ export function addPhotos(
   srcs: string[],
 ): Album {
   if (!album[chapterId]) return album;
-  const cleaned = srcs.reduce(removePhoto, album);
+  const cleaned = removePhotos(album, srcs);
   return { ...cleaned, [chapterId]: [...cleaned[chapterId], ...srcs] };
 }
 
-/** Fotos que não estão em nenhum capítulo. */
+/** "Apaga" fotos originais, que não podem ser excluídas de verdade. Ignora as enviadas. */
+export function hidePhotos(album: Album, srcs: string[]): Album {
+  return addPhotos(album, HIDDEN_KEY, srcs.filter(isOriginalPhoto));
+}
+
+/** As ocultas voltam para as guardadas. */
+export function restoreHidden(album: Album): Album {
+  return { ...album, [HIDDEN_KEY]: [] };
+}
+
+/** Fotos que não estão em nenhum capítulo nem ocultas. */
 export function storedPhotos(all: string[], album: Album): string[] {
   const used = new Set(Object.values(album).flat());
   return all.filter((src) => !used.has(src));

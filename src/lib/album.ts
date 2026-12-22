@@ -4,7 +4,10 @@ import {
   type StoryMedia,
 } from "@/data/couple";
 
-/** id do capítulo -> endereços em ordem: 1º = grande, 2º e 3º = pequenas, resto = álbum */
+/**
+ * id do capítulo -> endereços em ordem: 1º = grande, 2º e 3º = pequenas, resto = álbum.
+ * A chave reservada `HIDDEN_KEY` guarda as fotos originais "apagadas" no painel.
+ */
 export type Album = Record<string, string[]>;
 
 export interface AlbumSnapshot {
@@ -12,6 +15,7 @@ export interface AlbumSnapshot {
   album: Album;
 }
 
+export const HIDDEN_KEY = "ocultas";
 export const MAX_PHOTOS = 300;
 export const MAX_SIDE = 1600;
 
@@ -30,13 +34,21 @@ const ORIGINALS = new Map(
 
 export const ORIGINAL_PHOTOS = [...ORIGINALS.keys()];
 
+export function isOriginalPhoto(src: string): boolean {
+  return ORIGINALS.has(src);
+}
+
 export function initialAlbum(): Album {
-  return Object.fromEntries(
-    STORY_CHAPTERS.map((chapter) => [
-      chapter.id,
-      chapter.images.map((image) => image.src),
-    ]),
-  );
+  const chapters = STORY_CHAPTERS.map((chapter) => [
+    chapter.id,
+    chapter.images.map((image) => image.src),
+  ]);
+  return { ...Object.fromEntries(chapters), [HIDDEN_KEY]: [] };
+}
+
+/** Fotos que aparecem no site: as dos capítulos, sem as ocultas. */
+export function publishedPhotos(album: Album): string[] {
+  return STORY_CHAPTERS.flatMap(({ id }) => album[id] ?? []);
 }
 
 function uploadedSize(src: string): [number, number] | null {
@@ -83,19 +95,23 @@ export function validateAlbum(value: unknown): Album | null {
     return null;
   }
   const entries = new Map<string, unknown>(Object.entries(value));
-  if (entries.size !== STORY_CHAPTERS.length) return null;
+  // Álbuns salvos antes de existirem as ocultas não têm esta chave
+  if (!entries.has(HIDDEN_KEY)) entries.set(HIDDEN_KEY, []);
+  if (entries.size !== STORY_CHAPTERS.length + 1) return null;
 
   const seen = new Set<string>();
   const album: Album = {};
-  for (const { id } of STORY_CHAPTERS) {
+  for (const id of [...STORY_CHAPTERS.map(({ id }) => id), HIDDEN_KEY]) {
     const photos = entries.get(id);
     if (!Array.isArray(photos)) return null;
     for (const src of photos) {
       if (typeof src !== "string" || seen.has(src)) return null;
-      if (!ORIGINALS.has(src) && !isUploadedPhoto(src)) return null;
+      const allowed =
+        ORIGINALS.has(src) || (id !== HIDDEN_KEY && isUploadedPhoto(src));
+      if (!allowed) return null;
       seen.add(src);
     }
     album[id] = [...photos];
   }
-  return seen.size <= MAX_PHOTOS ? album : null;
+  return publishedPhotos(album).length <= MAX_PHOTOS ? album : null;
 }
