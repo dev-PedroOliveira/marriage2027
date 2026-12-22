@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-// Visual próprio e sempre claro: não usa as cores do site, que mudam com o tema.
+// Visual próprio: não usa as cores do site.
 // As variáveis abaixo só corrigem o foco e a seleção de texto definidos em globals.css.
 export default function PainelLayout({ children }: { children: ReactNode }) {
   return (

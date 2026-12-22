@@ -86,7 +86,7 @@ export function Countdown() {
 
   if (timeLeft?.finished) {
     return (
-      <p className="font-serif text-4xl italic text-accent-strong">
+      <p className="font-serif text-4xl italic">
         É hoje, {COUPLE.weddingDateDisplay}
       </p>
     );
@@ -94,15 +94,15 @@ export function Countdown() {
 
   return (
     <div>
-      <p className="text-sm text-text-secondary">Faltam para o nosso sim</p>
-      <dl className="mx-auto mt-3 grid max-w-sm grid-cols-4 divide-x divide-border lg:mx-0">
+      <p className="text-[0.8125rem] leading-tight">Faltam para o nosso sim</p>
+      {/* Colunas fixas: os números mudam sem empurrar o texto */}
+      <dl className="mt-1.5 inline-grid grid-cols-[repeat(4,4.25rem)] divide-x divide-accent">
         {units.map((unit) => (
-          <div
-            key={unit.label}
-            className="flex flex-col-reverse items-center lg:px-5 lg:first:pl-0"
-          >
-            <dt className="mt-1 text-xs text-text-secondary">{unit.label}</dt>
-            <dd className="font-serif text-4xl [font-variant-numeric:lining-nums_tabular-nums] sm:text-5xl">
+          <div key={unit.label} className="flex flex-col-reverse items-center">
+            <dt className="mt-0.5 text-[0.6875rem] leading-tight">
+              {unit.label}
+            </dt>
+            <dd className="font-serif text-[clamp(1.875rem,4svh,2.5rem)] leading-none font-medium [font-variant-numeric:lining-nums_tabular-nums]">
               {unit.value}
             </dd>
           </div>

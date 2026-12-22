@@ -1,4 +1,4 @@
-/* Faixa de ponta a ponta que se dissolve no fundo da página */
+/* De ponta a ponta: sai do azul da carta e se dissolve no papel da página */
 .band {
   position: relative;
   width: 100%;
@@ -6,7 +6,19 @@
   aspect-ratio: 1600 / 380;
   /* "clip", não "hidden": com hidden a animação seguiria a faixa, não a página */
   overflow: clip;
-  mask-image: linear-gradient(transparent, #000 22%, #000 72%, transparent);
+}
+
+.band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--surface-strong) 1%,
+    transparent 24%,
+    transparent 72%,
+    var(--bg) 99%
+  );
+  pointer-events: none;
 }
 
 /* Em tela estreita a foto não cabe inteira: para na Luiza, à direita */

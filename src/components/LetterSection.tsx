@@ -1,42 +1,86 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { NEW_YEAR_LETTER } from "@/data/couple";
+import styles from "./LetterSection.module.css";
 import { VoiceNotePlayer } from "./VoiceNotePlayer";
 
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+/** A carta chega fechada em um envelope. */
 export function LetterSection() {
   const { title, dateLabel, paragraphs, signature, audioSrc } = NEW_YEAR_LETTER;
+  const [open, setOpen] = useState(false);
+  const reduced = useReducedMotion();
+  const letterRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const letter = letterRef.current;
+    if (!open || !letter) return;
+    letter.focus({ preventScroll: true });
+    // Se o começo da carta ficou atrás do menu, volta até ele
+    if (letter.getBoundingClientRect().top < 64) letter.scrollIntoView();
+  }, [open]);
 
   return (
-    <section
-      id="carta"
-      className="scroll-mt-16 bg-surface px-4 py-20 sm:px-8 sm:py-28"
-    >
-      {/* Papel de carta: folha branca com filete interno */}
-      <article className="mx-auto max-w-3xl bg-bg-elevated p-2.5 shadow-[0_24px_60px_-24px_rgba(27,47,73,0.22)] sm:p-4">
-        <div className="border border-border px-5 py-12 sm:px-16 sm:py-20">
-          <header className="text-center">
-            <p className="text-sm text-accent-strong">{dateLabel}</p>
-            <h2 className="mt-3 font-serif text-4xl leading-[1.05] font-normal sm:text-5xl">
-              {title}
-            </h2>
-          </header>
-
-          {/* O player só aparece quando houver um áudio de verdade */}
-          {audioSrc && (
-            <div className="mt-10">
-              <VoiceNotePlayer audioSrc={audioSrc} />
-            </div>
+    <section id="carta" aria-label="Carta" className={styles.section}>
+      <div aria-hidden className={styles.lace} />
+      <div className={styles.stack}>
+        <AnimatePresence initial={false}>
+          {!open && (
+            <motion.button
+              key="envelope"
+              type="button"
+              aria-expanded={false}
+              onClick={() => setOpen(true)}
+              exit={reduced ? undefined : { y: 140, opacity: 0 }}
+              transition={{ duration: 0.6, ease: "easeIn" }}
+              className={styles.envelope}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- recorte pequeno, já no tamanho certo */}
+              <img
+                src="/convite/envelope.webp"
+                alt=""
+                width={672}
+                height={478}
+                loading="lazy"
+              />
+              <span>Toque para abrir</span>
+            </motion.button>
           )}
+        </AnimatePresence>
+        {open && (
+          <motion.article
+            ref={letterRef}
+            tabIndex={-1}
+            aria-labelledby="titulo-carta"
+            initial={reduced ? false : { y: 90, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
+            className={styles.paper}
+          >
+            <header className="text-center">
+              <p className="text-sm text-accent-strong">{dateLabel}</p>
+              <h2 id="titulo-carta">{title}</h2>
+            </header>
 
-          <div className="mt-10 space-y-6 font-serif text-[1.375rem] leading-[1.55] sm:text-2xl sm:leading-[1.55]">
-            {paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
+            {/* O player só aparece quando houver um áudio de verdade */}
+            {audioSrc && (
+              <div className="mt-8">
+                <VoiceNotePlayer audioSrc={audioSrc} />
+              </div>
+            )}
 
-          <p className="mt-12 text-right font-serif text-3xl italic text-accent-strong">
-            {signature}
-          </p>
-        </div>
-      </article>
+            <div className={styles.paragraphs}>
+              {paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            <p className={styles.signature}>{signature}</p>
+          </motion.article>
+        )}
+      </div>
     </section>
   );
 }

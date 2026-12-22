@@ -5,6 +5,7 @@ import { PANEL } from "./ui";
 
 /** As três primeiras fotos do capítulo, em ordem. */
 export const SLOTS = ["Grande", "Pequena 1", "Pequena 2"];
+const ASPECTS = ["aspect-[4/5]", "aspect-square", "aspect-[3/4]"];
 
 interface HighlightsProps {
   chapter: StoryChapter;
@@ -26,7 +27,7 @@ export function Highlights({
       <div className="mt-3 grid grid-cols-[2fr_1fr] items-center gap-3 sm:max-w-[40rem] sm:grid-cols-[1.6fr_1fr_1fr]">
         {SLOTS.map((label, index) => {
           const src = photos[index];
-          const aspect = index === 0 ? "aspect-[4/5]" : "aspect-[3/4]";
+          const aspect = ASPECTS[index];
           return (
             <div key={label} className={index === 0 ? "row-span-2 sm:row-span-1" : ""}>
               {src ? (

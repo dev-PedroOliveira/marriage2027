@@ -1,37 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #fcfdff;
+  /* Papel claro, azul bebê bem claro e azul bebê se alternam nas seções */
+  --bg: #faf8f3;
   --bg-elevated: #ffffff;
-  --surface: #eef5fb;
-  --border: #d3e2ef;
+  --surface: #e3eef7;
+  --surface-strong: #c6ddef;
+  --sky: #d6e7f4;
+  --border: #bfd6e8;
   --text-primary: #1b2f49;
-  --text-secondary: #546a84;
+  --text-secondary: #41566f;
   --accent: #8dbce0;
-  --accent-strong: #386f9f;
+  --accent-strong: #2b5a85;
   --accent-foreground: #ffffff;
-  --accent-soft: rgba(141, 188, 224, 0.24);
-}
-
-[data-theme="dark"] {
-  --bg: #0e1826;
-  --bg-elevated: #142132;
-  --surface: #132032;
-  --border: rgba(169, 212, 245, 0.18);
-  --text-primary: #eff5fb;
-  --text-secondary: #a3b7cc;
-  --accent: #7fb2da;
-  --accent-strong: #a8d0f0;
-  --accent-foreground: #0e1826;
-  --accent-soft: rgba(144, 198, 244, 0.16);
+  --accent-soft: rgba(141, 188, 224, 0.28);
 }
 
 @theme inline {
   --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-title: var(--font-didone), Georgia, serif;
+  --font-script: var(--font-pinyon), cursive;
   --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
   --color-bg: var(--bg);
   --color-bg-elevated: var(--bg-elevated);
   --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-sky: var(--sky);
   --color-border: var(--border);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
@@ -52,9 +46,6 @@ body {
   font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition:
-    background-color 280ms ease,
-    color 280ms ease;
 }
 
 h1,

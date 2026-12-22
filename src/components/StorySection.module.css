@@ -1,0 +1,169 @@
+.chapter {
+  /* Altura da foto grande; as outras medidas saem dela */
+  --h: min(35rem, (100vw - 2.5rem) / 1.24);
+  --tone: var(--bg);
+  padding: 2.75rem 0 3.5rem;
+  background: var(--tone);
+}
+
+.chapter[data-tone="blue"] {
+  --tone: var(--surface);
+}
+
+/* O palco dos personagens já traz o respiro de baixo */
+.chapter[data-stage] {
+  padding-bottom: 0;
+}
+
+.chapter[data-stage][data-tone="paper"] {
+  padding-bottom: 1.5rem;
+}
+
+.pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 0 1.25rem;
+}
+
+/* ---------- Montagem ---------- */
+
+.photos {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--h) * 1.24);
+  height: var(--h);
+}
+
+.photos[data-count="1"] {
+  width: calc(var(--h) * 0.8);
+}
+
+.photos[data-count="2"] {
+  width: calc(var(--h) * 1.1);
+}
+
+.chapter button:has(> img) {
+  border-radius: 1.25rem;
+}
+
+.big {
+  width: calc(var(--h) * 0.8);
+  height: 100%;
+}
+
+.side {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: calc(var(--h) * 0.44 - 0.75rem);
+  height: calc(var(--h) * 0.55);
+}
+
+.side button:has(> img) {
+  border-radius: 999px;
+}
+
+.top {
+  position: absolute;
+  inset: 1.5% 28% 0;
+  pointer-events: none;
+}
+
+/* A única sobreposição, com borda da cor do fundo */
+.small {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--h) * 0.05);
+  left: calc(var(--h) * 0.7);
+  width: calc(var(--h) * 0.4);
+  height: calc(var(--h) * 0.38);
+  padding: 5px;
+  border-radius: 1.5rem;
+  background: var(--tone);
+  box-shadow: 0 8px 22px -8px rgba(27, 47, 73, 0.4);
+}
+
+/* ---------- Texto e álbum ---------- */
+
+.text {
+  width: 100%;
+  max-width: 36rem;
+}
+
+.textAlone {
+  max-width: 44rem;
+  padding: 0.75rem 0;
+  text-align: center;
+}
+
+.chapter h2 {
+  margin-top: 0.4rem;
+  color: var(--accent-strong);
+  font-family: var(--font-didone), Georgia, serif;
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.description {
+  margin-top: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.625;
+}
+
+.album {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 0;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .chapter h2 {
+    font-size: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .chapter {
+    /* Deixa espaço na tela para o álbum e a cena dos personagens */
+    --h: clamp(17rem, 100dvh - 23rem, 35rem);
+    padding-top: 1.75rem;
+  }
+
+  /* Sem cena embaixo, o capítulo respira um pouco mais */
+  .chapter:not([data-stage]) {
+    padding: 3rem 0;
+  }
+
+  .pair {
+    max-width: 1320px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 3.5rem;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .pair[data-flipped] {
+    flex-direction: row-reverse;
+  }
+
+  .text {
+    flex: 0 1 31rem;
+    min-width: 0;
+  }
+}
+
+/* Em janela alta e larga sobra espaço para um título maior */
+@media (min-width: 1440px) and (min-height: 800px) {
+  .chapter h2 {
+    font-size: 4rem;
+  }
+
+  .description {
+    font-size: 1.125rem;
+  }
+}

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_LINKS = [
   { label: "Início", href: "#inicio" },
@@ -15,7 +14,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 bg-[var(--bg)]/90 backdrop-blur-md transition-colors duration-200">
+    <header className="fixed inset-x-0 top-0 z-40 bg-sky/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[76rem] items-center justify-between px-5 sm:px-8">
         <a
           href="#inicio"
@@ -42,16 +41,13 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-menu"
             aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface md:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-strong md:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -59,14 +55,13 @@ export function Navbar() {
               <Menu className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
-        </div>
       </div>
 
       {mobileOpen && (
         <nav
           id="mobile-nav-menu"
           aria-label="Navegação mobile"
-          className="border-t border-[var(--border)] bg-[var(--bg)]/95 px-4 py-4 backdrop-blur-md md:hidden"
+          className="border-t border-[var(--border)] bg-sky/95 px-4 py-4 backdrop-blur-md md:hidden"
         >
           <ul className="mx-auto flex max-w-6xl flex-col gap-1">
             {NAV_LINKS.map((item) => (
@@ -74,7 +69,7 @@ export function Navbar() {
                 <a
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text-primary)]"
+                  className="block rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-surface-strong hover:text-[var(--text-primary)]"
                 >
                   {item.label}
                 </a>

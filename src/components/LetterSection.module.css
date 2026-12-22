@@ -1,0 +1,122 @@
+.section {
+  --lace: 40px;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .5 0 0 0 0 .56 0 0 0 .1 -.02'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--lace) + 2.5rem) 1rem 4rem;
+  background: var(--surface-strong);
+  scroll-margin-top: 4rem;
+}
+
+.lace {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: var(--lace);
+  background: url("/convite/renda.webp") center top / auto 100% repeat-x;
+  pointer-events: none;
+}
+
+/* Envelope e carta ocupam o mesmo lugar durante a troca */
+.stack {
+  display: grid;
+  justify-items: center;
+}
+
+.stack > * {
+  grid-area: 1 / 1;
+}
+
+.envelope {
+  align-self: start;
+  width: min(100%, 27rem);
+  padding: 0.5rem;
+  cursor: pointer;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.5rem;
+  font-style: italic;
+}
+
+.envelope img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 18px rgba(27, 47, 73, 0.3));
+  transition: translate 300ms ease;
+}
+
+.envelope:hover img {
+  translate: 0 -3px;
+}
+
+.envelope span {
+  display: block;
+  margin-top: 1.5rem;
+}
+
+.paper {
+  position: relative;
+  width: 100%;
+  max-width: 46rem;
+  padding: 3rem 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--grain), var(--bg-elevated);
+  box-shadow: 0 20px 50px -20px rgba(27, 47, 73, 0.4);
+  scroll-margin-top: 5rem;
+}
+
+.paper:focus {
+  outline: none;
+}
+
+.paper h2 {
+  margin-top: 0.4rem;
+  color: var(--accent-strong);
+  font-family: var(--font-didone), Georgia, serif;
+  font-size: 2.5rem;
+  line-height: 1.05;
+}
+
+.paragraphs {
+  margin-top: 2rem;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.375rem;
+  line-height: 1.5;
+}
+
+.paragraphs p + p {
+  margin-top: 1.25rem;
+}
+
+.signature {
+  margin-top: 2.25rem;
+  color: var(--accent-strong);
+  font-family: var(--font-didone), Georgia, serif;
+  font-size: 2.125rem;
+  line-height: 1.2;
+  text-align: right;
+}
+
+@media (min-width: 640px) {
+  .paper {
+    padding: 4.5rem 4.5rem 4rem;
+  }
+
+  .paper h2 {
+    font-size: 3rem;
+  }
+
+  .signature {
+    font-size: 2.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    --lace: 56px;
+    padding-bottom: 5rem;
+  }
+
+  .envelope {
+    width: 30rem;
+  }
+}

@@ -141,11 +141,11 @@ export function Year2027Section() {
   const completedCount = goals.filter((goal) => goal.done).length;
 
   return (
-    <section id="2027" className="scroll-mt-16 pb-20 sm:pb-28">
+    <section id="2027" className="scroll-mt-16 pb-12 sm:pb-16">
       <WeddingPlace />
-      <div className="mx-auto mt-14 max-w-3xl px-5 sm:mt-20 sm:px-8 md:px-0">
+      <div className="mx-auto mt-10 max-w-3xl px-5 sm:mt-14 sm:px-8 md:px-0">
         <header className="text-center">
-          <h2 className="font-serif text-5xl font-normal sm:text-6xl">
+          <h2 className="font-title text-[2.5rem] leading-[1.05] font-normal text-accent-strong sm:text-6xl">
             2027, o nosso ano
           </h2>
           <p className="mx-auto mt-4 max-w-xl leading-relaxed text-text-secondary sm:text-lg">
@@ -166,7 +166,7 @@ export function Year2027Section() {
         </header>
 
         {/* Cápsulas do tempo */}
-        <ul className="mt-12 border-t border-border">
+        <ul className="mt-10 border-t border-border">
           {INITIAL_TIME_CAPSULES.map((capsule) => {
             const unlockMs = new Date(capsule.unlockDateIso).getTime();
             const isUnlocked =
@@ -177,7 +177,7 @@ export function Year2027Section() {
               <li key={capsule.id} className="border-b border-border py-7">
                 <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
                   <div className="min-w-0 flex-1 basis-64">
-                    <h3 className="font-serif text-3xl font-normal">
+                    <h3 className="font-title text-[1.625rem] leading-tight font-normal">
                       {capsule.title}
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-text-secondary">
@@ -204,7 +204,7 @@ export function Year2027Section() {
                 </div>
 
                 {isOpen && (
-                  <p className="mt-5 bg-surface px-6 py-6 font-serif text-xl leading-relaxed sm:px-8 sm:text-2xl sm:leading-relaxed">
+                  <p className="mt-5 rounded-xl bg-surface px-6 py-6 font-serif text-xl leading-relaxed sm:px-8 sm:text-2xl sm:leading-relaxed">
                     {capsule.message}
                   </p>
                 )}
@@ -214,9 +214,9 @@ export function Year2027Section() {
         </ul>
 
         {/* Lista de planos */}
-        <div className="mt-24">
+        <div className="mt-16">
           <header className="text-center">
-            <h2 className="font-serif text-4xl font-normal sm:text-5xl">
+            <h2 className="font-title text-4xl font-normal text-accent-strong sm:text-5xl">
               Nossos planos
             </h2>
             <p className="mt-3 text-text-secondary">

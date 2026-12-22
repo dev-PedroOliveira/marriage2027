@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import {
+  Antic_Didone,
+  Cormorant_Garamond,
+  Pinyon_Script,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -15,6 +19,20 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const didone = Antic_Didone({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-didone",
+  display: "swap",
+});
+
+const pinyon = Pinyon_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-pinyon",
   display: "swap",
 });
 
@@ -36,12 +54,9 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       data-scroll-behavior="smooth"
-      suppressHydrationWarning
-      className={`${cormorant.variable} ${plusJakartaSans.variable}`}
+      className={`${cormorant.variable} ${plusJakartaSans.variable} ${didone.variable} ${pinyon.variable}`}
     >
-      <body className="min-h-screen antialiased">
-        <ThemeProvider>{children}</ThemeProvider>
-      </body>
+      <body className="min-h-screen antialiased">{children}</body>
     </html>
   );
 }

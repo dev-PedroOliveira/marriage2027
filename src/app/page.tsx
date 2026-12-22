@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
-import { HeroSection } from "@/components/HeroSection";
+import { Capa } from "@/components/capa/Capa";
+import { FOTOS } from "@/components/capa/fotos";
 import { LetterSection } from "@/components/LetterSection";
 import { Navbar } from "@/components/Navbar";
 import { PrivacyGate } from "@/components/PrivacyGate";
@@ -24,13 +25,13 @@ export default async function HomePage() {
       <Navbar />
 
       <main>
-        <HeroSection />
+        <Capa fotos={FOTOS} />
         <StorySection chapters={buildChapters(album)} />
         <LetterSection />
         <Year2027Section />
       </main>
 
-      <footer className="px-5 pt-8 pb-16 text-center font-serif text-xl italic text-text-secondary">
+      <footer className="px-5 pt-4 pb-12 text-center font-serif text-xl italic text-text-secondary">
         Feito por {COUPLE.groom.name} para {COUPLE.bride.name}, com amor.
       </footer>
     </>

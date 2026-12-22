@@ -42,3 +42,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Imagens de terceiros usadas só como referência de visual
+/.agents/referencias/
+
+# Capturas de teste, com fotos pessoais
+/.agents/prova-convite/

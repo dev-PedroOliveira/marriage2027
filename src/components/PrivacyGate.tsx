@@ -88,15 +88,19 @@ export function PrivacyGate() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="privacy-gate-title"
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[var(--bg)] px-6 py-8 transition-opacity duration-300 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-sky px-6 py-8 transition-opacity duration-300 ${
         exiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="flex w-full max-w-sm flex-col items-center rounded-t-full border border-accent px-8 pt-28 pb-12 text-center sm:px-12 sm:pt-32">
+      <div className="flex w-full max-w-sm flex-col items-center rounded-t-full border border-accent bg-bg px-8 pt-28 outline outline-offset-[6px] outline-accent/60 pb-12 text-center sm:px-12 sm:pt-32">
         <h1
           id="privacy-gate-title"
-          className="font-serif text-4xl leading-[1.05] font-normal sm:text-5xl">
-          Um presente para <span className="italic text-accent-strong">Luiza</span>
+          className="font-title text-[2rem] leading-[1.05] font-normal text-accent-strong"
+        >
+          Um presente para{" "}
+          <span className="mt-1 block font-script text-7xl text-text-primary">
+            Luiza
+          </span>
         </h1>
 
         <form onSubmit={handleSubmit} className="mt-8 w-full">

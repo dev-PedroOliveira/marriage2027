@@ -1,141 +1,99 @@
 # HANDOFF — Construtor ↔ Executor
 
-Status: aprovado
+Status: pronto-para-executar
 
-> **Depois do Passo 13, feito direto pelo Construtor (22/12/2026):** capítulos reordenados e "Nossos dias 14" no lugar do capítulo do lugar; fotos em bloco menor, para capítulo e cena caberem na tela; panorâmica do lugar em "2027, o nosso ano" (`WeddingPlace.tsx`). `tsc`, `lint` e `build` com 0, sem segunda conferência do Executor. O visual ainda **não** é definitivo: o Pedro está avaliando.
-
-> **Passo 13 aceito pelo Construtor em 22/12/2026** e publicado junto com o 12. Na mesma entrega: nome corrigido para "Luiza" (sem acento) em tudo, e o site abre na capa depois da senha (`PrivacyGate.tsx`).
->
-> **Passo 13: os personagens moram na cena do pedido.** O Passo 12 foi auditado e aceito em 22/12/2026 (`tsc`, `lint` e `build` com 0; código revisado). O Pedro usou e não gostou de os personagens acompanharem a rolagem, nem de ver dois Bentos. Todo push na `main` publica em `https://lupemarriage.vercel.app`.
+> **Passo 19: "Capa" no painel.** O Passo 18 foi conferido (relatório, capturas, `tsc`, `lint` e `build` com 0) e aprovado pelo Pedro em 22/12/2026: "ficou bom agora". **Antes de começar, rode `git status`:** se os Passos 17 e 18 ainda estiverem sem commit, siga assim mesmo e não os desfaça.
 
 ---
 
 ## Contexto & Objetivo
 
-O site é para descer lendo e vendo fotos grandes. Personagens caindo na frente competem com isso. Mudança:
-
-1. Depois do sim, os três **ficam no palco 2**. Nada acompanha a rolagem.
-2. **Existe um Bento só.** O do palco 1 vai embora quando o pedido começa e não volta mais naquela visita.
-
-É uma simplificação: a maior parte do trabalho é **remover** código de `src/components/personagens/`. Roteiro do pedido, quedas, socorros, coçadinha, falas, poses e tamanhos **não mudam**.
+A capa tem oito flores, cada uma com uma foto. Hoje elas são provisórias, fixas em `src/components/capa/fotos.ts`. O Pedro quer escolher as oito pelo `/painel`, no telefone ou no computador: "vai adicionar no admin uma parte lá capa, e aí eu vou escolher as fotos que eu quero na capa".
 
 ---
 
 ## Especificação
 
-### 1. Fim do acompanhamento
+### 1. Dados
 
-- Remover tudo que segue a rolagem: `followPage`, a base da tela como piso (`floors.screen`), a entrada do Bento pelo lado ao rolar, `bentoFloor` e o que ficar sem uso. O chão é só a linha do palco 2.
-- Ao rolar, os personagens saem da tela junto com o palco, como uma foto. Na volta, estão no mesmo lugar, do jeito que ficaram.
-- Remover `data-piso` de `LetterSection`, `Year2027Section` e do capítulo `o-nosso-lugar`. Renomear `page-life.ts` e comentários que ainda falem em vida na página.
-- Limite de baixo ao arrastar o Pedro: a linha do palco.
+- O JSON salvo ganha a chave reservada `capa`: lista de oito posições, cada uma `null` ou `{ src, foco: { x, y, raio } }`. O `foco` tem o mesmo sentido de `FotoDaFlor`: centro em fração da largura e da altura, raio em fração da **largura**.
+- **Compatibilidade, o ponto mais importante:** há um álbum real publicado, sem essa chave. Ele continua válido, com os capítulos idênticos e a capa toda em `null`. Teste isso primeiro.
+- `Album` hoje é `Record<string, string[]>`, e várias funções fazem `Object.values(album).flat()`. A capa não pode entrar nessas contas por acidente: prefira um tipo separado para ela e junte os dois só ao ler e ao salvar.
+- `validateAlbum` no servidor: exatamente oito posições; `src` original ou enviada válida; sem repetir dentro da capa; números finitos e círculo inteiro dentro da foto, com pequena tolerância. Fora disso, recusa.
+- **A mesma foto pode estar na capa e em um capítulo.** Entre capítulos, a regra de não repetir continua.
+- A capa não conta no limite `MAX_PHOTOS`.
+- Uma função pura monta as oito `FotoDaFlor` para a página: posição `null`, ou foto que não existe mais, recebe uma provisória que ainda não esteja na capa. **Nunca uma flor sem foto, nunca duas iguais.** `page.tsx` passa o resultado para `<Capa fotos>`.
+- Salvar renova a página como hoje (`updateTag("album")`). Um botão só publica capítulos e capa.
 
-### 2. Tempo parado, só no palco
+### 2. Proteção das fotos
 
-- Mesmos tempos e falas: 20 s aprontam, 30 s "E aí, tá aí?", 34 s "Oi? Tá aí?", 40 s sentam lado a lado e dormem; qualquer movimento acorda.
-- O tempo só conta com o palco 2 visível. Fora da tela, zera.
-- **Onde podem subir:** só no título e nas fotos do capítulo `nosso-pedido`, que ficam **acima** do palco (hoje `floors.ts` aceita só pisos abaixo da linha). Condições: o alvo cabe inteiro na tela, com a pessoa em pé, e está a no máximo 520 px da linha. Se nada servir, passeiam, dançam e acenam no palco.
-- Quem subiu volta ao palco: ao acordar, ao dormir (dormem na linha) ou quando o palco sai da tela. O loop só continua fora da tela até todos voltarem à linha; depois para.
-- O Pedro arremessado continua batendo nas fotos desse capítulo e pode cair em cima delas, com o socorro lá.
+- `deletePhoto` e `save` passam a considerar também as fotos da capa: enviada em uso na capa **publicada** não pode ser apagada, e foto que sumiu impede salvar.
+- Foto só da capa aparece em **Guardadas** com a marca `Na capa`. Na capa em edição ou publicada, `Apagar` fica bloqueado, com o motivo em uma frase. Vale também para as originais (ocultar) e para a seleção múltipla.
+- Tirar uma foto de um capítulo não a tira da capa, e vice-versa.
 
-### 3. Um Bento só
+### 3. Tela "Capa"
 
-- Palco 1: entra correndo **uma vez** por visita e fica para ser coçado, como hoje.
-- Quando o pedido começa, ele deixa o palco 1 **para sempre**: se estiver visível, sai correndo pela direita; se não, some direto. Subir a página, esconder ou redimensionar não o traz de volta.
-- No lugar dele, no palco 1, um texto discreto e centralizado, com as fontes e cores do site: **"O Bento saiu correndo. Ele está lá no pedido."** O palco mantém a altura, para a página não pular.
-- O Bento do palco 2 só entra no fim do pedido, depois de o primeiro ter saído. Em nenhum momento há dois na página, visíveis ou não.
-- Quem pular direto para o pedido pelo menu e depois subir encontra o texto.
-- `prefers-reduced-motion`: Bento sentado só no palco 1; no palco 2, só Pedro e Luiza.
+Mesmo visual do painel atual, reaproveitando `Sheet`, `PhotoTile`, `UploadStatus`, avisos e botões.
 
-### 4. Botão de esconder
+- Item **Capa** no menu, antes dos capítulos, com a contagem `3 de 8`. É a primeira tela ao abrir.
+- Título `Capa`, com a frase: `As oito fotos que se abrem nas flores.`
+- Oito círculos numerados, de `Flor 1` a `Flor 8`, já com o enquadramento real. Duas colunas no celular, quatro no computador. Posição sem escolha mostra a provisória, com a marca `Provisória`.
+- Tocar em um círculo abre as opções:
+  - **Trocar foto:** escolher entre as que já estão no painel, separadas por capítulo e Guardadas, ou **Enviar foto nova**. As que já estão na capa aparecem desabilitadas. A foto enviada entra direto na flor e fica também em Guardadas.
+  - **Enquadrar:** círculo grande; arrastar move a foto, e uma barra de zoom aproxima. Funciona com dedo, mouse e teclado. A foto nunca deixa espaço vazio no círculo. Botões `Usar` e `Cancelar`.
+  - **Antes** e **Depois:** trocam de lugar com a flor vizinha.
+  - **Tirar da capa:** volta a provisória.
+- Depois de escolher ou enviar, abrir direto o enquadramento. Início: círculo o maior possível, centro um pouco acima do meio.
+- `Desfazer`, `Descartar` e o aviso de mudanças não publicadas valem também para a capa.
+- Na flor, o recorte tem que ser igual ao que ele viu no painel. Rever o `sizes` da capa para foto enviada, em pé ou deitada, não ficar borrada, inclusive com zoom.
 
-Remover `BotaoPersonagens.tsx`, `preference.ts` e o que depender deles. Os personagens não cobrem mais a leitura.
+### 4. Pequenas pendências
 
-### 5. O que não fazer
+- `src/components/GallerySection.tsx` e `INITIAL_MEMORIES`: apagar, se nada usar.
 
-- Não mexer no álbum, no painel, no texto do capítulo nem no resto do visual.
-- Não testar no site publicado nem com o Blob real. Sem `commit` e sem `push`.
-- Não apagar `.agents/prototipo-personagens/`; nele, o acompanhamento da rolagem deixou de valer.
+### O que não fazer
+
+- Não mudar o visual nem o movimento do site. Não mudar o funcionamento dos capítulos no painel.
+- Sem biblioteca nova. O nome é **Luiza**, sem acento.
+- Sem `commit`, sem `push`. **Nunca testar com o Blob real nem no site publicado.** Não encerrar o servidor do Pedro na porta 3000.
+- Se já existirem `.album-local/` ou `public/album-local/`, não apagar nem alterar: são do Pedro. Testar em uma cópia do projeto fora da pasta dele.
+- Não escrever a senha do painel em arquivo versionado nem no relatório.
 
 ---
 
 ## Critérios de Aceitação
 
-- [x] Do capítulo `o-nosso-lugar` ao rodapé, nenhum personagem aparece, inclusive com rolagem rápida e depois de 45 s parado ali.
-- [x] Descer ao rodapé e voltar: os três estão no palco 2, sem queda e sem nova entrada.
-- [x] Nunca há dois Bentos. Testar: rolagem normal; o menu direto para baixo e depois subir; os dois palcos na mesma tela (capítulo do pedido sem fotos); "Rever o pedido".
-- [x] Depois do pedido, o palco 1 mostra só o texto, sem mudar a altura da página.
-- [x] 20, 30 e 40 s no palco 2, com e sem fotos no capítulo; quem subiu volta.
-- [x] Pedido, três quedas com socorro e coçadinha nos dois palcos continuam iguais.
-- [x] Com o palco fora da tela e todos na linha, 0 quadros por segundo.
-- [x] Claro e escuro, 1280×800 e 390×844 com toque emulado: sem rolagem lateral, 0 erros no console, 0 erros 404. Movimento reduzido com um Bento só.
-- [x] Sem código morto. `tsc`, `lint` e `build` com código 0; `/` continua estática.
-
----
+- [ ] `tsc`, `lint` e `build` com 0. Em produção local, `/` e `/painel` 200.
+- [ ] Álbum no formato publicado hoje, com ordem trocada, fotos enviadas e ocultas: abre com as mesmas fotos e a mesma ordem, e a capa mostra as provisórias. Salvar sem mexer na capa não muda os capítulos.
+- [ ] Capa com 0, 3 e 8 escolhidas: oito flores com foto, sem repetir. Escolher uma foto que também é provisória não a duplica.
+- [ ] Escolher do site, enviar nova, enquadrar, trocar a ordem e tirar funcionam com mouse, toque simulado e teclado, em 1366×641 e 390×844.
+- [ ] Recorte na flor igual ao do painel, com foto em pé, deitada e com zoom. Comparar capturas.
+- [ ] Mesma foto na capa e em um capítulo: aceita, e sair de um não afeta o outro.
+- [ ] Foto em uso na capa não é apagada: testar pela tela e chamando a ação direto.
+- [ ] Servidor recusa: 7 ou 9 posições, foto repetida na capa, endereço de fora, foco inválido.
+- [ ] Capítulos, Guardadas, seleção múltipla e conflito entre dois aparelhos continuam como antes.
+- [ ] Quadros por segundo da capa no nível do Passo 18 com oito fotos enviadas. Console sem erros.
 
 ## Comandos de Validação (PowerShell 5.1)
 
 ```powershell
-npx tsc --noEmit; "tsc=$LASTEXITCODE"
-npm run lint; "lint=$LASTEXITCODE"
-npm run build; "build=$LASTEXITCODE"
-npm run dev
+npx tsc --noEmit
+npm run lint
+npm run build
+npx next start -p 3100   # encerrar depois
+git status --short
 ```
 
-Não encerrar servidores que o Executor não tenha iniciado. Atualizar `.agents/rules/projeto.md` se ele descrever o comportamento removido.
-
----
-
-## Pendências do Pedro (o Executor não faz)
-
-- Contar como foi o pedido, para trocar o texto provisório.
-- Colocar as fotos do pedido pelo painel, depois de publicado.
-- Testar em um telefone de verdade.
-- Autorizar `commit` e `push` dos Passos 12 e 13.
+Capturas em `.agents/prova-convite/`, prefixo `painel-capa-`, em 1366×641 e 390×844: tela, escolha, enquadramento e a flor correspondente no site.
 
 ---
 
 ## Relatório do Executor
 
-**Status: `aprovado`** (22/12/2026). Sem commit, push ou deploy. Nada testado no site publicado nem com o Blob real.
+*(preencher: arquivos, decisões, resultado de cada critério e o que não foi testado)*
 
-### Arquivos (em `src/components/personagens/`, salvo indicação)
+---
 
-- **Removidos:** `BotaoPersonagens.tsx`, `preference.ts`.
-- **Renomeado e reduzido:** `page-life.ts` → `stage-life.ts`.
-- **Novo:** `bento-place.ts`, que guarda onde está o Bento (palco 1, saindo ou fora).
-- **Simplificados:** `floors.ts` (só a linha e os pisos acima dela), `flight.ts`, `drag.ts`, `stage.ts`, `actor.ts`, `bento.ts`, `cast.ts`, `scene.ts`, `proposal.ts`, `rescue.ts`, `cena-bento.ts`, `cena-pedido.ts`, `useScene.ts`, `CenaBento.tsx`, `CenaPedido.tsx` e o CSS.
-- **`src/components/`:** `StorySection.tsx` marca `data-piso` só em `nosso-pedido`; `LetterSection.tsx` e `Year2027Section.tsx` voltaram ao que está no Git.
-- `.agents/rules/projeto.md` atualizado.
+# FILA
 
-### Decisões
-
-1. **Quem desce ao acordar:** só quem subiu por conta própria (depois dos 20 s). O Pedro solto pela pessoa em cima do título ou de uma foto fica lá até dormir ou o palco sair da tela; senão, desceria no primeiro movimento do mouse.
-2. **Socorro em andamento** quando o palco sai da tela termina antes de todos voltarem à linha e o loop parar.
-3. O elemento do Bento do palco 2 só entra na página quando ele é chamado, no fim do pedido.
-
-### Resultado dos critérios (Chrome)
-
-| Critério | Resultado |
-|---|---|
-| Ninguém abaixo do palco 2 | Rolagem rápida até o fim e 45 s parado no rodapé: 0 aparições. Entre o capítulo `o-nosso-lugar` e o rodapé, os personagens não têm mais código que os leve |
-| Descer e voltar | Mesmas posições, sem fala nem entrada nova |
-| Um Bento só | Contado a cada 30 ms: no máximo 1, na rolagem normal, pelo menu e depois subindo, com os dois palcos na tela, ao redimensionar e em "Rever o pedido" |
-| Texto no palco 1 | Aparece quando ele sai; altura da página igual antes e depois |
-| Tempo parado | Sem fotos: subiram no título a partir de 23,2 s; falas aos 30,0 s e 34,0 s; dormem depois dos 40 s, na linha e lado a lado. Com 3 fotos, em 390×844: subiram na foto e voltaram |
-| Quem subiu volta | Ao dormir, ao mexer e ao sair da tela |
-| Pedido, quedas e coçadinha | Mesmos tempos e falas do Passo 12; 2ª e 3ª quedas também em cima do título; quica na lateral da foto; clicar na foto abre o `Lightbox` e pausa |
-| Fora da tela | 0 quadros por segundo |
-| Temas, tamanhos e movimento reduzido | Claro e escuro, 1280×800 e 390×844: sem rolagem lateral, 0 erros, 0 404. Reduzido: 1 Bento, 0 quadros |
-| `tsc`, `lint`, `build` | 0, 0, 0; `/` estática; busca por exportações e classes sem uso vazia |
-
-Rolagem, Bento único, movimento reduzido e quedas no palco foram repetidos no build de produção. O teste com fotos usou um álbum local, já apagado.
-
-### Para o Construtor
-
-- **Com fotos no capítulo, eles quase não vão subir.** Com 5 fotos, ninguém subiu nem em 1280×800 nem em 390×844: as fotos ficam a mais de 520 px da linha ou não cabem inteiras na tela. É o que a especificação prevê (passeiam e dançam), mas convém saber antes de o Pedro publicar as fotos.
-
-### Não testado
-
-- Telefone de verdade, Safari e Firefox; fluidez e bateria em celular fraco.
-- Socorro em cima de uma foto deste capítulo (só em cima do título).
+Vazia.
