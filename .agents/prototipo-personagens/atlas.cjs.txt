@@ -1,0 +1,50 @@
+// Recorta as folhas e monta uma textura + configuração por personagem
+const sharp=require(process.cwd()+"/node_modules/sharp"),fs=require("fs");const S=process.argv[2];const {parts}=require("./cut.cjs");
+const K=1.5,PAD=6,D="public/avatars/v2-raw/";
+const clear=(c,f)=>{for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++)if(f(x,y))c.buf[(y*c.w+x)*4+3]=0};
+const raw=c=>sharp(c.buf,{raw:{width:c.w,height:c.h,channels:4}});
+const C={
+ pedro:{idx:{torso:[124,169],pelvis:[939,270],arm:[1670,182],leg:[2148,179],handN:[772,1029],handF:[1196,1025],shoe:[1644,1121]},
+  scale:{torso:.327,pelvis:.235,armL:.246,armW:.27,leg:.222,legW:.25,hand:.18,shoe:.235},
+  torsoAt:[172-332*.327,212],arm:[[130,110],[92,400],[92,690]],armHalf:112,leg:[[112,130],[114,530],[104,900]],legHalf:118,armR:[-.25,2],legR:[-.12,2.1],
+  hand:[[80,50],[80,50]],shoe:[90,110],pelvisCut:225,pelvisY:432,shade:[.8,.78],shoulders:[[97,284],[234,280]],bones:[87,84],sole:33,toe:70,
+  head:[0,0,.52],mouth:[42,150,94,60],eyes:[[87,220],[229,220]],eye:[27,17]},
+ luiza:{idx:{torso:[214,163],pelvis:[988,235],arm:[1680,130],leg:[2189,198],handN:[988,1012],handF:[1345,1021],shoe:[1747,1056]},
+  scale:{torso:.29,pelvis:.24,armL:.225,armW:.27,leg:.212,legW:.225,hand:.175,shoe:.25},
+  torsoAt:[172-355*.29,222],arm:[[150,90],[189,430],[164,725]],armHalf:100,leg:[[115,130],[128,560],[137,915]],legHalf:125,armR:[-.25,2],legR:[-.12,2.08],
+  hand:[[95,50],[60,50]],shoe:[90,142],pelvisCut:240,pelvisY:430,shade:[.92,.88],shoulders:[[110,288],[222,276]],bones:[82,78],sole:45,toe:58,
+  head:[0,18,.55],mouth:[56,164,68,44],eyes:[[138,195],[249,195]],eye:[27,17]}};
+const MOODS={smile:[0,0],neutral:[0,1],wink:[0,2],surprised:[1,0],thinking:[1,1],sleeping:[1,2]};
+(async()=>{const out={};
+for(const [name,c] of Object.entries(C)){
+ const [P,F]=await Promise.all([parts(D+name+"-parts.jpg"),parts(D+name+"-faces.jpg",.01)]);const g={};
+ for(const [k,[x,y]] of Object.entries(c.idx))g[k]=P.find(p=>Math.abs(p.x-x)<4&&Math.abs(p.y-y)<4);
+ if(name==="pedro"){clear(g.torso,x=>x<82||x>578);clear(g.arm,(x,y)=>y<38);clear(g.leg,(x,y)=>y<88)}
+ else{clear(g.arm,(x,y)=>x<98&&y<150);clear(g.leg,(x,y)=>y<72);
+  // forro do jaleco vira peça de trás; pino da cintura some
+  const t=g.torso,W=t.w,H=t.h,flood=(sx,sy)=>{const m=new Uint8Array(W*H),i0=sy*W+sx,q=[i0],r=i0*4,ref=[t.buf[r],t.buf[r+1],t.buf[r+2]];m[i0]=1;while(q.length){const i=q.pop();for(const j of [i-1,i+1,i-W,i+W])if(j>0&&j<W*H&&!m[j]&&t.buf[j*4+3]>200&&Math.max(...[0,1,2].map(k=>Math.abs(t.buf[j*4+k]-ref[k])))<34){m[j]=1;q.push(j)}}return m};
+  const a=flood(196,743),b=flood(214,875);console.log("pino",a.reduce((x,y)=>x+y),"forro",b.reduce((x,y)=>x+y));let m=a.map((v,i)=>v|b[i]);
+  const morph=(m,r,val)=>{for(let n=0;n<r;n++){const o=m.slice();for(let i=W;i<W*(H-1);i++)if(m[i]!==val&&(m[i-1]===val||m[i+1]===val||m[i-W]===val||m[i+W]===val))o[i]=val;m=o}return m};
+  m=morph(morph(m,9,1),7,0);
+  for(let x=0;x<W;x++){let low=-1;for(let y=0;y<H;y++)if(b[y*W+x])low=y;if(low>900)for(let y=low;y<Math.min(H,low+26);y++)m[y*W+x]=1}
+  const back={w:W,h:H,buf:Buffer.alloc(W*H*4)};const big=morph(m,8,1);
+  for(let i=0;i<W*H;i++){if(big[i]&&t.buf[i*4+3]){const y=(i/W)|0;if(b[i]||y>940)t.buf.copy(back.buf,i*4,i*4,i*4+4);else back.buf.set([200,205,217,255],i*4)}if(m[i])t.buf[i*4+3]=0}
+  g.back=back;for(const k of ["torso","back"]){const r=await raw(g[k]).flop().raw().toBuffer();g[k].buf=r}}
+ {const w=g.pelvis.w,H=c.pelvisCut,R=150;clear(g.pelvis,(x,y)=>{if(y>H)return true;const dx=Math.max(R-x+12,x-(w-R)+12,0),dy=y-(H-R);return dx>0&&dy>0&&dx*dx+dy*dy>R*R})}g.pelvis={w:g.pelvis.w,h:c.pelvisCut,buf:g.pelvis.buf.subarray(0,g.pelvis.w*c.pelvisCut*4)};
+ const rows=[0,1].map(r=>[...F].sort((a,b)=>a.y-b.y).slice(r*3,r*3+3).sort((a,b)=>a.x-b.x));for(const [m,[r,i]] of Object.entries(MOODS))g["h_"+m]=rows[r][i];
+ {const n=g.h_neutral,px=(x,y)=>{const i=(y*n.w+x)*4;return `rgb(${n.buf[i]},${n.buf[i+1]},${n.buf[i+2]})`};const [ex,ey]=c.eye;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${n.w}" height="${n.h}">`+c.eyes.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="${ex}" ry="${ey}" fill="${px(x,y+ey+9)}"/><path d="M${x-ex+3} ${y+3}q${ex-3} 13 ${2*ex-6} 0" fill="none" stroke="#2a1a18" stroke-width="5" stroke-linecap="round"/>`).join("")+"</svg>";
+  g.h_blink={w:n.w,h:n.h,buf:await raw(n).composite([{input:Buffer.from(svg)}]).raw().toBuffer()}}
+ const sc=c.scale,zoom=k=>k.startsWith("h_")?c.head[2]:({torso:sc.torso,back:sc.torso,pelvis:sc.pelvis,arm:sc.armW,leg:sc.legW,handN:sc.hand,handF:sc.hand,shoe:sc.shoe})[k];
+ const comp=[],rect={};let x=PAD,y=PAD,line=0;const W=2048;
+ for(const [k,p] of Object.entries(g).sort((a,b)=>b[1].h*zoom(b[0])-a[1].h*zoom(a[0]))){const z=zoom(k)*K,w=Math.round(p.w*z),h=Math.round(p.h*z);if(x+w+PAD>W){x=PAD;y+=line+PAD*2;line=0}
+  comp.push({input:await raw(p).resize(w,h,{fit:"fill"}).png().toBuffer(),left:x,top:y});rect[k]=[x,y,w,h];x+=w+PAD*2;line=Math.max(line,h)}
+ const H=1024;if(y+line>H)throw Error("atlas alto "+(y+line));
+ await sharp({create:{width:W,height:H,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(comp).webp({quality:88,alphaQuality:95}).toFile(`${S}/rig/${name}.webp`);
+ const at=(k,q)=>[rect[k][0]+q[0]*zoom(k)*K,rect[k][1]+q[1]*zoom(k)*K];
+ out[name]={size:[W,H],k:K,rect,torso:[...c.torsoAt,g.torso.w*sc.torso,g.torso.h*sc.torso],
+  arm:{bend:c.arm.map(q=>at("arm",q)),half:c.armHalf*sc.armW*K,range:c.armR},leg:{bend:c.leg.map(q=>at("leg",q)),half:c.legHalf*sc.legW*K,range:c.legR},
+  handN:at("handN",c.hand[0]),handF:at("handF",c.hand[1]),shoe:at("shoe",c.shoe),pelvis:[rect.pelvis[0]+rect.pelvis[2]/2,rect.pelvis[1]+(455-c.pelvisY)*K],
+  shoulders:c.shoulders,shade:c.shade,bones:c.bones,sole:c.sole,toe:c.toe,head:c.head,mouth:c.mouth};
+ console.log(name,fs.statSync(`${S}/rig/${name}.webp`).size)}
+fs.writeFileSync(S+"/rig/config.json",JSON.stringify(out))})()

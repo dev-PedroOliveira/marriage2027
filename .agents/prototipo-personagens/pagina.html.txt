@@ -1,0 +1,8 @@
+<section><h1>Teste dos personagens</h1><p>Role devagar, como se fosse o site. Nos primeiros capítulos não aparece ninguém.</p><p>Com pressa? <a href="#p1">Ir para o Bento</a> · <a href="#p2">Ir para o pedido e as quedas</a></p></section>
+<section><h2>A vida simples com o Bento</h2><p>Nos domingos preguiçosos, nos cochilos no sofá e na rotina leve ao lado do Bento.</p><div class="foto">fotos do capítulo</div></section>
+<div class="palco" id="p1"></div><p class="dica" id="d1"></p>
+<section><h2>Nosso pedido de casamento</h2><p>Aqui entram o texto e as fotos do pedido.</p><div class="foto">fotos do pedido</div></section>
+<div class="palco" id="p2"></div><p class="dica" id="d2"></p><div class="botoes" id="b2"></div>
+<section><h2 data-piso="texto">O cenário onde vamos dizer sim</h2><p>Continue rolando: eles descem com você.</p><div class="foto" data-piso="caixa">fotos do capítulo</div></section>
+<section><h2 data-piso="texto">Para você</h2><p>Aqui entra a carta.</p><div class="foto" data-piso="caixa" style="width:62%;height:220px">foto</div></section>
+<section><h2 data-piso="texto">Nossos planos</h2><p>Aqui entram as metas e as cápsulas.</p><div class="foto" data-piso="caixa" style="width:75%;margin-left:auto">planos</div></section><section style="height:30vh"></section>

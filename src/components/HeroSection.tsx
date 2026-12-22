@@ -22,7 +22,7 @@ export function HeroSection() {
               {...rise(0)}
               className="font-serif text-[3.25rem] leading-[0.98] font-normal sm:text-7xl xl:text-[5.5rem]"
             >
-              Para Luíza,
+              Para Luiza,
               <span className="mt-1 block italic text-accent-strong">
                 o ano em que tudo vira nós.
               </span>
@@ -57,7 +57,7 @@ export function HeroSection() {
             <div className="relative aspect-[3/4] overflow-hidden rounded-t-full bg-surface">
               <Image
                 src="/media/casal-beijo.jpg"
-                alt="Pedro beijando o rosto de Luíza, que sorri para a câmera"
+                alt="Pedro beijando o rosto de Luiza, que sorri para a câmera"
                 fill
                 preload
                 sizes="(max-width: 640px) 19rem, 25rem"

@@ -19,7 +19,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Luíza & Pedro — 09.08.2027",
+  title: "Luiza & Pedro — 09.08.2027",
   description: "Nosso último Réveillon como noivos. Rumo ao nosso ano.",
   robots: {
     index: false,

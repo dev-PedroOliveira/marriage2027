@@ -2,8 +2,8 @@ import { MEDIA_SIZES } from "./media-sizes";
 
 export const COUPLE = {
   bride: {
-    name: "Luíza",
-    fullName: "Luíza Araújo Baptista",
+    name: "Luiza",
+    fullName: "Luiza Araújo Baptista",
     age: 25,
     course: "Medicina",
     university: "UERJ",
@@ -73,7 +73,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     description:
       "Os primeiros registros de nós dois, ainda tão novos e sem imaginar o tamanho da vida linda que construiríamos lado a lado.",
     images: CHAPTER_1_PHOTOS.map((n, idx) =>
-      galleryPhoto(n, `Nosso começo — memória ${idx + 1} de Luíza e Pedro`),
+      galleryPhoto(n, `Nosso começo — memória ${idx + 1} de Luiza e Pedro`),
     ),
   },
   {
@@ -84,19 +84,19 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     description:
       "Cada fase ganhou mais sentido porque atravessamos lado a lado — celebrando as conquistas, dividindo os dias corridos e escolhendo um ao outro todos os dias.",
     images: [
-      galleryPhoto(71, "Luíza e Pedro abraçados com as montanhas ao fundo"),
+      galleryPhoto(71, "Luiza e Pedro abraçados com as montanhas ao fundo"),
       photo(
         "/media/luiza-drink.jpg",
-        "Luíza sorrindo durante um brinde especial",
+        "Luiza sorrindo durante um brinde especial",
         "Seu sorriso que ilumina qualquer noite.",
       ),
       photo(
         "/media/casal-beijo.jpg",
-        "Pedro e Luíza se beijando em um momento de carinho",
+        "Pedro e Luiza se beijando em um momento de carinho",
         "O nosso lugar favorito sempre foi perto um do outro.",
       ),
       ...CHAPTER_2_PHOTOS.map((n, idx) =>
-        galleryPhoto(n, `Oito anos juntos — memória ${idx + 1} de Luíza e Pedro`),
+        galleryPhoto(n, `Oito anos juntos — memória ${idx + 1} de Luiza e Pedro`),
       ),
     ],
   },
@@ -104,23 +104,23 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     id: "dra-luiza-uerj",
     era: "Medicina UERJ",
     title: "Ver você realizar o sonho do jaleco",
-    subtitle: "Orgulho de acompanhar de perto a futura Dra. Luíza",
+    subtitle: "Orgulho de acompanhar de perto a futura Dra. Luiza",
     description:
       "Entre estudos, plantões e corredores da UERJ, ver a sua dedicação à Medicina e o carinho com que você cuida das pessoas só me faz te admirar ainda mais.",
     images: [
       photo(
         "/media/luiza-jaleco-uerj.jpg",
-        "Luíza de jaleco da Medicina UERJ",
-        "Dra. Luíza — vocação, entrega e brilho nos olhos.",
+        "Luiza de jaleco da Medicina UERJ",
+        "Dra. Luiza — vocação, entrega e brilho nos olhos.",
       ),
       photo(
         "/media/casal-jaleco-uerj.jpg",
-        "Pedro e Luíza juntos com o jaleco da UERJ",
+        "Pedro e Luiza juntos com o jaleco da UERJ",
         "Celebrando juntos cada degrau dessa conquista.",
       ),
       photo(
         "/media/luiza-uerj-campus.jpg",
-        "Luíza no campus da UERJ",
+        "Luiza no campus da UERJ",
         "Os dias na UERJ que moldaram esse sonho.",
       ),
     ],
@@ -154,6 +154,16 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     ],
   },
   {
+    id: "nosso-pedido",
+    era: "O dia do sim",
+    title: "Nosso pedido de casamento",
+    subtitle: "A pergunta mais fácil de responder",
+    // Texto provisório: o Pedro ainda vai contar como foi
+    description:
+      "Depois de tantos anos lado a lado, faltava só uma pergunta.",
+    images: [],
+  },
+  {
     id: "o-nosso-lugar",
     layout: "wide",
     era: "9 de agosto de 2027",
@@ -169,12 +179,12 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       ),
       photo(
         "/media/casal-local-casamento.jpg",
-        "Pedro e Luíza no local do casamento",
+        "Pedro e Luiza no local do casamento",
         "Imaginando o nosso 09.08.2027 nesse cenário.",
       ),
       photo(
         "/media/casal-espelho-casamento.jpg",
-        "Pedro e Luíza no espelho durante visita ao local do casamento",
+        "Pedro e Luiza no espelho durante visita ao local do casamento",
         "O reflexo de tudo o que estamos prestes a viver.",
       ),
       ...CHAPTER_5_PHOTOS.map((n, idx) =>
@@ -241,7 +251,7 @@ export const NEW_YEAR_LETTER: NewYearLetter = {
   title: "Para você, antes de 2027 começar",
   dateLabel: "Na virada de 2026 para 2027",
   paragraphs: [
-    "Luíza, antes de o relógio virar para o nosso ano, eu queria parar um pouco o tempo para dizer o quanto sou grato por cada um desses oito anos ao seu lado — já quase nove em 14 de abril. Crescer com você foi a escolha mais certa da minha vida.",
+    "Luiza, antes de o relógio virar para o nosso ano, eu queria parar um pouco o tempo para dizer o quanto sou grato por cada um desses oito anos ao seu lado — já quase nove em 14 de abril. Crescer com você foi a escolha mais certa da minha vida.",
     "Ver a dedicação com que você trilha a Medicina na UERJ, o carinho no jeito de cuidar das pessoas e o brilho nos seus olhos quando veste o jaleco só me fazem te admirar mais a cada dia. Eu tenho um orgulho imenso da mulher e da médica que você está se tornando.",
     "Até nos dias mais simples — nos nossos descansos no sofá com o Bento, nos risos sem pressa e na paz de estar em casa — você transforma rotina em lar. Com você, o futuro nunca parece distante; ele já mora aqui.",
     "Este é o nosso último Réveillon como noivos. Em 09.08.2027, vamos dizer sim no cenário que escolhemos juntos e começar o capítulo mais bonito da nossa história. Obrigado por ser o meu lugar favorito no mundo.",
@@ -281,7 +291,7 @@ export const INITIAL_TIME_CAPSULES: TimeCapsule[] = [
     unlockDateIso: "2027-08-09T00:00:00-03:00",
     previewHint: "Reservada para a manhã do nosso casamento.",
     message:
-      "Chegou o dia, Luíza. 09.08.2027. Te encontro lá na frente, com o coração acelerado e a mesma certeza de sempre: você é o amor da minha vida.",
+      "Chegou o dia, Luiza. 09.08.2027. Te encontro lá na frente, com o coração acelerado e a mesma certeza de sempre: você é o amor da minha vida.",
   },
 ];
 
@@ -300,7 +310,7 @@ export const INITIAL_YEAR_GOALS: YearGoal[] = [
   },
   {
     id: "goal-medicina-uerj",
-    title: "Celebrar cada conquista da Luíza na Medicina UERJ",
+    title: "Celebrar cada conquista da Luiza na Medicina UERJ",
     category: "Carreira",
     done: false,
   },

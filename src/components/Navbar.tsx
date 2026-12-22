@@ -23,7 +23,7 @@ export function Navbar() {
           className="inline-flex items-baseline"
         >
           <span className="font-serif text-2xl text-text-primary">
-            Luíza <span className="italic text-accent-strong">&amp;</span> Pedro
+            Luiza <span className="italic text-accent-strong">&amp;</span> Pedro
           </span>
         </a>
 

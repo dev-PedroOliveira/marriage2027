@@ -1,12 +1,12 @@
 # Regras do Projeto — noiva2026
 
 ## Contexto
-Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Baptista** (25, Medicina UERJ), criado por **Pedro** (23) — juntos há **8 anos** (completam **9 anos em 14/04/2027**), com seu cachorrinho **Bento**, rumo ao casamento em **09/08/2027**.
+Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luiza Araújo Baptista** (25, Medicina UERJ), criado por **Pedro** (23) — juntos há **8 anos** (completam **9 anos em 14/04/2027**), com seu cachorrinho **Bento**, rumo ao casamento em **09/08/2027**.
 - **Referência estética:** Visual de convite/álbum de casamento, delicado e luminoso (arco, filetes finos, muito respiro). Paleta **Branco + Azul Bebê** definida em `src/app/globals.css` (`#fcfdff`, `#eef5fb`, acentos `#8dbce0` / `#386f9f`, texto `#1b2f49`) e modo noturno azul-profundo opcional no toggle.
-- **Diferencial interativo (adiado):** Bonequinhos 2D de **Pedro**, **Dra. Luíza** e **Bento**, a partir das imagens em `public/avatars/v2-raw/`. Fora da página por enquanto; especificação na seção `# FILA` do `HANDOFF.md`.
+- **Diferencial interativo:** **Pedro**, **Luiza** e **Bento** articulados, que entram conforme a história avança e moram na cena do pedido, sem acompanhar a rolagem. Só o Pedro é arremessável; no Bento só se coça as costas; na Luiza ninguém mexe.
 
 ## Estado Atual & Stack
-- **Status do repositório:** Passos 8 a 11 aceitos. Site publicado em 22/12/2026 em `https://lupemarriage.vercel.app` (projeto `lupemarriage` na Vercel); push na `main` publica. Só fotos, sem vídeos, e sem senha no servidor para o site, a pedido do Pedro. Próximo: bonequinhos (Passo 12), em uma cena própria no fim do site, aguardando os desenhos de caminhada do Pedro.
+- **Status do repositório:** Passos 8 a 13 aceitos e publicados. O nome é "Luiza", com Z e sem acento. Site publicado em 22/12/2026 em `https://lupemarriage.vercel.app` (projeto `lupemarriage` na Vercel); push na `main` publica. Só fotos, sem vídeos, e sem senha no servidor para o site, a pedido do Pedro. Pendente com o Pedro: texto e fotos reais do capítulo do pedido e teste em um telefone de verdade.
 - **Sistema Operacional / Shell:** Windows 10 (build 19045) com **Windows PowerShell 5.1**.
 - **Runtimes detectados:** Node.js `v26.15.0`, npm `11.21.3` (Python não instalado).
 - **Stack definida:**
@@ -18,18 +18,21 @@ Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Bap
   - `src/app/` — App Router (`layout.tsx`, `page.tsx`, `globals.css`)
   - `src/app/painel/` — Painel de fotos do Pedro (login, editor e actions); envio de foto em `src/app/api/painel/foto/route.ts`
   - `src/lib/` — Álbum (`album.ts`, `album-edit.ts`), armazenamento (`album-store.ts`) e sessão do painel (`painel-auth.ts`)
-  - `src/components/` — Componentes de UI, seções e (futuramente) engine de física dos bonequinhos
+  - `src/components/` — Componentes de UI e seções
+  - `src/components/personagens/` — Pedro, Luiza e Bento: esqueleto WebGL (`rig.ts`, licença MIT no topo), palcos, roteiros, quedas e tempo parado no palco
   - `src/data/` — Conteúdo estruturado e tipado (`couple.ts`)
   - `public/media/` — Fotos, vídeos e áudio do casal (substituíveis sem mexer em layout)
-  - `public/avatars/` — Sprites 2D articulados do Pedro e da Dra. Luíza
+  - `public/personagens/` — Texturas dos personagens (geradas, não editar à mão)
+  - `assets/personagens/` — Folhas de desenho de origem, fora de `public/` para não serem publicadas
+  - `scripts/personagens/` — `atlas.mjs` (Pedro e Luiza, com `measures.ts`) e `bento.mjs`, que geram as texturas
 
 ## Roadmap em Passos Atômicos (para execução segura e enxuta)
 1. **Passo 1:** Fundação Next.js + Design System Dark/Light + estrutura `src/data/couple.ts` + página base.
 2. **Passo 2:** Navbar fixa + Hero cinematográfico com contagem regressiva ao vivo (`09.08.2027`) e marcadores `data-ledge`.
-3. **Passo 3:** Ato I ("Ela" — Editorial Luíza) + Ato II (Galeria de Memórias com suporte a foto e vídeo).
+3. **Passo 3:** Ato I ("Ela" — Editorial Luiza) + Ato II (Galeria de Memórias com suporte a foto e vídeo).
 4. **Passo 4:** Ato III (Carta da Virada + Player Waveform estilo ElevenLabs) + Ato IV (Timeline & Cápsulas de 2027 + Metas).
-5. **Passo 5:** Arte 2D dos bonequinhos (Pedro & Dra. Luíza) a partir das fotos reais.
-6. **Passo 6:** Engine de física 2D + interações (Pedro arremessável, Luíza intocável cuidando dele, balões de fala, cena do pedido).
+5. **Passo 5:** Arte 2D dos bonequinhos (Pedro & Dra. Luiza) a partir das fotos reais.
+6. **Passo 6:** Engine de física 2D + interações (Pedro arremessável, Luiza intocável cuidando dele, balões de fala, cena do pedido).
 7. **Passo 7:** Mídia real (fotos, vídeos, carta, áudio) + tela de entrada privada (`09082027`).
 8. **Passo 8:** QA final (Mobile + Desktop), otimização de performance e deploy na Vercel.
 
@@ -51,7 +54,8 @@ Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Bap
 8. **Variáveis de ambiente (só no servidor):** `PAINEL_SENHA` (data em `DDMMAAAA`) e `BLOB_READ_WRITE_TOKEN` (criada pela Vercel ao conectar o Blob). Modelo em `.env.example`; valores só no `.env.local` e na Vercel. Trocar a senha encerra as sessões do painel.
 
 9. **Fotos originais "apagadas" no painel:** ficam na chave reservada `ocultas` do álbum salvo, porque os arquivos de `public/media` não podem ser excluídos pelo painel. Álbuns antigos não têm essa chave e devem continuar válidos (`validateAlbum` a completa). Só fotos originais entram nela; ela não conta no limite de 300.
-10. **Visual do painel:** `/painel` não segue a estética do site. É neutro (cinza, branco, azul de destaque, vermelho só para apagar), sempre claro, só com `Plus Jakarta Sans`. As cores ficam em `src/app/painel/`, sem mexer nas variáveis de `globals.css`.
+10. **Personagens:** aparecem depois dos capítulos `nossa-familia` (palco do Bento) e `nosso-pedido` (palco do pedido); os `id` desses capítulos não podem mudar. Depois do pedido, ficam no palco 2: nada acompanha a rolagem. Só o título e as fotos do capítulo `nosso-pedido` (`data-piso="texto"` ou `"caixa"`) servem de piso, acima do palco. O Bento é um só (`bento-place.ts`): sai do palco 1 quando o pedido começa e um texto fica no lugar. Ficam em `z-30`, abaixo da `Navbar`. Um capítulo novo em `couple.ts` não invalida o álbum salvo: ele entra vazio.
+11. **Visual do painel:** `/painel` não segue a estética do site. É neutro (cinza, branco, azul de destaque, vermelho só para apagar), sempre claro, só com `Plus Jakarta Sans`. As cores ficam em `src/app/painel/`, sem mexer nas variáveis de `globals.css`.
 
 ## Comandos Obrigatórios de Validação
 Executar em toda entrega (sintaxe PowerShell 5.1):

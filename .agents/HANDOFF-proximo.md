@@ -1,4 +1,4 @@
-# HANDOFF (FILA) — Passo 9: Novos Bonequinhos do Pedro (Pedro, Luíza & Bento) + Interação Refeita
+# HANDOFF (FILA) — Passo 9: Novos Bonequinhos do Pedro (Pedro, Luiza & Bento) + Interação Refeita
 
 > Rascunho na fila. O Construtor copia este conteúdo para `.agents/HANDOFF.md` depois de auditar o Passo 8. **O Executor não deve rodar este arquivo direto.**
 
@@ -8,14 +8,14 @@ Status: na-fila
 
 ## Contexto & Objetivo
 
-O Pedro **desenhou/gerou e aprovou ele mesmo** um conjunto novo de personagens (estilo caricatura 2D, jaqueta marrom no Pedro, jaleco na Luíza, e o **Bento**). Esses sprites **substituem por completo** os bonequinhos antigos. O Pedro também reprovou a interação anterior ("muito ruim"). Os motivos técnicos foram:
+O Pedro **desenhou/gerou e aprovou ele mesmo** um conjunto novo de personagens (estilo caricatura 2D, jaqueta marrom no Pedro, jaleco na Luiza, e o **Bento**). Esses sprites **substituem por completo** os bonequinhos antigos. O Pedro também reprovou a interação anterior ("muito ruim"). Os motivos técnicos foram:
 - Cada pose era redimensionada para a mesma altura, então o personagem "mudava de tamanho" quando trocava de pose.
 - Eram poses estáticas deslizando pela tela, sem ciclo de caminhada.
 - A física de colisão com `[data-ledge]` era instável com o scroll.
 
 Neste passo vamos:
 1. Recortar os 8 sheets novos em sprites PNG transparentes com **escala consistente por personagem**, gerando um manifesto tipado automaticamente.
-2. Reescrever a camada de personagens do zero (`src/components/mascots/`). O "chão" fica fixo na base da viewport, com **caminhada animada**, comportamento autônomo, arremesso do Pedro, resgate da Dra. Luíza, Bento seguindo os dois e a cena do pedido com o sprite do casal de mãos dadas.
+2. Reescrever a camada de personagens do zero (`src/components/mascots/`). O "chão" fica fixo na base da viewport, com **caminhada animada**, comportamento autônomo, arremesso do Pedro, resgate da Dra. Luiza, Bento seguindo os dois e a cena do pedido com o sprite do casal de mãos dadas.
 3. Remover todo o código e os assets antigos dos bonequinhos.
 
 Sheets brutos já salvos em `public/avatars/v2-raw/`:
@@ -43,7 +43,7 @@ Substitui `scripts/slice-mascots.mjs` (apagar o antigo). Usa o `sharp` já insta
 2. **Remover o fundo com flood-fill BFS a partir de todas as bordas**, marcando como transparentes só os pixels quase brancos conectados ao fundo externo (`r,g,b >= 235`). **Nunca** remover branco globalmente: o jaleco, os olhos, os dentes e os tênis brancos precisam ficar opacos. Aplicar uma suavização de 1px na borda (pixels claros, `>= 215`, adjacentes ao fundo recebem alpha parcial) para não sobrar halo.
 3. **Rotular componentes conectados** dos pixels opacos (`alpha > 20`, vizinhança 8).
 4. Tratar os componentes pequenos conforme o `mode` do sheet:
-   - `mode: "merge"` (todos, menos faces): componentes com área `< 12%` da mediana dos componentes grandes são **fundidos ao componente grande mais próximo** se a distância entre bounding boxes for `<= 90px`; caso contrário, descartados. Isso preserva as estrelinhas do `bonk`, a espiral do `ko`, as linhas de latido do Bento e a maleta da Luíza.
+   - `mode: "merge"` (todos, menos faces): componentes com área `< 12%` da mediana dos componentes grandes são **fundidos ao componente grande mais próximo** se a distância entre bounding boxes for `<= 90px`; caso contrário, descartados. Isso preserva as estrelinhas do `bonk`, a espiral do `ko`, as linhas de latido do Bento e a maleta da Luiza.
    - `mode: "discard-small"` (`pedro-faces.jpg`, `luiza-faces.jpg`): **descartar** todo componente com altura de bounding box `< 70px` (remove as letras dos rótulos). Depois disso, descartar qualquer componente cujo topo esteja abaixo de 90% da altura da sua linha (proteção extra contra os rótulos).
 5. **Ordenar** os componentes finais em leitura natural: agrupar em linhas pelo centro Y (tolerância de 25% da altura média) e ordenar cada linha por X.
 6. **Validar a contagem esperada** por sheet (tabela acima). Se não bater, imprimir as bounding boxes encontradas e **sair com código 1** (o Executor ajusta os limiares e roda de novo; nada de sprite errado passar em silêncio).
@@ -86,7 +86,7 @@ Substitui `scripts/slice-mascots.mjs` (apagar o antigo). Usa o `sharp` já insta
 - **Ciclo de caminhada:** `walk-1 → walk-2 → walk-3 → walk-2` a **9 fps** enquanto anda (velocidade de `70px/s`; correndo a `190px/s` e 13 fps). Bento: `walk-1 ↔ walk-2` a 8 fps (andando) e `run-1 ↔ run-2` a 12 fps (correndo). Virar com `scaleX(-1)` conforme a direção. **Os sheets desenham os personagens andando para a ESQUERDA**, então ajuste o sinal: `dir = 1` quando vão para a esquerda.
 
 **Comportamento autônomo (quando ninguém está interagindo):**
-- **Pedro e Luíza:** a cada `3.5–7s` sorteiam uma ação: andar até um X aleatório (dentro de `[60, innerWidth-60]`), `wave`, `think` (2.5s), `sit` (4–6s) ou "ir até o outro" (andam até ficar a `~70px` de distância e trocam um balão curto).
+- **Pedro e Luiza:** a cada `3.5–7s` sorteiam uma ação: andar até um X aleatório (dentro de `[60, innerWidth-60]`), `wave`, `think` (2.5s), `sit` (4–6s) ou "ir até o outro" (andam até ficar a `~70px` de distância e trocam um balão curto).
 - **Bento:** segue quem estiver mais longe do centro, a `~55px` de distância. Se a distância passar de `220px`, corre; se for menor, anda. Parado, alterna entre `sit` e `bark` (o `bark` dura 0.8s e mostra o balão "Au au! 🐾" com 30% de chance).
 - Com `prefers-reduced-motion`, **não há** comportamento autônomo nem caminhada: os três ficam parados em `idle`/`sit` e só reagem a cliques (trocando sprite e balão).
 
@@ -95,25 +95,25 @@ Substitui `scripts/slice-mascots.mjs` (apagar o antigo). Usa o `sharp` já insta
    - Arrastando: sprite `air` e balão com rosto `surprised` ("Ei, me põe no chão!").
    - Ao soltar: física com gravidade `1800 px/s²` e velocidade de arremesso limitada a `±1400 px/s`. Teto em `y = 80` (abaixo da Navbar).
    - **Batida na parede lateral** com `|vx| > 450`: mostrar o sprite `bonk` encostado na parede por `350ms` e depois continuar caindo (`vx *= -0.25`).
-   - **Pouso:** com `vy > 900`, sprite `ko` + balão (rosto `sleeping`) "Tô vendo estrelas..."; com `vy` entre `350` e `900`, sprite `hurt-sit` + balão (rosto `surprised`) "Socorro, Dra. Luíza!"; com `vy < 350`, volta direto para `idle`.
-2. **Resgate da Dra. Luíza** (sempre que o Pedro entrar em `ko` ou `hurt-sit`):
+   - **Pouso:** com `vy > 900`, sprite `ko` + balão (rosto `sleeping`) "Tô vendo estrelas..."; com `vy` entre `350` e `900`, sprite `hurt-sit` + balão (rosto `surprised`) "Socorro, Dra. Luiza!"; com `vy < 350`, volta direto para `idle`.
+2. **Resgate da Dra. Luiza** (sempre que o Pedro entrar em `ko` ou `hurt-sit`):
    - Balão (rosto `surprised`) "Ai meu Deus, o que você tá fazendo?! Deixa eu cuidar dele…" e sprite `worried` por 0.7s.
    - Corre até ficar a `~60px` do Pedro, usando o ciclo de caminhada a 13 fps.
    - Faz `crouch` por 1.2s e depois `bandage` por 2.4s, com balão (rosto `thinking`) rotativo:
      - "Diagnóstico: teimoso e apaixonado. Alta liberada!"
      - "Prescrição: 1 beijo e menos voo livre até 09.08.2027."
      - "Batimentos acelerados… normal, olhando pra mim."
-   - O Pedro vai para `hurt-scratch` por 1.2s e depois `idle`, com balão (rosto `smile`) "Obrigado, Dra. Luíza 💙".
+   - O Pedro vai para `hurt-scratch` por 1.2s e depois `idle`, com balão (rosto `smile`) "Obrigado, Dra. Luiza 💙".
    - **Bento** corre junto até o Pedro e fica em `bark` durante o resgate.
-3. **Tentar mexer na Luíza** (pointerdown): ela **não sai do lugar**. Faz `jump` por 0.5s (com shake horizontal de 6px), depois `think` por 2s, com balão (rosto `surprised` e depois `wink`) rotativo:
+3. **Tentar mexer na Luiza** (pointerdown): ela **não sai do lugar**. Faz `jump` por 0.5s (com shake horizontal de 6px), depois `think` por 2s, com balão (rosto `surprised` e depois `wink`) rotativo:
    - "Ei! A médica aqui sou eu."
    - "Sem amassar o jaleco da UERJ."
    - "Em mim ninguém mexe — tenta jogar o Pedro 😉"
 4. **Clicar no Bento:** `bark` + balão "Au au!" e depois uma corridinha de ida e volta (`run`) de `~160px`.
 5. **Cena do pedido** (botão `Pedido`, com ícone `Heart`; ou duplo clique no Pedro):
-   - Pedro e Luíza andam até ficar a `90px` de distância, no centro da tela.
-   - Pedro passa para `propose` + balão (rosto `smile`) "Casa comigo dia 09.08.2027?"; Luíza passa para `moved`.
-   - Depois de 2.2s, **os dois sprites são trocados pelo único `couple/hands.png`**, centralizado entre eles, com balão (rosto `wink` da Luíza) "Mil vezes sim!! 💙" e 5 corações azul bebê subindo (Framer Motion) por 3.5s.
+   - Pedro e Luiza andam até ficar a `90px` de distância, no centro da tela.
+   - Pedro passa para `propose` + balão (rosto `smile`) "Casa comigo dia 09.08.2027?"; Luiza passa para `moved`.
+   - Depois de 2.2s, **os dois sprites são trocados pelo único `couple/hands.png`**, centralizado entre eles, com balão (rosto `wink` da Luiza) "Mil vezes sim!! 💙" e 5 corações azul bebê subindo (Framer Motion) por 3.5s.
    - Bento fica sentado ao lado em `sit` e dá um `bark` no final.
    - Por último, os sprites individuais voltam a `idle`.
 
@@ -146,11 +146,11 @@ npm run lint
 npm run build
 ```
 Iniciar `npm run dev`, abrir `http://localhost:3000` (desbloquear com `09082027`) e validar:
-1. `_preview.png` gerado: todos os sprites recortados sem fundo branco, jaleco opaco, sem letras dos rótulos nos rostos, estrelinhas do `bonk` presentes e maleta junto da Luíza no `bandage`.
+1. `_preview.png` gerado: todos os sprites recortados sem fundo branco, jaleco opaco, sem letras dos rótulos nos rostos, estrelinhas do `bonk` presentes e maleta junto da Luiza no `bandage`.
 2. **Tamanho estável:** trocar de pose não muda a escala do personagem (comparar a altura em `idle` com a altura em `walk` e `think`: diferença de no máximo 6%).
-3. Pedro, Luíza e Bento andam com ciclo de caminhada visível, viram na direção certa e o Bento segue os dois.
+3. Pedro, Luiza e Bento andam com ciclo de caminhada visível, viram na direção certa e o Bento segue os dois.
 4. Arremessar o Pedro contra a parede mostra o `bonk`; um pouso forte leva ao `ko` e dispara o resgate completo (`worried` → corrida → `crouch` → `bandage`), com o Bento junto.
-5. Clicar na Luíza: ela não se move e mostra a reação com balão. Clicar no Bento: ele late e dá a corridinha.
+5. Clicar na Luiza: ela não se move e mostra a reação com balão. Clicar no Bento: ele late e dá a corridinha.
 6. `Pedido`: `propose` + `moved` → `couple/hands.png` + corações.
 7. Balões com avatar de rosto, nunca cortados. `Esconder`/`Mostrar` persiste após reload.
 8. Desktop (`1280×800`) e Mobile (`390×844`): zero overflow, **0 erros no console, 0 erros 404**. Encerrar o servidor ao final.
@@ -158,8 +158,8 @@ Iniciar `npm run dev`, abrir `http://localhost:3000` (desbloquear com `09082027`
 ---
 
 ## Critérios de Aceitação
-- [ ] `scripts/slice-characters.mjs` gera os 54 PNGs (14 do Pedro, 12 da Luíza, 6 do Bento, 1 do casal, 12 rostos) com transparência correta, escala consistente por sheet e `sprite-manifest.ts` automático; falha com código 1 se a contagem não bater.
-- [ ] `CoupleMascots.tsx` com caminhada animada, comportamento autônomo, arremesso (`air`/`bonk`/`ko`/`hurt-sit`), resgate da Luíza (`worried`/`crouch`/`bandage`), Bento seguindo/latindo e cena do pedido com `couple/hands.png`.
+- [ ] `scripts/slice-characters.mjs` gera os 54 PNGs (14 do Pedro, 12 da Luiza, 6 do Bento, 1 do casal, 12 rostos) com transparência correta, escala consistente por sheet e `sprite-manifest.ts` automático; falha com código 1 se a contagem não bater.
+- [ ] `CoupleMascots.tsx` com caminhada animada, comportamento autônomo, arremesso (`air`/`bonk`/`ko`/`hurt-sit`), resgate da Luiza (`worried`/`crouch`/`bandage`), Bento seguindo/latindo e cena do pedido com `couple/hands.png`.
 - [ ] Balões com avatar de rosto; `prefers-reduced-motion` respeitado; toggle persistido.
 - [ ] Legado removido (`MascotPlayground.tsx`, `slice-mascots.mjs`, PNGs antigos).
 - [ ] `tsc`, `lint` e `build` com exit code `0`; validação visual Desktop + Mobile com 0 erros no console e 0 erros 404.

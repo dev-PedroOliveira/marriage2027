@@ -74,7 +74,7 @@ export function mediaFromSrc(
   if (!size) return null;
   return {
     src,
-    alt: `Foto de Luíza e Pedro — ${chapterTitle}`,
+    alt: `Foto de Luiza e Pedro — ${chapterTitle}`,
     width: size[0],
     height: size[1],
   };
@@ -95,14 +95,14 @@ export function validateAlbum(value: unknown): Album | null {
     return null;
   }
   const entries = new Map<string, unknown>(Object.entries(value));
-  // Álbuns salvos antes de existirem as ocultas não têm esta chave
-  if (!entries.has(HIDDEN_KEY)) entries.set(HIDDEN_KEY, []);
-  if (entries.size !== STORY_CHAPTERS.length + 1) return null;
+  const keys = [...STORY_CHAPTERS.map(({ id }) => id), HIDDEN_KEY];
+  if ([...entries.keys()].some((key) => !keys.includes(key))) return null;
 
   const seen = new Set<string>();
   const album: Album = {};
-  for (const id of [...STORY_CHAPTERS.map(({ id }) => id), HIDDEN_KEY]) {
-    const photos = entries.get(id);
+  for (const id of keys) {
+    // Álbum salvo antes de existir este capítulo, ou as ocultas: começa vazio
+    const photos = entries.has(id) ? entries.get(id) : [];
     if (!Array.isArray(photos)) return null;
     for (const src of photos) {
       if (typeof src !== "string" || seen.has(src)) return null;

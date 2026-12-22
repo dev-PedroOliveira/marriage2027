@@ -13,6 +13,7 @@ const SHORT_TITLES: Record<string, string> = {
   "oito-anos-juntos": "Oito anos",
   "dra-luiza-uerj": "Medicina",
   "nossa-familia": "Bento",
+  "nosso-pedido": "O pedido",
   "o-nosso-lugar": "O lugar",
 };
 

@@ -9,13 +9,16 @@ interface MediaTileProps {
   onOpen: () => void;
   /** Proporção fixa (ex.: "aspect-[4/5]"). Sem ela, a mídia aparece inteira. */
   aspect?: string;
+  /** Os personagens podem pisar em cima desta foto. */
+  floor?: boolean;
 }
 
-export function MediaTile({ item, sizes, onOpen, aspect }: MediaTileProps) {
+export function MediaTile({ item, sizes, onOpen, aspect, floor }: MediaTileProps) {
   return (
     <button
       type="button"
       onClick={onOpen}
+      data-piso={floor ? "caixa" : undefined}
       aria-label={`Abrir foto: ${item.alt}`}
       style={aspect ? undefined : { aspectRatio: `${item.width} / ${item.height}` }}
       className={`group relative block w-full cursor-pointer overflow-hidden rounded-md bg-surface ${aspect ?? ""}`}

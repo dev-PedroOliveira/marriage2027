@@ -1,0 +1,19 @@
+// Quadros do Bento + coçadinha: a pata traseira é dobrada ao longo de uma linha central
+const sharp=require(process.cwd()+"/node_modules/sharp"),S=process.argv[2];(async()=>{const P=await require("./cut.cjs").parts("public/avatars/v2-raw/bento.jpg",.004);
+const achar=(x,y)=>P.find(p=>Math.abs(p.x-x)<4&&Math.abs(p.y-y)<4),img=p=>sharp(p.buf,{raw:{width:p.w,height:p.h,channels:4}});
+const o=[["sit",94,72,150],["bark",468,90,165],["walk1",838,105,190],["walk2",53,489,170],["run1",430,492,205],["run2",859,508,185]],Z=.55,W=240,H=190,comp=[];
+for(const [i,[n,x,y,cx]] of o.entries()){const p=achar(x,y);comp.push({input:await img(p).resize(Math.round(p.w*Z)).png().toBuffer(),left:Math.round(i*W+W/2-cx*Z),top:H-Math.round(p.h*Z)-1})}
+const b=achar(468,90),U=5,D=2,up=await img(b).resize(b.w*U,b.h*U,{kernel:"cubic"}).raw().toBuffer();
+const perna=(x,y)=>x>226&&y>150&&!(x<232&&y>184),Q=[[250,146],[262,195],[283,238],[286,300]],mid=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],curva=(a,b,c)=>Array.from({length:9},(_,i)=>mid(mid(a,b,i/8),mid(b,c,i/8),i/8)),L=[Q[0],...curva(mid(Q[0],Q[1],.5),Q[1],mid(Q[1],Q[2],.4)),...curva(mid(Q[1],Q[2],.6),Q[2],mid(Q[2],Q[3],.35)),Q[3]],seg=[],passo=.5;let acc=0;
+for(let i=0;i<L.length-1;i++){const [a,c]=[L[i],L[i+1]],l=Math.hypot(c[0]-a[0],c[1]-a[1]);seg.push({a,dx:(c[0]-a[0])/l,dy:(c[1]-a[1])/l,l,s:acc});acc+=l}const sH=seg[13].s,sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+const quadro=async(A,B)=>{const w=b.w*D,h=b.h*D,out=Buffer.alloc(w*h*4),cen=[];let x=L[0][0],y=L[0][1];for(let s=0;s<=acc+10;s+=passo){const g=seg.findLast(g=>s>=g.s),k=s<sH-10||s>sH+10?0:0,an=Math.atan2(g.dy,g.dx)+(A*sm(s/48)+B*sm((s-sH+15)/30))*Math.PI/180;cen.push([x,y,Math.cos(an),Math.sin(an)]);x+=Math.cos(an)*passo;y+=Math.sin(an)*passo}
+ const pt=(X,Y,i)=>{X=Math.round(X*D);Y=Math.round(Y*D);if(X>=0&&Y>=0&&X<w&&Y<h&&up[i+3]>90)up.copy(out,(Y*w+X)*4,i,i+4)};
+ const ps=[];for(let j=0;j<b.h*U;j++)for(let i=0;i<b.w*U;i++){const X=i/U,Y=j/U,k=(j*b.w*U+i)*4;if(!up[k+3])continue;if(!perna(X,Y)){pt(X,Y,k);continue}if(Y<172&&X<262)pt(X,Y,k);let m=1e9,s=0,n=0;for(const g of seg){const u=Math.max(g===seg[0]?-20:0,Math.min(g.l,(X-g.a[0])*g.dx+(Y-g.a[1])*g.dy)),ex=X-g.a[0]-g.dx*u,ey=Y-g.a[1]-g.dy*u,d=ex*ex+ey*ey;if(d<m){m=d;s=g.s+u;n=-ex*g.dy+ey*g.dx}}ps.push([s,n,k,X,Y])}
+ ps.sort((a,b)=>a[0]-b[0]);for(const [s,n,k,X,Y] of ps){if(s<=0){pt(X,Y,k);continue}const f=s/passo,i=Math.min(cen.length-2,f|0),c=cen[i],r=(f-i)*passo;pt(c[0]+c[2]*r-c[3]*n,c[1]+c[3]*r+c[2]*n,k)}
+ // tampa só os buracos fechados e pequenos deixados pela dobra
+ const N=w*h,vis=new Uint8Array(N);for(let i=0;i<N;i++)if(!out[i*4+3]&&!vis[i]){const q=[i],r=[];vis[i]=1;while(q.length){const k=q.pop();r.push(k);for(const j of [k-1,k+1,k-w,k+w])if(j>=0&&j<N&&!vis[j]&&!out[j*4+3]){vis[j]=1;q.push(j)}}
+  if(r.length>420)continue;let falta=r;while(falta.length){const cor=falta.map(k=>{let c=[0,0,0],n=0;for(const j of [k-1,k+1,k-w,k+w])if(out[j*4+3]){n++;for(let z=0;z<3;z++)c[z]+=out[j*4+z]}return n?c.map(v=>v/n):null});const resto=[];falta.forEach((k,z)=>cor[z]?out.set([...cor[z],255],k*4):resto.push(k));if(resto.length===falta.length)break;falta=resto}}
+ return sharp(out,{raw:{width:w,height:h,channels:4}}).resize(Math.round(b.w*Z)).png().toBuffer()};
+for(const [i,q] of [[14,30],[30,72],[44,94],[40,108],[36,122]].entries())comp.push({input:await quadro(...q),left:Math.round((6+i)*W+W/2-165*Z),top:H-Math.round(b.h*Z)-1});
+const s=await sharp({create:{width:W*11,height:H,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(comp).webp({quality:88}).toBuffer();require("fs").writeFileSync(S+"/rig/bento.webp",s);
+await sharp({create:{width:W*5,height:H,channels:3,background:"#cfe0ea"}}).composite([{input:await sharp(s).extract({left:W*6,top:0,width:W*5,height:H}).toBuffer()}]).resize(W*10).png().toFile(S+"/zoom.png")})()

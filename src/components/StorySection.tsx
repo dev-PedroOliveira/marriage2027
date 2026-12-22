@@ -5,17 +5,23 @@ import { MotionConfig, motion } from "framer-motion";
 import type { StoryChapter } from "@/data/couple";
 import { Lightbox } from "./Lightbox";
 import { MediaTile } from "./MediaTile";
+import { CenaBento } from "./personagens/CenaBento";
+import { CenaPedido } from "./personagens/CenaPedido";
 
 // Capa + duas fotos de apoio; as demais ficam no álbum do capítulo
 const FEATURED = 3;
+const BENTO_CHAPTER = "nossa-familia";
+const PROPOSAL_CHAPTER = "nosso-pedido";
 
 interface ChapterProps {
   chapter: StoryChapter;
   flipped: boolean;
+  /** Títulos e fotos servem de chão para os personagens. */
+  floors: boolean;
   onOpen: (mediaIndex: number) => void;
 }
 
-function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
+function Chapter({ chapter, flipped, floors, onOpen }: ChapterProps) {
   const [albumOpen, setAlbumOpen] = useState(false);
   const wide = chapter.layout === "wide";
   const [cover, ...support] = chapter.images.slice(0, FEATURED);
@@ -27,7 +33,10 @@ function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
   const text = (
     <div className={centered ? "mx-auto max-w-2xl text-center" : ""}>
       <p className="text-sm text-accent-strong">{chapter.era}</p>
-      <h3 className="mt-2 font-serif text-4xl leading-[1.05] font-normal sm:text-5xl">
+      <h3
+        data-piso={floors ? "texto" : undefined}
+        className="mt-2 font-serif text-4xl leading-[1.05] font-normal sm:text-5xl"
+      >
         {chapter.title}
       </h3>
       <p className="mt-4 max-w-[60ch] leading-relaxed text-text-secondary">
@@ -54,6 +63,7 @@ function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
               ? "(max-width: 1152px) 50vw, 34rem"
               : "(max-width: 1024px) 50vw, 17rem"
           }
+          floor={floors}
           onOpen={() => onOpen(i + 1)}
         />
       ))}
@@ -75,6 +85,7 @@ function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
               item={cover}
               aspect="aspect-[4/3] sm:aspect-[16/9]"
               sizes="(max-width: 1152px) 100vw, 70rem"
+              floor={floors}
               onOpen={() => onOpen(0)}
             />
           )}
@@ -90,6 +101,7 @@ function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
                 item={cover}
                 aspect="aspect-[4/5]"
                 sizes="(max-width: 1024px) 100vw, 34rem"
+                floor={floors}
                 onOpen={() => onOpen(0)}
               />
             </div>
@@ -129,6 +141,7 @@ function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
                   <MediaTile
                     item={item}
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17rem"
+                    floor={floors}
                     onOpen={() => onOpen(i + FEATURED)}
                   />
                 </div>
@@ -146,13 +159,15 @@ export function StorySection({ chapters }: { chapters: StoryChapter[] }) {
     index: number;
   } | null>(null);
 
+  const paused = active !== null;
+
   return (
     <MotionConfig reducedMotion="user">
       <section
         id="historia"
-        className="scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28"
+        className="scroll-mt-16 py-20 sm:py-28"
       >
-        <div className="mx-auto max-w-6xl">
+        <div className="px-5 sm:px-8">
           <header className="mx-auto max-w-2xl text-center">
             <h2 className="font-serif text-5xl font-normal sm:text-6xl">
               Nossa história
@@ -162,17 +177,28 @@ export function StorySection({ chapters }: { chapters: StoryChapter[] }) {
               mais bonito das nossas vidas.
             </p>
           </header>
+        </div>
 
-          <div className="mt-16 space-y-24 sm:mt-24 sm:space-y-36">
-            {chapters.map((chapter, i) => (
-              <Chapter
-                key={chapter.id}
-                chapter={chapter}
-                flipped={i % 2 === 1}
-                onOpen={(index) => setActive({ chapter, index })}
-              />
-            ))}
-          </div>
+        <div className="mt-16 space-y-24 sm:mt-24 sm:space-y-36">
+          {chapters.map((chapter, i) => (
+            <div key={chapter.id}>
+              <div className="px-5 sm:px-8">
+                <div className="mx-auto max-w-6xl">
+                  <Chapter
+                    chapter={chapter}
+                    flipped={i % 2 === 1}
+                    floors={chapter.id === PROPOSAL_CHAPTER}
+                    onOpen={(index) => setActive({ chapter, index })}
+                  />
+                </div>
+              </div>
+              {/* Os palcos ocupam a largura toda da janela */}
+              {chapter.id === BENTO_CHAPTER && <CenaBento paused={paused} />}
+              {chapter.id === PROPOSAL_CHAPTER && (
+                <CenaPedido paused={paused} />
+              )}
+            </div>
+          ))}
         </div>
 
         {active && (

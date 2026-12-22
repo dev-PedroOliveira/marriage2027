@@ -113,7 +113,7 @@ async function main() {
           src: `/media/galeria/${outName}`,
           width: info.width,
           height: info.height,
-          alt: `Memória ${photoCounter} de Luíza e Pedro`,
+          alt: `Memória ${photoCounter} de Luiza e Pedro`,
         });
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -134,7 +134,7 @@ async function main() {
           src: `/media/galeria/${outName}`,
           width: 720,
           height: 1280,
-          alt: `Vídeo ${videoCounter} de Luíza e Pedro`,
+          alt: `Vídeo ${videoCounter} de Luiza e Pedro`,
         });
         console.log(`✓ Vídeo copiado: ${baseName} (${sizeMb} MB) → ${outName}`);
       } else {

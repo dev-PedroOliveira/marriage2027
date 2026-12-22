@@ -10,7 +10,7 @@ const listeners = new Set<() => void>();
 // Mantém aberto nesta visita mesmo se o navegador bloquear o localStorage
 let unlockedNow = false;
 
-function isUnlocked(): boolean {
+export function isUnlocked(): boolean {
   if (unlockedNow) return true;
   try {
     return window.localStorage.getItem(UNLOCK_STORAGE_KEY) === "true";
@@ -19,7 +19,7 @@ function isUnlocked(): boolean {
   }
 }
 
-function subscribe(callback: () => void): () => void {
+export function subscribeUnlock(callback: () => void): () => void {
   listeners.add(callback);
   return () => {
     listeners.delete(callback);
@@ -36,8 +36,15 @@ function unlock() {
   listeners.forEach((listener) => listener());
 }
 
+/** Depois da senha, o site começa sempre pela capa. */
+function openAtCover() {
+  const { hash, pathname, search } = window.location;
+  if (hash) window.history.replaceState(window.history.state, "", pathname + search);
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
 export function PrivacyGate() {
-  const unlocked = useSyncExternalStore(subscribe, isUnlocked, () => false);
+  const unlocked = useSyncExternalStore(subscribeUnlock, isUnlocked, () => false);
   const [value, setValue] = useState("");
   const [hint, setHint] = useState<string | null>(null);
   const [exiting, setExiting] = useState(false);
@@ -53,7 +60,13 @@ export function PrivacyGate() {
   const tryUnlock = (raw: string): boolean => {
     if (raw.replace(/\D/g, "") !== EXPECTED_DIGITS) return false;
     setExiting(true);
-    window.setTimeout(unlock, 320);
+    // Fecha o teclado do celular, que empurra a página
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    openAtCover();
+    window.setTimeout(() => {
+      unlock();
+      openAtCover();
+    }, 320);
     return true;
   };
 
@@ -83,7 +96,7 @@ export function PrivacyGate() {
         <h1
           id="privacy-gate-title"
           className="font-serif text-4xl leading-[1.05] font-normal sm:text-5xl">
-          Um presente para <span className="italic text-accent-strong">Luíza</span>
+          Um presente para <span className="italic text-accent-strong">Luiza</span>
         </h1>
 
         <form onSubmit={handleSubmit} className="mt-8 w-full">
