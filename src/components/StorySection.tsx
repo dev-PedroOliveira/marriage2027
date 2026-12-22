@@ -1,198 +1,180 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import { Camera, X } from "lucide-react";
-import { STORY_CHAPTERS, type StoryImage } from "@/data/couple";
+import { useState } from "react";
+import { MotionConfig, motion } from "framer-motion";
+import { STORY_CHAPTERS, type StoryChapter } from "@/data/couple";
+import { Lightbox } from "./Lightbox";
+import { MediaTile } from "./MediaTile";
 
-export function StorySection() {
-  const [activeImage, setActiveImage] = useState<StoryImage | null>(null);
+// Capa + duas fotos de apoio; as demais ficam no álbum do capítulo
+const FEATURED = 3;
 
-  useEffect(() => {
-    if (!activeImage) return;
+interface ChapterProps {
+  chapter: StoryChapter;
+  flipped: boolean;
+  onOpen: (mediaIndex: number) => void;
+}
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setActiveImage(null);
-      }
-    };
+function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
+  const [albumOpen, setAlbumOpen] = useState(false);
+  const wide = chapter.layout === "wide";
+  const [cover, ...support] = chapter.images.slice(0, FEATURED);
+  const album = chapter.images.slice(FEATURED);
+  const albumId = `album-${chapter.id}`;
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeImage]);
+  const text = (
+    <div className={wide ? "mx-auto max-w-2xl text-center" : ""}>
+      <p className="text-sm text-accent-strong">{chapter.era}</p>
+      <h3 className="mt-2 font-serif text-4xl leading-[1.05] font-normal sm:text-5xl">
+        {chapter.title}
+      </h3>
+      <p className="mt-4 max-w-[60ch] leading-relaxed text-text-secondary">
+        {chapter.description}
+      </p>
+    </div>
+  );
+
+  const supportTiles = support.length > 0 && (
+    <div className="grid grid-cols-2 gap-3 sm:gap-5">
+      {support.map((item, i) => (
+        <MediaTile
+          key={item.src}
+          item={item}
+          aspect={wide ? "aspect-[4/5]" : "aspect-[3/4]"}
+          sizes={
+            wide
+              ? "(max-width: 1152px) 50vw, 34rem"
+              : "(max-width: 1024px) 50vw, 17rem"
+          }
+          onOpen={() => onOpen(i + 1)}
+        />
+      ))}
+    </div>
+  );
 
   return (
-    <section
-      id="historia"
-      className="scroll-mt-20 border-t border-[var(--border)] px-4 py-20 sm:px-6 sm:py-28"
+    <motion.article
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="mx-auto max-w-5xl">
-        {/* Cabeçalho centralizado */}
-        <header className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent-strong)]">
-            14.04.2018 → 09.08.2027
-          </span>
-
-          <h2 className="mt-5 font-serif text-4xl font-normal tracking-tight text-[var(--text-primary)] sm:text-5xl">
-            Nossa História
-          </h2>
-
-          <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-            Oito anos de caminhada, rumo aos nove em 14 de abril — e ao dia mais
-            bonito das nossas vidas.
-          </p>
-        </header>
-
-        {/* Linha do tempo vertical editorial */}
-        <div className="relative mt-16 pl-6 sm:mt-20 sm:pl-10">
-          {/* Linha guia vertical */}
-          <div
-            aria-hidden="true"
-            className="absolute bottom-4 left-[7px] top-3 w-px bg-[var(--border)] sm:left-[11px]"
-          />
-
-          <div className="space-y-12 sm:space-y-16">
-            {STORY_CHAPTERS.map((chapter, index) => (
-              <article
-                key={chapter.id}
-                data-ledge={`story-${chapter.id}`}
-                className="relative rounded-3xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-[0_8px_30px_rgba(19,37,62,0.04)] transition-colors sm:p-8"
-              >
-                {/* Ponto da linha do tempo */}
-                <span
-                  aria-hidden="true"
-                  className="absolute -left-[22px] top-8 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-[var(--bg)] bg-[var(--accent)] sm:-left-[34px] sm:h-4 sm:w-4"
-                />
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent-strong)]">
-                    {chapter.era}
-                  </span>
-                  <span className="font-mono text-[11px] tracking-[0.14em] text-[var(--text-secondary)]">
-                    0{index + 1} / 0{STORY_CHAPTERS.length}
-                  </span>
-                </div>
-
-                <h3 className="mt-3 font-serif text-2xl font-normal tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                  {chapter.title}
-                </h3>
-
-                <p className="mt-1 text-sm font-medium text-[var(--text-secondary)]">
-                  {chapter.subtitle}
-                </p>
-
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-                  {chapter.description}
-                </p>
-
-                {chapter.awaitingPhotos ? (
-                  <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {[
-                      "Pedro pequeno · foto em breve",
-                      "Luíza pequena · foto em breve",
-                    ].map((label) => (
-                      <div
-                        key={label}
-                        className="flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--accent)]/60 bg-[var(--surface)] px-6 text-center"
-                      >
-                        <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--accent-strong)]">
-                          <Camera className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <div className="space-y-1">
-                          <p className="text-sm font-medium text-[var(--text-primary)]">
-                            {label}
-                          </p>
-                          <p className="font-mono text-[11px] text-[var(--text-secondary)]">
-                            Fotos do Pedro e da Luíza pequenos · em breve
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div
-                    className={`mt-6 grid gap-4 ${
-                      chapter.images.length === 2
-                        ? "grid-cols-1 sm:grid-cols-2"
-                        : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                    }`}
-                  >
-                    {chapter.images.map((image) => (
-                      <figure key={image.src} className="group flex flex-col">
-                        <button
-                          type="button"
-                          onClick={() => setActiveImage(image)}
-                          aria-label={`Ampliar foto: ${image.alt}`}
-                          className="relative aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-strong)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)]"
-                        >
-                          <Image
-                            src={image.src}
-                            alt={image.alt}
-                            fill
-                            sizes={
-                              chapter.images.length === 2
-                                ? "(max-width: 640px) 100vw, 45vw"
-                                : "(max-width: 640px) 100vw, (max-width: 1024px) 45vw, 30vw"
-                            }
-                            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                          />
-                        </button>
-                        {image.caption && (
-                          <figcaption className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                            {image.caption}
-                          </figcaption>
-                        )}
-                      </figure>
-                    ))}
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
+      {wide ? (
+        <div className="space-y-8 sm:space-y-10">
+          {text}
+          {cover && (
+            <MediaTile
+              item={cover}
+              aspect="aspect-[4/3] sm:aspect-[16/9]"
+              sizes="(max-width: 1152px) 100vw, 70rem"
+              onOpen={() => onOpen(0)}
+            />
+          )}
+          <div className="mx-auto max-w-3xl">{supportTiles}</div>
         </div>
-      </div>
-
-      {/* Lightbox leve */}
-      {activeImage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeImage.alt}
-          onClick={() => setActiveImage(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c1421]/85 p-4 backdrop-blur-md sm:p-8"
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            className="relative flex max-h-[90vh] w-full max-w-4xl flex-col items-center"
-          >
-            <button
-              type="button"
-              onClick={() => setActiveImage(null)}
-              aria-label="Fechar foto"
-              className="mb-3 ml-auto inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-
-            <div className="relative h-[70vh] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0c1421]">
-              <Image
-                src={activeImage.src}
-                alt={activeImage.alt}
-                fill
-                sizes="90vw"
-                className="object-contain"
-                priority
+      ) : (
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+          {cover && (
+            <div className={flipped ? "lg:order-2" : ""}>
+              <MediaTile
+                item={cover}
+                aspect="aspect-[4/5]"
+                sizes="(max-width: 1024px) 100vw, 34rem"
+                onOpen={() => onOpen(0)}
               />
             </div>
-
-            {activeImage.caption && (
-              <p className="mt-4 max-w-2xl text-center text-sm text-white/90 sm:text-base">
-                {activeImage.caption}
-              </p>
-            )}
+          )}
+          <div className="space-y-8">
+            {text}
+            {supportTiles}
           </div>
         </div>
       )}
-    </section>
+
+      {album.length > 0 && (
+        <div className="mt-8 text-center sm:mt-10">
+          <button
+            type="button"
+            onClick={() => setAlbumOpen((open) => !open)}
+            aria-expanded={albumOpen}
+            aria-controls={albumId}
+            className="cursor-pointer border-b border-accent py-2 font-serif text-xl italic text-accent-strong transition-colors hover:border-accent-strong"
+          >
+            {albumOpen
+              ? "Fechar o álbum"
+              : `Abrir o álbum, com mais ${album.length} memórias`}
+          </button>
+
+          <div
+            id={albumId}
+            hidden={!albumOpen}
+            className="mt-8 columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4"
+          >
+            {albumOpen &&
+              album.map((item, i) => (
+                <div
+                  key={item.src}
+                  className="mb-3 break-inside-avoid sm:mb-4"
+                >
+                  <MediaTile
+                    item={item}
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17rem"
+                    onOpen={() => onOpen(i + FEATURED)}
+                  />
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
+    </motion.article>
+  );
+}
+
+export function StorySection() {
+  const [active, setActive] = useState<{
+    chapter: StoryChapter;
+    index: number;
+  } | null>(null);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <section
+        id="historia"
+        className="scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28"
+      >
+        <div className="mx-auto max-w-6xl">
+          <header className="mx-auto max-w-2xl text-center">
+            <h2 className="font-serif text-5xl font-normal sm:text-6xl">
+              Nossa história
+            </h2>
+            <p className="mt-4 leading-relaxed text-text-secondary sm:text-lg">
+              Oito anos de caminhada, rumo aos nove em 14 de abril e ao dia
+              mais bonito das nossas vidas.
+            </p>
+          </header>
+
+          <div className="mt-16 space-y-24 sm:mt-24 sm:space-y-36">
+            {STORY_CHAPTERS.map((chapter, i) => (
+              <Chapter
+                key={chapter.id}
+                chapter={chapter}
+                flipped={i % 2 === 1}
+                onOpen={(index) => setActive({ chapter, index })}
+              />
+            ))}
+          </div>
+        </div>
+
+        {active && (
+          <Lightbox
+            title={active.chapter.title}
+            items={active.chapter.images}
+            index={active.index}
+            onChange={(index) => setActive({ ...active, index })}
+            onClose={() => setActive(null)}
+          />
+        )}
+      </section>
+    </MotionConfig>
   );
 }

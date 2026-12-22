@@ -19,6 +19,7 @@ Você atua como **Arquiteto, Pesquisador, Especificador e Revisor** deste projet
 
 3. **Especificar com precisão cirúrgica:**
    - Projete a solução e escreva o plano detalhado em `.agents/HANDOFF.md` com `Status: pronto-para-executar`.
+   - **Um único handoff:** sempre atualize `.agents/HANDOFF.md`. Nunca crie outro arquivo de handoff (ex.: `HANDOFF-proximo.md`); próximos passos vão no fim do mesmo arquivo, em uma seção `# FILA`.
    - Preencha todas as seções obrigatórias:
      - **Contexto & Objetivo:** o que será feito e por quê.
      - **Especificação / Arquivos:** lista exata de arquivos a criar/alterar, estrutura, contratos, detalhes técnicos e decisões de arquitetura.

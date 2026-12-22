@@ -1,42 +1,42 @@
-"use client";
-
 import { NEW_YEAR_LETTER } from "@/data/couple";
 import { VoiceNotePlayer } from "./VoiceNotePlayer";
 
 export function LetterSection() {
+  const { title, dateLabel, paragraphs, signature, audioSrc } = NEW_YEAR_LETTER;
+
   return (
     <section
       id="carta"
-      className="scroll-mt-20 border-t border-[var(--border)] px-4 py-20 sm:px-6 sm:py-28"
+      className="scroll-mt-16 bg-surface px-4 py-20 sm:px-8 sm:py-28"
     >
-      <div className="mx-auto max-w-3xl">
-        <header className="flex flex-col items-center text-center">
-          <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent-strong)]">
-            {NEW_YEAR_LETTER.dateLabel}
-          </span>
+      {/* Papel de carta: folha branca com filete interno */}
+      <article className="mx-auto max-w-3xl bg-bg-elevated p-2.5 shadow-[0_24px_60px_-24px_rgba(27,47,73,0.22)] sm:p-4">
+        <div className="border border-border px-5 py-12 sm:px-16 sm:py-20">
+          <header className="text-center">
+            <p className="text-sm text-accent-strong">{dateLabel}</p>
+            <h2 className="mt-3 font-serif text-4xl leading-[1.05] font-normal sm:text-5xl">
+              {title}
+            </h2>
+          </header>
 
-          <h2 className="mt-5 font-serif text-4xl font-normal tracking-tight text-[var(--text-primary)] sm:text-5xl">
-            {NEW_YEAR_LETTER.title}
-          </h2>
-        </header>
+          {/* O player só aparece quando houver um áudio de verdade */}
+          {audioSrc && (
+            <div className="mt-10">
+              <VoiceNotePlayer audioSrc={audioSrc} />
+            </div>
+          )}
 
-        <article
-          data-ledge="letter-card"
-          className="mt-12 rounded-3xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm sm:p-10"
-        >
-          <VoiceNotePlayer audioSrc={NEW_YEAR_LETTER.audioSrc} />
-
-          <div className="mt-8 space-y-5 text-base leading-relaxed text-[var(--text-primary)]/90 sm:text-lg">
-            {NEW_YEAR_LETTER.paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
+          <div className="mt-10 space-y-6 font-serif text-[1.375rem] leading-[1.55] sm:text-2xl sm:leading-[1.55]">
+            {paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
 
-          <p className="mt-8 text-right font-serif text-2xl italic text-[var(--accent-strong)]">
-            {NEW_YEAR_LETTER.signature}
+          <p className="mt-12 text-right font-serif text-3xl italic text-accent-strong">
+            {signature}
           </p>
-        </article>
-      </div>
+        </div>
+      </article>
     </section>
   );
 }

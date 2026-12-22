@@ -17,11 +17,13 @@ export const COUPLE = {
   weddingDateDisplay: "09.08.2027",
 } as const;
 
-export interface StoryImage {
+export interface StoryMedia {
   src: string;
   alt: string;
   caption?: string;
 }
+
+export type StoryImage = StoryMedia;
 
 export interface StoryChapter {
   id: string;
@@ -29,44 +31,72 @@ export interface StoryChapter {
   title: string;
   subtitle: string;
   description: string;
-  images: StoryImage[];
-  awaitingPhotos?: boolean;
+  /** A 1ª mídia é a capa do capítulo, a 2ª e a 3ª aparecem ao lado. O resto fica no álbum. */
+  images: StoryMedia[];
+  /** "wide": capa horizontal ocupando toda a largura. */
+  layout?: "wide";
 }
+
+function galleryPhoto(n: number, alt: string): StoryMedia {
+  return {
+    src: `/media/galeria/foto-${String(n).padStart(3, "0")}.webp`,
+    alt,
+  };
+}
+
+const CHAPTER_1_PHOTOS = [
+  24, 10, 2, 49, 1, 3, 4, 5, 6, 8, 9, 12, 20, 22, 25, 30, 31, 36, 43, 50, 52,
+  53, 62, 70,
+];
+
+const CHAPTER_2_PHOTOS = [
+  7, 14, 15, 16, 17, 18, 19, 23, 26, 27, 32, 34, 35, 37, 38, 39, 40, 44, 47,
+  51, 54, 55, 56, 58, 59, 60, 61, 63, 64, 66,
+];
+
+const CHAPTER_4_PHOTOS = [48, 45, 11, 13, 28, 29, 33, 46, 57, 68, 69];
+
+const CHAPTER_5_PHOTOS = [21, 41, 42, 65, 67];
 
 export const STORY_CHAPTERS: StoryChapter[] = [
   {
     id: "onde-tudo-comecou",
-    era: "14.04.2018 · O Início",
-    title: "Antes de tudo, nós dois pequenos",
+    era: "Desde 14 de abril de 2018",
+    title: "Onde tudo começou, ainda tão novos",
     subtitle: "O começo de uma história que virou destino",
     description:
-      "Espaço reservado para nossas fotos pequenos — chegando em breve.",
-    images: [],
-    awaitingPhotos: true,
+      "Os primeiros registros de nós dois, ainda tão novos e sem imaginar o tamanho da vida linda que construiríamos lado a lado.",
+    images: CHAPTER_1_PHOTOS.map((n, idx) =>
+      galleryPhoto(n, `Nosso começo — memória ${idx + 1} de Luíza e Pedro`),
+    ),
   },
   {
     id: "oito-anos-juntos",
-    era: "8 anos → 9 anos em 14.04.2027",
+    era: "Oito anos, quase nove",
     title: "Crescer juntos foi a melhor escolha",
     subtitle: "Oito anos de parceria, risadas e cumplicidade",
     description:
       "Cada fase ganhou mais sentido porque atravessamos lado a lado — celebrando as conquistas, dividindo os dias corridos e escolhendo um ao outro todos os dias.",
     images: [
-      {
-        src: "/media/casal-beijo.jpg",
-        alt: "Pedro e Luíza se beijando em um momento de carinho",
-        caption: "O nosso lugar favorito sempre foi perto um do outro.",
-      },
+      galleryPhoto(71, "Luíza e Pedro abraçados com as montanhas ao fundo"),
       {
         src: "/media/luiza-drink.jpg",
         alt: "Luíza sorrindo durante um brinde especial",
         caption: "Seu sorriso que ilumina qualquer noite.",
       },
+      {
+        src: "/media/casal-beijo.jpg",
+        alt: "Pedro e Luíza se beijando em um momento de carinho",
+        caption: "O nosso lugar favorito sempre foi perto um do outro.",
+      },
+      ...CHAPTER_2_PHOTOS.map((n, idx) =>
+        galleryPhoto(n, `Oito anos juntos — memória ${idx + 1} de Luíza e Pedro`),
+      ),
     ],
   },
   {
     id: "dra-luiza-uerj",
-    era: "Medicina UERJ · Lux in Umbra",
+    era: "Medicina UERJ",
     title: "Ver você realizar o sonho do jaleco",
     subtitle: "Orgulho de acompanhar de perto a futura Dra. Luíza",
     description:
@@ -102,6 +132,9 @@ export const STORY_CHAPTERS: StoryChapter[] = [
         alt: "Pedro descansando no sofá com o Bento",
         caption: "Os melhores momentos de pausa com o Bento.",
       },
+      ...CHAPTER_4_PHOTOS.map((n, idx) =>
+        galleryPhoto(n, `Nossa família com o Bento — registro ${idx + 1}`),
+      ),
       {
         src: "/media/pedro-cachorro-cama.jpg",
         alt: "Pedro e Bento na cama em um momento de descanso",
@@ -116,12 +149,18 @@ export const STORY_CHAPTERS: StoryChapter[] = [
   },
   {
     id: "o-nosso-lugar",
-    era: "Rumo a 09.08.2027",
+    layout: "wide",
+    era: "9 de agosto de 2027",
     title: "O cenário onde vamos dizer sim",
     subtitle: "Onde 8 anos de namoro viram o nosso para sempre",
     description:
       "Quando visitamos esse lugar juntos, tudo ficou ainda mais real. Em 9 de agosto de 2027, é aqui que começa o capítulo mais bonito das nossas vidas.",
     images: [
+      {
+        src: "/media/local-casamento-vista.jpg",
+        alt: "Vista panorâmica do local do casamento",
+        caption: "O horizonte que vai testemunhar o nosso sim.",
+      },
       {
         src: "/media/casal-local-casamento.jpg",
         alt: "Pedro e Luíza no local do casamento",
@@ -132,11 +171,9 @@ export const STORY_CHAPTERS: StoryChapter[] = [
         alt: "Pedro e Luíza no espelho durante visita ao local do casamento",
         caption: "O reflexo de tudo o que estamos prestes a viver.",
       },
-      {
-        src: "/media/local-casamento-vista.jpg",
-        alt: "Vista panorâmica do local do casamento",
-        caption: "O horizonte que vai testemunhar o nosso sim.",
-      },
+      ...CHAPTER_5_PHOTOS.map((n, idx) =>
+        galleryPhoto(n, `Ocasião especial rumo a 09.08.2027 — registro ${idx + 1}`),
+      ),
     ],
   },
 ];
@@ -166,7 +203,6 @@ export interface YearGoal {
   done: boolean;
 }
 
-// Placeholders iniciais para os Atos II–IV (próximos passos).
 export const INITIAL_MEMORIES: MemoryItem[] = [
   {
     id: "placeholder-memory-1",
@@ -197,7 +233,7 @@ export interface NewYearLetter {
 
 export const NEW_YEAR_LETTER: NewYearLetter = {
   title: "Para você, antes de 2027 começar",
-  dateLabel: "31.12.2026 → 01.01.2027",
+  dateLabel: "Na virada de 2026 para 2027",
   paragraphs: [
     "Luíza, antes de o relógio virar para o nosso ano, eu queria parar um pouco o tempo para dizer o quanto sou grato por cada um desses oito anos ao seu lado — já quase nove em 14 de abril. Crescer com você foi a escolha mais certa da minha vida.",
     "Ver a dedicação com que você trilha a Medicina na UERJ, o carinho no jeito de cuidar das pessoas e o brilho nos seus olhos quando veste o jaleco só me fazem te admirar mais a cada dia. Eu tenho um orgulho imenso da mulher e da médica que você está se tornando.",
@@ -229,9 +265,9 @@ export const INITIAL_TIME_CAPSULES: TimeCapsule[] = [
     id: "um-mes",
     title: "Falta apenas 1 mês",
     unlockDateIso: "2027-07-09T00:00:00-03:00",
-    previewHint: "Para abrir quando faltarem exatamente 30 dias para o sim.",
+    previewHint: "Para abrir quando faltar exatamente um mês para o sim.",
     message:
-      "Trinta dias! Respira fundo: cada detalhe vai sair lindo, mas o que mais importa já está pronto há 9 anos — nós dois. Aproveita cada segundo dessa reta final.",
+      "Um mês! Respira fundo: cada detalhe vai sair lindo, mas o que mais importa já está pronto há 9 anos — nós dois. Aproveita cada segundo dessa reta final.",
   },
   {
     id: "grande-dia",

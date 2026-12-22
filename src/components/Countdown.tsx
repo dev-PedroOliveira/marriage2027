@@ -84,37 +84,30 @@ export function Countdown() {
         { label: "seg", value: "--" },
       ];
 
-  return (
-    <div
-      data-ledge="countdown-card"
-      className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 backdrop-blur-sm sm:p-5"
-    >
-      <div className="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-secondary)]">
-        <span>Contagem para o sim</span>
-        <span className="text-[var(--accent-strong)]">{COUPLE.weddingDateDisplay}</span>
-      </div>
+  if (timeLeft?.finished) {
+    return (
+      <p className="font-serif text-4xl italic text-accent-strong">
+        É hoje, {COUPLE.weddingDateDisplay}
+      </p>
+    );
+  }
 
-      {timeLeft?.finished ? (
-        <p className="mt-4 font-serif text-2xl italic text-[var(--accent-strong)] sm:text-3xl">
-          É hoje · {COUPLE.weddingDateDisplay}
-        </p>
-      ) : (
-        <div className="mt-3 grid grid-cols-4 gap-2 sm:gap-4">
-          {units.map((unit) => (
-            <div
-              key={unit.label}
-              className="flex flex-col items-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-2.5 py-2.5 text-center sm:px-3.5 sm:py-3"
-            >
-              <span className="font-mono text-2xl font-medium tabular-nums tracking-tight text-[var(--text-primary)] sm:text-4xl">
-                {unit.value}
-              </span>
-              <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-secondary)]">
-                {unit.label}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+  return (
+    <div>
+      <p className="text-sm text-text-secondary">Faltam para o nosso sim</p>
+      <dl className="mx-auto mt-3 grid max-w-sm grid-cols-4 divide-x divide-border lg:mx-0">
+        {units.map((unit) => (
+          <div
+            key={unit.label}
+            className="flex flex-col-reverse items-center lg:px-5 lg:first:pl-0"
+          >
+            <dt className="mt-1 text-xs text-text-secondary">{unit.label}</dt>
+            <dd className="font-serif text-4xl [font-variant-numeric:lining-nums_tabular-nums] sm:text-5xl">
+              {unit.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

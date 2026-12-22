@@ -5,7 +5,7 @@ import {
   useSyncExternalStore,
   type FormEvent,
 } from "react";
-import { Check, Eye, EyeOff, Lock, Plus, Unlock } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import {
   INITIAL_TIME_CAPSULES,
   INITIAL_YEAR_GOALS,
@@ -138,204 +138,124 @@ export function Year2027Section() {
   };
 
   const completedCount = goals.filter((goal) => goal.done).length;
-  const progressPercent =
-    goals.length > 0 ? Math.round((completedCount / goals.length) * 100) : 0;
 
   return (
-    <section
-      id="2027"
-      className="scroll-mt-20 border-t border-[var(--border)] px-4 py-20 sm:px-6 sm:py-28"
-    >
-      <div className="mx-auto max-w-5xl">
-        {/* Cabeçalho centralizado */}
-        <header className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent-strong)]">
-            2027 · O NOSSO ANO
-          </span>
-
-          <h2 className="mt-5 font-serif text-4xl font-normal tracking-tight text-[var(--text-primary)] sm:text-5xl">
-            Cápsulas &amp; Planos de 2027
+    <section id="2027" className="scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28">
+      <div className="mx-auto max-w-3xl">
+        <header className="text-center">
+          <h2 className="font-serif text-5xl font-normal sm:text-6xl">
+            2027, o nosso ano
           </h2>
-        </header>
-
-        {/* Bloco A — Cápsulas do Tempo */}
-        <div className="mt-14">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="font-serif text-2xl font-normal text-[var(--text-primary)] sm:text-3xl">
-                Cápsulas do Tempo
-              </h3>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                Mensagens guardadas para cada marco até o nosso 9 de agosto.
-              </p>
-            </div>
-
+          <p className="mx-auto mt-4 max-w-xl leading-relaxed text-text-secondary sm:text-lg">
+            Quatro mensagens guardadas para você abrir no dia certo, até o nosso
+            9 de agosto.
+          </p>
+          {/* Só no computador do Pedro: em produção, abriria as surpresas antes da hora */}
+          {process.env.NODE_ENV === "development" && (
             <button
               type="button"
               onClick={() => setPreviewUnlocked((prev) => !prev)}
               aria-pressed={previewUnlocked}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-strong)] ${
-                previewUnlocked
-                  ? "border-[var(--accent-strong)] bg-[var(--accent-soft)] text-[var(--accent-strong)]"
-                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent-strong)] hover:text-[var(--text-primary)]"
-              }`}
+              className="mt-4 cursor-pointer py-2 text-sm text-accent-strong underline underline-offset-4"
             >
-              {previewUnlocked ? (
-                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              Prévia do Pedro
+              {previewUnlocked ? "Sair da prévia" : "Prévia do Pedro"}
             </button>
-          </div>
+          )}
+        </header>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {INITIAL_TIME_CAPSULES.map((capsule) => {
-              const unlockMs = new Date(capsule.unlockDateIso).getTime();
-              const isDateUnlocked = now !== null && now >= unlockMs;
-              const isUnlocked = isDateUnlocked || previewUnlocked;
-              const isOpen = Boolean(openCapsules[capsule.id]);
+        {/* Cápsulas do tempo */}
+        <ul className="mt-12 border-t border-border">
+          {INITIAL_TIME_CAPSULES.map((capsule) => {
+            const unlockMs = new Date(capsule.unlockDateIso).getTime();
+            const isUnlocked =
+              previewUnlocked || (now !== null && now >= unlockMs);
+            const isOpen = isUnlocked && Boolean(openCapsules[capsule.id]);
 
-              return (
-                <article
-                  key={capsule.id}
-                  data-ledge={`capsule-${capsule.id}`}
-                  className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 shadow-[0_6px_24px_rgba(19,37,62,0.03)] transition-colors"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--accent-strong)]">
-                        {isUnlocked ? (
-                          <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        {isUnlocked
-                          ? "Desbloqueada"
-                          : `Abre em ${formatUnlockDate(capsule.unlockDateIso)}`}
-                      </span>
-                      <span className="font-mono text-[11px] text-[var(--text-secondary)]">
-                        {formatUnlockDate(capsule.unlockDateIso)}
-                      </span>
-                    </div>
-
-                    <h4 className="mt-3 font-serif text-2xl font-normal text-[var(--text-primary)]">
+            return (
+              <li key={capsule.id} className="border-b border-border py-7">
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                  <div className="min-w-0 flex-1 basis-64">
+                    <h3 className="font-serif text-3xl font-normal">
                       {capsule.title}
-                    </h4>
-
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-text-secondary">
                       {capsule.previewHint}
                     </p>
-
-                    {isUnlocked && isOpen && (
-                      <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm leading-relaxed text-[var(--text-primary)]">
-                        {capsule.message}
-                      </div>
-                    )}
                   </div>
 
-                  <div className="mt-5">
-                    {isUnlocked ? (
-                      <button
-                        type="button"
-                        onClick={() => toggleCapsuleOpen(capsule.id)}
-                        aria-expanded={isOpen}
-                        className="inline-flex cursor-pointer items-center rounded-full border border-[var(--accent-strong)]/40 bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--accent-strong)] transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-strong)]"
-                      >
-                        {isOpen ? "Fechar cápsula" : "Abrir cápsula"}
-                      </button>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
-                        <Lock className="h-3 w-3" aria-hidden="true" />
-                        Bloqueada até {formatUnlockDate(capsule.unlockDateIso)}
-                      </span>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
+                  {isUnlocked ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleCapsuleOpen(capsule.id)}
+                      aria-expanded={isOpen}
+                      aria-label={`${isOpen ? "Fechar" : "Abrir"}: ${capsule.title}`}
+                      className="cursor-pointer rounded-full bg-accent-strong px-5 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
+                    >
+                      {isOpen ? "Fechar" : "Abrir"}
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 text-sm text-text-secondary">
+                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                      Abre em {formatUnlockDate(capsule.unlockDateIso)}
+                    </span>
+                  )}
+                </div>
 
-        {/* Bloco B — Planos de 2027 (Checklist interativo) */}
-        <div
-          data-ledge="goals-card"
-          className="mt-12 rounded-3xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm sm:p-8"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <div>
-              <h3 className="font-serif text-2xl font-normal text-[var(--text-primary)] sm:text-3xl">
-                Planos de 2027
-              </h3>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                Nossa lista viva de sonhos para realizar juntos antes e depois do sim.
-              </p>
-            </div>
+                {isOpen && (
+                  <p className="mt-5 bg-surface px-6 py-6 font-serif text-xl leading-relaxed sm:px-8 sm:text-2xl sm:leading-relaxed">
+                    {capsule.message}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
 
-            <span className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent-strong)]">
-              {completedCount} / {goals.length} concluídos
-            </span>
-          </div>
+        {/* Lista de planos */}
+        <div className="mt-24">
+          <header className="text-center">
+            <h2 className="font-serif text-4xl font-normal sm:text-5xl">
+              Nossos planos
+            </h2>
+            <p className="mt-3 text-text-secondary">
+              {completedCount} de {goals.length} realizados
+            </p>
+          </header>
 
-          {/* Barra de progresso */}
-          <div
-            role="progressbar"
-            aria-valuenow={progressPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Progresso dos planos de 2027"
-            className="mt-5 h-2 w-full overflow-hidden rounded-full bg-[var(--surface)]"
-          >
-            <div
-              className="h-full rounded-full bg-[var(--accent-strong)] transition-all duration-300 ease-out"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-
-          {/* Lista de metas */}
-          <ul className="mt-6 space-y-2.5">
+          <ul className="mt-8">
             {goals.map((goal) => (
               <li key={goal.id}>
                 <button
                   type="button"
                   onClick={() => toggleGoal(goal.id)}
                   aria-pressed={goal.done}
-                  className="flex w-full cursor-pointer items-start gap-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/65 px-4 py-3.5 text-left transition-colors hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-strong)]"
+                  className="group flex w-full cursor-pointer items-center gap-4 py-3.5 text-left"
                 >
                   <span
                     aria-hidden="true"
-                    className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
                       goal.done
-                        ? "border-[var(--accent-strong)] bg-[var(--accent-strong)] text-[var(--accent-foreground)]"
-                        : "border-[var(--border)] bg-[var(--bg-elevated)] text-transparent"
+                        ? "border-accent-strong bg-accent-strong text-accent-foreground"
+                        : "border-accent text-transparent group-hover:border-accent-strong"
                     }`}
                   >
                     <Check className="h-3.5 w-3.5" />
                   </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span
-                      className={`block text-sm leading-snug sm:text-base ${
-                        goal.done
-                          ? "text-[var(--text-secondary)] line-through"
-                          : "text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {goal.title}
-                    </span>
-                    <span className="mt-1 inline-block font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                      {goal.category}
-                    </span>
+                  <span
+                    className={
+                      goal.done ? "text-text-secondary line-through" : ""
+                    }
+                  >
+                    {goal.title}
                   </span>
                 </button>
               </li>
             ))}
           </ul>
 
-          {/* Formulário para adicionar nova meta */}
           <form
             onSubmit={handleAddGoal}
-            className="mt-6 flex flex-col gap-2.5 sm:flex-row"
+            className="mt-4 flex items-center gap-3 border-b border-accent"
           >
             <label htmlFor="new-goal-input" className="sr-only">
               Adicionar novo plano para 2027
@@ -345,14 +265,13 @@ export function Year2027Section() {
               type="text"
               value={newGoalTitle}
               onChange={(event) => setNewGoalTitle(event.target.value)}
-              placeholder="Adicionar um novo plano nosso para 2027..."
-              className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/80 focus-visible:border-[var(--accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-strong)] sm:flex-1"
+              placeholder="Escreva mais um plano nosso"
+              className="h-12 min-w-0 flex-1 bg-transparent text-base placeholder:text-text-secondary"
             />
             <button
               type="submit"
-              className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent-strong)] px-5 text-sm font-medium text-[var(--accent-foreground)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-strong)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)]"
+              className="h-12 cursor-pointer px-2 text-sm font-medium text-accent-strong"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
               Adicionar
             </button>
           </form>

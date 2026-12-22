@@ -2,18 +2,18 @@
 
 ## Contexto
 Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Baptista** (25, Medicina UERJ), criado por **Pedro** (23) — juntos há **8 anos** (completam **9 anos em 14/04/2027**), com seu cachorrinho **Bento**, rumo ao casamento em **09/08/2027**.
-- **Referência estética:** Editorial minimalista luminoso (DNA ElevenLabs + leveza de casamento de dia), com paleta oficial do casamento como tema padrão: **Branco + Azul Bebê / Azul Clarinho** (`#fbfdff`, `#f0f6fc`, acento `#5b9bd5` / `#89c4f4`, texto azul-marinho profundo `#14243b`) e modo noturno azul-profundo opcional no toggle.
-- **Diferencial interativo:** Dois bonequinhos 2D articulados (*cutout rig*) com física 2D e colisão com elementos da página — **Pedro** (arrastável/arremessável) e **Dra. Luíza** (jaleco + estetoscópio, intocável, que corre para cuidar do Pedro quando ele cai).
+- **Referência estética:** Visual de convite/álbum de casamento, delicado e luminoso (arco, filetes finos, muito respiro). Paleta **Branco + Azul Bebê** definida em `src/app/globals.css` (`#fcfdff`, `#eef5fb`, acentos `#8dbce0` / `#386f9f`, texto `#1b2f49`) e modo noturno azul-profundo opcional no toggle.
+- **Diferencial interativo (adiado):** Bonequinhos 2D de **Pedro**, **Dra. Luíza** e **Bento**, a partir das imagens em `public/avatars/v2-raw/`. Fora da página por enquanto; especificação na seção `# FILA` do `HANDOFF.md`.
 
 ## Estado Atual & Stack
-- **Status do repositório:** Passos 1–7 concluídos e aprovados (Hero, Nossa História, Galeria com 74 mídias WebP/MP4, Carta + Waveform, Cápsulas & Planos de 2027, Bonequinhos 2D com Física e PrivacyGate `09082027`); pronto para deploy na Vercel (Passo 8).
+- **Status do repositório:** Passos 8 e 9 aceitos. Em 21/12/2026 o Pedro pediu para tirar os vídeos e a senha no servidor; site só com fotos. Passo 10 especificado: painel de fotos em `/painel`, usável pelo celular. Falta publicar antes de 31/12/2026. Bonequinhos na fila (Passo 11).
 - **Sistema Operacional / Shell:** Windows 10 (build 19045) com **Windows PowerShell 5.1**.
 - **Runtimes detectados:** Node.js `v26.15.0`, npm `11.21.3` (Python não instalado).
 - **Stack definida:**
   - **Framework:** Next.js (App Router) + React + TypeScript (`strict: true`)
   - **Estilização:** Tailwind CSS v4 (`@tailwindcss/postcss`) + CSS custom properties para Dark/Light
   - **Animações / Ícones:** `framer-motion` + `lucide-react`
-  - **Fontes:** `Instrument Serif` (display editorial), `Plus Jakarta Sans` (UI/corpo), `JetBrains Mono` (datas/contador/metadados) via `next/font/google`
+  - **Fontes:** `Cormorant Garamond` (títulos, carta, contador), `Plus Jakarta Sans` (UI/corpo) via `next/font/google`
 - **Pastas principais:**
   - `src/app/` — App Router (`layout.tsx`, `page.tsx`, `globals.css`)
   - `src/components/` — Componentes de UI, seções e (futuramente) engine de física dos bonequinhos
@@ -41,6 +41,8 @@ Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Bap
 1. **PowerShell 5.1:** Não usar `&&` ou `||` em comandos de terminal; usar `;` e verificar `$LASTEXITCODE` ou `$?`. Preferir cmdlets PowerShell em vez de flags POSIX (`rm -rf`, `grep`, `head`, `tail`).
 2. **Manutenção de contexto:** Sempre que a stack, dependências, scripts ou pastas principais mudarem, atualizar este arquivo para mantê-lo fiel à realidade do repositório.
 3. **Privacidade:** Site com `robots: { index: false, follow: false }` (`noindex`). Não expor tokens, senhas ou dados sensíveis em arquivos versionados ou logs.
+
+4. **Senha:** é só um toque carinhoso na abertura (`PrivacyGate`, no navegador). O Pedro não quer proteção no servidor; não reintroduzir.
 
 ## Comandos Obrigatórios de Validação
 Executar em toda entrega (sintaxe PowerShell 5.1):
