@@ -1,8 +1,8 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { validateAlbum } from "@/lib/album";
 import { deletePhoto, save } from "@/lib/album-store";
+import { validateContent } from "@/lib/cover";
 import {
   endSession,
   isPainelConfigured,
@@ -40,12 +40,12 @@ export async function sair(): Promise<void> {
 }
 
 export async function salvarAlbum(
-  album: unknown,
+  content: unknown,
   baseVersion: unknown,
 ): Promise<ActionResult<{ version: string }>> {
   await requirePainel();
 
-  const valid = validateAlbum(album);
+  const valid = validateContent(content);
   if (!valid || (baseVersion !== null && typeof baseVersion !== "string")) {
     return { ok: false, error: "Não foi possível salvar: álbum inválido." };
   }

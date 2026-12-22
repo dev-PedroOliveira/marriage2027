@@ -176,7 +176,7 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
 
       <canvas ref={telaRef} aria-hidden className={styles.tela} />
 
-      {fotos.map(({ src, alt, foco }, i) => (
+      {fotos.map(({ src, alt, width, height, foco }, i) => (
         <button
           key={src}
           ref={(botao) => {
@@ -201,9 +201,10 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
           <Image
             src={src}
             alt=""
-            width={1200}
-            height={1600}
-            sizes={`(max-width: 600px) ${Math.round((124 * VISIVEL) / foco.raio)}px, ${Math.round((224 * VISIVEL) / foco.raio)}px`}
+            width={width}
+            height={height}
+            // A foto inteira, na escala do recorte: a coroa tem até 31,3vw no celular e 224px no resto
+            sizes={`(max-width: 599px) ${Math.ceil((31.3 * VISIVEL) / foco.raio)}vw, ${Math.ceil((224 * VISIVEL) / foco.raio)}px`}
             loading="eager"
             style={{ objectPosition: `${foco.x * 100}% ${foco.y * 100}%` }}
           />

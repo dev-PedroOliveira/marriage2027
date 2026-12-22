@@ -194,16 +194,6 @@ export const STORED_PHOTOS: StoryMedia[] = [
   ),
 ];
 
-export interface MemoryItem {
-  id: string;
-  type: "image" | "video";
-  src: string;
-  caption: string;
-  date: string;
-  location?: string;
-  featured?: boolean;
-}
-
 export interface TimeCapsule {
   id: string;
   title: string;
@@ -218,26 +208,6 @@ export interface YearGoal {
   category: string;
   done: boolean;
 }
-
-export const INITIAL_MEMORIES: MemoryItem[] = [
-  {
-    id: "placeholder-memory-1",
-    type: "image",
-    src: "/media/casal-beijo.jpg",
-    caption: "Nosso abraço favorito rumo a 2027.",
-    date: "2026-12-31",
-    location: "Rio de Janeiro, RJ",
-    featured: true,
-  },
-  {
-    id: "placeholder-memory-2",
-    type: "image",
-    src: "/media/casal-jaleco-uerj.jpg",
-    caption: "Entre plantões, cafés e planos para o grande dia.",
-    date: "2026-08-09",
-    location: "UERJ · Rio de Janeiro",
-  },
-];
 
 export interface NewYearLetter {
   title: string;

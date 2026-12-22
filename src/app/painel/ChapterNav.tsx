@@ -1,10 +1,14 @@
 import Image from "next/image";
-import { Archive, ImageOff } from "lucide-react";
+import { Archive, ImageOff, type LucideIcon } from "lucide-react";
 import { STORY_CHAPTERS } from "@/data/couple";
+import type { FotoDaFlor } from "@/components/capa/fotos";
 import type { Album } from "@/lib/album";
+import { coverPhotos, FLOWERS, type Cover } from "@/lib/cover";
+import { FlowerCrop } from "./FlowerCrop";
 import { photoCount } from "./ui";
 
-/** Item aberto quando não é um capítulo. */
+/** Itens do menu que não são capítulos. */
+export const COVER_VIEW = "capa";
 export const STORED_VIEW = "guardadas";
 
 // Só para a fileira de botões do celular
@@ -17,7 +21,21 @@ const SHORT_TITLES: Record<string, string> = {
   "nossos-dias-14": "Dias 14",
 };
 
+interface NavItem {
+  id: string;
+  title: string;
+  short: string;
+  count: string;
+  /** Para a fileira do celular. */
+  shortCount: string | number;
+  thumb?: string;
+  icon: LucideIcon;
+  className?: string;
+}
+
 interface ChapterNavProps {
+  cover: Cover;
+  coverPhoto: FotoDaFlor;
   album: Album;
   storedCount: number;
   view: string;
@@ -25,42 +43,55 @@ interface ChapterNavProps {
 }
 
 export function ChapterNav({
+  cover,
+  coverPhoto,
   album,
   storedCount,
   view,
   onChange,
 }: ChapterNavProps) {
-  const items = [
+  const chosen = coverPhotos(cover).length;
+  const items: NavItem[] = [
+    {
+      id: COVER_VIEW,
+      title: "Capa",
+      short: "Capa",
+      count: `${chosen} de ${FLOWERS}`,
+      shortCount: `${chosen} de ${FLOWERS}`,
+      icon: ImageOff,
+      className: "lg:mb-2 lg:border-b lg:border-neutral-200 lg:pb-3",
+    },
     ...STORY_CHAPTERS.map(({ id, title }) => ({
       id,
       title,
       short: SHORT_TITLES[id] ?? title,
-      count: album[id].length,
-      cover: album[id][0],
+      count: photoCount(album[id].length),
+      shortCount: album[id].length,
+      thumb: album[id][0],
+      icon: ImageOff,
     })),
     {
       id: STORED_VIEW,
       title: "Guardadas",
       short: "Guardadas",
-      count: storedCount,
-      cover: undefined,
+      count: photoCount(storedCount),
+      shortCount: storedCount,
+      icon: Archive,
+      className: "lg:mt-2 lg:border-t lg:border-neutral-200 lg:pt-3",
     },
   ];
 
   return (
     <nav
-      aria-label="Capítulos"
+      aria-label="Partes do site"
       className="sticky top-14 z-10 border-b border-neutral-200 bg-white lg:top-16 lg:h-[calc(100dvh-4rem)] lg:w-70 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-b-0"
     >
       <ul className="flex gap-2 overflow-x-auto px-4 py-2 lg:flex-col lg:gap-1 lg:p-3">
-        {items.map(({ id, title, short, count, cover }) => {
+        {items.map((item) => {
+          const { id, title, thumb, icon: Icon } = item;
           const active = id === view;
-          const Placeholder = id === STORED_VIEW ? Archive : ImageOff;
           return (
-            <li
-              key={id}
-              className={`shrink-0 ${id === STORED_VIEW ? "lg:mt-2 lg:border-t lg:border-neutral-200 lg:pt-3" : ""}`}
-            >
+            <li key={id} className={`shrink-0 ${item.className ?? ""}`}>
               <button
                 type="button"
                 aria-current={active ? "true" : undefined}
@@ -77,26 +108,31 @@ export function ChapterNav({
                     : "border-neutral-300 hover:bg-neutral-100"
                 }`}
               >
-                <span className="relative hidden h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-neutral-200 text-neutral-600 lg:flex">
-                  {cover ? (
+                <span
+                  className={`relative hidden h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-neutral-600 lg:flex ${id === COVER_VIEW ? "rounded-full" : "rounded-md bg-neutral-200"}`}
+                >
+                  {id === COVER_VIEW ? (
+                    <FlowerCrop photo={coverPhoto} width={48} />
+                  ) : thumb ? (
                     <Image
-                      src={cover}
+                      src={thumb}
                       alt=""
                       fill
                       sizes="3rem"
                       className="object-cover"
                     />
                   ) : (
-                    <Placeholder className="h-5 w-5" aria-hidden="true" />
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   )}
                 </span>
                 <span className="whitespace-nowrap lg:hidden">
-                  {short} <span className="font-normal">({count})</span>
+                  {item.short}{" "}
+                  <span className="font-normal">({item.shortCount})</span>
                 </span>
                 <span className="hidden min-w-0 lg:block">
                   <span className="block leading-snug">{title}</span>
                   <span className="block text-xs font-normal text-neutral-600">
-                    {photoCount(count)}
+                    {item.count}
                   </span>
                 </span>
               </button>

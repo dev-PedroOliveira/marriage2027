@@ -5,10 +5,12 @@ export interface UploadProgress {
   total: number;
 }
 
+/** Capítulo escolhido no envio ou, na capa, a posição da flor. */
+export type UploadTarget = string | number;
+
 export interface FailedUpload {
   file: File;
-  /** Capítulo escolhido no envio. */
-  target: string;
+  target: UploadTarget;
   reason: string;
   canRetry: boolean;
 }

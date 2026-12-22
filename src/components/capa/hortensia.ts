@@ -8,6 +8,8 @@ const DENTRO = 20; // as do meio formam o anel da frente; as de fora, o de trás
 /** Quanto do diâmetro da coroa a foto ocupa, já descontada a borda de flores. */
 export const VISIVEL = 0.385;
 const FOTO = 0.43;
+/** Atrás da foto, da cor das flores: algumas acabam antes da borda do círculo. */
+export const FUNDO = "#8aaade";
 /** Raio do cacho fechado: cresce menos que a coroa, para o campo não pesar. */
 const FECHADO = 0.268;
 /** Segundos até a coroa assentar. */
@@ -155,8 +157,7 @@ function desenharFoto(
   ctx.beginPath();
   ctx.arc(0, 0, raio, 0, VOLTA);
   ctx.clip();
-  // Fundo da cor das flores: algumas fotos acabam antes da borda do círculo
-  ctx.fillStyle = "#8aaade";
+  ctx.fillStyle = FUNDO;
   ctx.fillRect(-raio, -raio, raio * 2, raio * 2);
   if (imagem.complete && imagem.naturalWidth) {
     const w = (raio * VISIVEL) / FOTO / foco.raio;

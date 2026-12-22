@@ -12,6 +12,7 @@ interface PhotoGridProps {
   label: string;
   altContext: string;
   emptyText: string;
+  markOf?: (src: string) => string | undefined;
   /** null: fora do modo de seleção. */
   selection: string[] | null;
   onStartSelection: () => void;
@@ -27,6 +28,7 @@ export function PhotoGrid({
   label,
   altContext,
   emptyText,
+  markOf,
   selection,
   onStartSelection,
   onToggle,
@@ -50,20 +52,24 @@ export function PhotoGrid({
       </div>
       {photos.length > 0 ? (
         <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-          {photos.map((src, index) => (
-            <li key={src}>
-              <PhotoTile
-                src={src}
-                alt={mediaFromSrc(src, altContext)?.alt ?? "foto"}
-                label={`${label} ${firstNumber + index}`}
-                badge={String(firstNumber + index)}
-                sizes="(max-width: 640px) 33vw, 12rem"
-                selected={selection ? selection.includes(src) : undefined}
-                onClick={() => (selection ? onToggle(src) : onOpen(src))}
-                onRemove={onRemove && (() => onRemove(src))}
-              />
-            </li>
-          ))}
+          {photos.map((src, index) => {
+            const mark = markOf?.(src);
+            return (
+              <li key={src}>
+                <PhotoTile
+                  src={src}
+                  alt={mediaFromSrc(src, altContext)?.alt ?? "foto"}
+                  label={`${label} ${firstNumber + index}${mark ? `, ${mark.toLowerCase()}` : ""}`}
+                  mark={mark}
+                  badge={String(firstNumber + index)}
+                  sizes="(max-width: 640px) 33vw, 12rem"
+                  selected={selection ? selection.includes(src) : undefined}
+                  onClick={() => (selection ? onToggle(src) : onOpen(src))}
+                  onRemove={onRemove && (() => onRemove(src))}
+                />
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="mt-2 text-sm text-neutral-600">{emptyText}</p>

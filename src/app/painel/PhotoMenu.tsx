@@ -7,14 +7,17 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpToLine,
+  Crop,
   FolderInput,
   ImageMinus,
+  Images,
   Star,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
 import type { Album } from "@/lib/album";
 import { movePhoto, movePhotoTo, swapInto } from "@/lib/album-edit";
+import { moveFlower, setFlower, type Cover } from "@/lib/cover";
 import { SLOTS } from "./Highlights";
 import { Sheet } from "./Sheet";
 import { PLAIN, SECONDARY } from "./ui";
@@ -53,15 +56,23 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 interface MenuShellProps {
+  title?: string;
   src: string;
   alt: string;
   onClose: () => void;
   children: ReactNode;
 }
 
-function MenuShell({ src, alt, onClose, children }: MenuShellProps) {
+function MenuShell({
+  title,
+  src,
+  alt,
+  onClose,
+  children,
+}: MenuShellProps) {
   return (
-    <Sheet title="Opções da foto" onClose={onClose}>
+    <Sheet title={title ?? "Opções da foto"} onClose={onClose}>
+      {title && <h2 className="mb-3 font-semibold">{title}</h2>}
       <div className="relative h-40">
         <Image src={src} alt={alt} fill sizes="24rem" className="object-contain" />
       </div>
@@ -171,11 +182,87 @@ export function ChapterPhotoMenu({
   );
 }
 
+interface FlowerMenuProps {
+  title: string;
+  src: string;
+  alt: string;
+  cover: Cover;
+  slot: number;
+  /** undefined: esta foto não pode ser enquadrada. */
+  onFrame?: () => void;
+  onSwap: () => void;
+  onEdit: (cover: Cover, text?: string) => void;
+  onClose: () => void;
+}
+
+export function FlowerMenu({
+  title,
+  src,
+  alt,
+  cover,
+  slot,
+  onFrame,
+  onSwap,
+  onEdit,
+  onClose,
+}: FlowerMenuProps) {
+  const chosen = cover[slot] !== null;
+  /** Trocar duas provisórias de lugar não muda nada. */
+  const canMove = (delta: -1 | 1) =>
+    Boolean(cover[slot + delta] || (chosen && slot + delta in cover));
+
+  return (
+    <MenuShell title={title} src={src} alt={alt} onClose={onClose}>
+      {!chosen && (
+        <p className="mt-3 text-sm text-neutral-600">
+          Foto provisória. Ela fica aqui até você escolher uma.
+        </p>
+      )}
+      <ul className="mt-3 grid grid-cols-2 border-t border-neutral-200 pt-3">
+        <Item icon={Images} onClick={onSwap}>
+          Trocar foto
+        </Item>
+        {onFrame && (
+          <Item icon={Crop} onClick={onFrame}>
+            Enquadrar
+          </Item>
+        )}
+        {canMove(-1) && (
+          <Item
+            icon={ArrowLeft}
+            onClick={() => onEdit(moveFlower(cover, slot, -1))}
+          >
+            Antes
+          </Item>
+        )}
+        {canMove(1) && (
+          <Item
+            icon={ArrowRight}
+            onClick={() => onEdit(moveFlower(cover, slot, 1))}
+          >
+            Depois
+          </Item>
+        )}
+        {chosen && (
+          <Item
+            icon={ImageMinus}
+            onClick={() =>
+              onEdit(setFlower(cover, slot, null), "Foto tirada da capa.")
+            }
+          >
+            Tirar da capa
+          </Item>
+        )}
+      </ul>
+    </MenuShell>
+  );
+}
+
 interface StoredPhotoMenuProps {
   src: string;
   alt: string;
-  /** Enviada que ainda está no site publicado: apagar quebraria a página. */
-  isPublished: boolean;
+  /** Por que a foto ainda não pode ser apagada, ou null se pode. */
+  blockedReason: string | null;
   onPlace: () => void;
   onDelete: () => void;
   onClose: () => void;
@@ -184,7 +271,7 @@ interface StoredPhotoMenuProps {
 export function StoredPhotoMenu({
   src,
   alt,
-  isPublished,
+  blockedReason,
   onPlace,
   onDelete,
   onClose,
@@ -195,15 +282,17 @@ export function StoredPhotoMenu({
         <Item icon={FolderInput} onClick={onPlace}>
           Colocar em…
         </Item>
-        <Item icon={Trash2} onClick={onDelete} disabled={isPublished} danger>
+        <Item
+          icon={Trash2}
+          onClick={onDelete}
+          disabled={blockedReason !== null}
+          danger
+        >
           Apagar
         </Item>
       </ul>
-      {isPublished && (
-        <p className="px-4 text-sm text-neutral-600">
-          Esta foto ainda está no site publicado. Publique as mudanças antes de
-          apagar.
-        </p>
+      {blockedReason && (
+        <p className="px-4 text-sm text-neutral-600">{blockedReason}</p>
       )}
     </MenuShell>
   );

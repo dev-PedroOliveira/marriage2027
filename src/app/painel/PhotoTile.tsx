@@ -7,10 +7,13 @@ interface PhotoTileProps {
   /** Posição da foto, para o leitor de tela: "Grande", "Foto 4"… */
   label: string;
   badge?: string;
+  /** Aviso no alto da foto, como "Na capa". */
+  mark?: string;
   aspect?: string;
   sizes: string;
   /** undefined: fora do modo de seleção. */
   selected?: boolean;
+  disabled?: boolean;
   onClick: () => void;
   onRemove?: () => void;
 }
@@ -20,9 +23,11 @@ export function PhotoTile({
   alt,
   label,
   badge,
+  mark,
   aspect = "aspect-square",
   sizes,
   selected,
+  disabled,
   onClick,
   onRemove,
 }: PhotoTileProps) {
@@ -31,13 +36,25 @@ export function PhotoTile({
     <div className={`group relative ${aspect}`}>
       <button
         type="button"
+        disabled={disabled}
         onClick={onClick}
         aria-label={`${label}: ${alt}`}
         aria-haspopup={selecting ? undefined : "dialog"}
         aria-pressed={selected}
-        className="absolute inset-0 cursor-pointer overflow-hidden rounded-lg bg-neutral-200"
+        className="absolute inset-0 cursor-pointer overflow-hidden rounded-lg bg-neutral-200 disabled:cursor-default"
       >
-        <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
+        <Image
+          src={src}
+          alt=""
+          fill
+          sizes={sizes}
+          className={`object-cover ${disabled ? "opacity-40" : ""}`}
+        />
+        {mark && (
+          <span className="absolute top-1.5 left-1.5 rounded bg-blue-600 px-1.5 py-0.5 text-xs font-medium text-white">
+            {mark}
+          </span>
+        )}
         {badge && (
           <span className="absolute bottom-1.5 left-1.5 rounded bg-white/90 px-1.5 py-0.5 text-xs font-medium">
             {badge}

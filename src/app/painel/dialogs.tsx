@@ -54,6 +54,8 @@ interface DeleteConfirmProps {
   hidden: number;
   /** Enviadas que ainda estão no site publicado e não podem ser apagadas. */
   blocked: number;
+  /** Fotos da capa, que também não podem ser apagadas. */
+  onCover: number;
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }
@@ -62,6 +64,7 @@ export function DeleteConfirm({
   forever,
   hidden,
   blocked,
+  onCover,
   onConfirm,
   onClose,
 }: DeleteConfirmProps) {
@@ -84,6 +87,12 @@ export function DeleteConfirm({
           {photoCount(blocked)} {blocked === 1 ? "continua" : "continuam"} aqui,
           porque ainda {blocked === 1 ? "está" : "estão"} no site publicado.
           Publique as mudanças antes de apagar.
+        </p>
+      )}
+      {onCover > 0 && (
+        <p className="mt-2 text-sm">
+          {photoCount(onCover)} {onCover === 1 ? "continua" : "continuam"} aqui,
+          porque {onCover === 1 ? "está" : "estão"} na capa.
         </p>
       )}
       <div className="mt-5 grid grid-cols-2 gap-3">

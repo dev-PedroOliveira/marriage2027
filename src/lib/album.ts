@@ -11,11 +11,6 @@ import {
  */
 export type Album = Record<string, string[]>;
 
-export interface AlbumSnapshot {
-  version: string | null;
-  album: Album;
-}
-
 export const HIDDEN_KEY = "ocultas";
 /** Capítulos que já existiram: num álbum salvo antes, as fotos deles voltam para as guardadas. */
 const RETIRED_CHAPTERS = ["o-nosso-lugar"];
@@ -91,7 +86,7 @@ export function buildChapters(album: Album): StoryChapter[] {
   }));
 }
 
-/** Devolve o álbum limpo, ou null se qualquer coisa estiver fora do esperado. */
+/** Só os capítulos; a capa é conferida em `cover.ts`. Devolve o álbum limpo, ou null se qualquer coisa estiver fora do esperado. */
 export function validateAlbum(value: unknown): Album | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return null;

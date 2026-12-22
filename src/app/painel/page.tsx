@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { isStorageReady, listPhotos, readLatest } from "@/lib/album-store";
+import { dropMissing } from "@/lib/cover";
 import { hasSession } from "@/lib/painel-auth";
 import { AlbumEditor } from "./AlbumEditor";
 import { LoginForm } from "./LoginForm";
@@ -12,7 +13,7 @@ export default async function PainelPage() {
   const [snapshot, uploaded] = await Promise.all([readLatest(), listPhotos()]);
   return (
     <AlbumEditor
-      snapshot={snapshot}
+      snapshot={{ ...snapshot, cover: dropMissing(snapshot.cover, uploaded) }}
       uploaded={uploaded}
       storageReady={isStorageReady()}
     />

@@ -4,14 +4,15 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { del, list, put } from "@vercel/blob";
+import { isUploadedPhoto, PHOTO_NAME } from "./album";
 import {
-  initialAlbum,
-  isUploadedPhoto,
-  PHOTO_NAME,
-  validateAlbum,
-  type Album,
-  type AlbumSnapshot,
-} from "./album";
+  coverPhotos,
+  initialContent,
+  readContent,
+  toSaved,
+  type SiteContent,
+  type SiteSnapshot,
+} from "./cover";
 
 const KEEP_VERSIONS = 20;
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -20,7 +21,7 @@ interface Driver {
   /** Versões salvas, em qualquer ordem. */
   versions(): Promise<string[]>;
   readAlbum(version: string): Promise<unknown>;
-  writeAlbum(version: string, album: Album): Promise<void>;
+  writeAlbum(version: string, saved: object): Promise<void>;
   deleteAlbums(versions: string[]): Promise<void>;
   photos(): Promise<string[]>;
   writePhoto(name: string, data: Buffer): Promise<string>;
@@ -58,8 +59,8 @@ const blobDriver: Driver = {
     }
     return response.json();
   },
-  async writeAlbum(version, album) {
-    await put(`album/${version}.json`, JSON.stringify(album), {
+  async writeAlbum(version, saved) {
+    await put(`album/${version}.json`, JSON.stringify(saved), {
       access: "public",
       addRandomSuffix: false,
       contentType: "application/json",
@@ -109,11 +110,11 @@ const localDriver: Driver = {
     const file = path.join(albumDir(), `${version}.json`);
     return JSON.parse(await readFile(file, "utf8"));
   },
-  async writeAlbum(version, album) {
+  async writeAlbum(version, saved) {
     await mkdir(albumDir(), { recursive: true });
     await writeFile(
       path.join(albumDir(), `${version}.json`),
-      JSON.stringify(album),
+      JSON.stringify(saved),
     );
   },
   async deleteAlbums(versions) {
@@ -157,15 +158,21 @@ export function isStorageReady(): boolean {
 
 const newestFirst = (a: string, b: string) => Number(b) - Number(a);
 
+/** Toda foto citada: capítulos, ocultas e capa. */
+const allPhotos = ({ album, cover }: SiteContent) => [
+  ...Object.values(album).flat(),
+  ...coverPhotos(cover),
+];
+
 /** Erros de leitura são lançados: assim a página em cache continua no ar. */
-export async function readLatest(): Promise<AlbumSnapshot> {
+export async function readLatest(): Promise<SiteSnapshot> {
   const driver = getDriver();
   const version = driver && (await driver.versions()).sort(newestFirst)[0];
-  if (!driver || !version) return { version: null, album: initialAlbum() };
+  if (!driver || !version) return { version: null, ...initialContent() };
 
-  const album = validateAlbum(await driver.readAlbum(version));
-  if (!album) throw new Error(`Álbum salvo inválido (versão ${version}).`);
-  return { version, album };
+  const content = readContent(await driver.readAlbum(version));
+  if (!content) throw new Error(`Álbum salvo inválido (versão ${version}).`);
+  return { version, ...content };
 }
 
 export type SaveResult =
@@ -173,16 +180,16 @@ export type SaveResult =
   | { ok: false; reason: "conflict" | "missing-photo" };
 
 export async function save(
-  album: Album,
+  content: SiteContent,
   baseVersion: string | null,
 ): Promise<SaveResult> {
   const driver = requireDriver();
 
   // Uma foto pode ter sido apagada em outra aba depois que esta foi aberta
   const existing = new Set(await driver.photos());
-  const missing = Object.values(album)
-    .flat()
-    .some((src) => isUploadedPhoto(src) && !existing.has(src));
+  const missing = allPhotos(content).some(
+    (src) => isUploadedPhoto(src) && !existing.has(src),
+  );
   if (missing) return { ok: false, reason: "missing-photo" };
 
   const versions = (await driver.versions()).sort(newestFirst);
@@ -190,7 +197,7 @@ export async function save(
   if (latest !== baseVersion) return { ok: false, reason: "conflict" };
 
   const version = String(Math.max(Date.now(), Number(latest ?? 0) + 1));
-  await driver.writeAlbum(version, album);
+  await driver.writeAlbum(version, toSaved(content));
 
   const old = versions.slice(KEEP_VERSIONS - 1);
   if (old.length > 0) {
@@ -219,8 +226,7 @@ export async function listPhotos(): Promise<string[]> {
 export async function deletePhoto(src: string): Promise<boolean> {
   const driver = requireDriver();
   if (!isUploadedPhoto(src)) return false;
-  const { album } = await readLatest();
-  if (Object.values(album).flat().includes(src)) return false;
+  if (allPhotos(await readLatest()).includes(src)) return false;
   if (!(await driver.photos()).includes(src)) return false;
   await driver.deletePhoto(src);
   return true;
