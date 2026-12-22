@@ -6,7 +6,7 @@ Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Bap
 - **Diferencial interativo (adiado):** Bonequinhos 2D de **Pedro**, **Dra. Luíza** e **Bento**, a partir das imagens em `public/avatars/v2-raw/`. Fora da página por enquanto; especificação na seção `# FILA` do `HANDOFF.md`.
 
 ## Estado Atual & Stack
-- **Status do repositório:** Passos 8 e 9 aceitos. Em 21/12/2026 o Pedro pediu para tirar os vídeos e a senha no servidor; site só com fotos. Passo 10 especificado: painel de fotos em `/painel`, usável pelo celular. Falta publicar antes de 31/12/2026. Bonequinhos na fila (Passo 11).
+- **Status do repositório:** Passos 8 e 9 aceitos. Em 21/12/2026 o Pedro pediu para tirar os vídeos e a senha no servidor; site só com fotos. Passo 10 aceito: painel de fotos em `/painel`, usável pelo celular (Blob real ainda não testado). Falta publicar antes de 31/12/2026. Bonequinhos na fila (Passo 11).
 - **Sistema Operacional / Shell:** Windows 10 (build 19045) com **Windows PowerShell 5.1**.
 - **Runtimes detectados:** Node.js `v26.15.0`, npm `11.21.3` (Python não instalado).
 - **Stack definida:**
@@ -16,6 +16,8 @@ Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Bap
   - **Fontes:** `Cormorant Garamond` (títulos, carta, contador), `Plus Jakarta Sans` (UI/corpo) via `next/font/google`
 - **Pastas principais:**
   - `src/app/` — App Router (`layout.tsx`, `page.tsx`, `globals.css`)
+  - `src/app/painel/` — Painel de fotos do Pedro (login, editor e actions); envio de foto em `src/app/api/painel/foto/route.ts`
+  - `src/lib/` — Álbum (`album.ts`, `album-edit.ts`), armazenamento (`album-store.ts`) e sessão do painel (`painel-auth.ts`)
   - `src/components/` — Componentes de UI, seções e (futuramente) engine de física dos bonequinhos
   - `src/data/` — Conteúdo estruturado e tipado (`couple.ts`)
   - `public/media/` — Fotos, vídeos e áudio do casal (substituíveis sem mexer em layout)
@@ -43,6 +45,10 @@ Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luíza Araújo Bap
 3. **Privacidade:** Site com `robots: { index: false, follow: false }` (`noindex`). Não expor tokens, senhas ou dados sensíveis em arquivos versionados ou logs.
 
 4. **Senha:** é só um toque carinhoso na abertura (`PrivacyGate`, no navegador). O Pedro não quer proteção no servidor; não reintroduzir.
+5. **Painel de fotos (`/painel`):** o Pedro escolhe destaques, ordem e fotos de cada capítulo, sem commit nem deploy. Toda action e rota do painel começa com `requirePainel()`. Nenhum link para ele no site.
+6. **Armazenamento do álbum:** Vercel Blob público, sem banco. Cada salvamento cria `album/{timestamp}.json` (ficam os 20 mais recentes) e a leitura pega o maior; fotos enviadas ficam em `fotos/`. Nunca sobrescrever arquivos. `/` é estática e lê o álbum pelo cache de tag `album`, renovado por `updateTag` ao salvar. Sem nada salvo, vale o conteúdo de `couple.ts`; depois do primeiro salvamento, mudar as fotos em `couple.ts` não altera a ordem publicada, e remover de lá uma foto em uso invalida o álbum salvo.
+7. **Modo local:** em `npm run dev` sem `BLOB_READ_WRITE_TOKEN`, o painel grava em `.album-local/` e `public/album-local/` (ignorados pelo Git). Em produção sem o token, o painel abre só para leitura.
+8. **Variáveis de ambiente (só no servidor):** `PAINEL_SENHA` (data em `DDMMAAAA`) e `BLOB_READ_WRITE_TOKEN` (criada pela Vercel ao conectar o Blob). Modelo em `.env.example`; valores só no `.env.local` e na Vercel. Trocar a senha encerra as sessões do painel.
 
 ## Comandos Obrigatórios de Validação
 Executar em toda entrega (sintaxe PowerShell 5.1):

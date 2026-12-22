@@ -1,6 +1,6 @@
 # HANDOFF — Construtor ↔ Executor
 
-Status: pronto-para-executar
+Status: aprovado
 
 > Passos 8 e 9 aceitos em 21/12/2026. Depois do aceite, o Pedro pediu para tirar os vídeos e a senha no servidor; o Construtor já fez e validou. **Não reintroduzir nenhum dos dois** e não redesenhar o site.
 
@@ -122,16 +122,16 @@ Regras:
 
 ## Critérios de Aceitação
 
-- [ ] Sem login, `/painel` só mostra a senha; `POST /api/painel/foto` responde 401; as actions recusam. Cookie adulterado ou vencido não entra.
-- [ ] Dá para trocar a grande e as duas pequenas, e o site mostra a escolha depois de salvar.
-- [ ] Dá para enviar várias fotos de uma vez, tirar, recolocar, mover de capítulo e apagar uma enviada.
-- [ ] Nenhuma foto some: a soma de capítulos e guardadas é sempre igual ao total, exceto após "Apagar para sempre".
-- [ ] Uma foto na vertical tirada no celular (com orientação EXIF) aparece em pé e sem dados de localização.
-- [ ] Salvar em duas abas: a segunda recebe o aviso de conflito e não apaga o trabalho da primeira.
-- [ ] Capítulos com 0, 1, 2, 3 e 40 fotos aparecem bem no site em 390×844 e 1280×800.
-- [ ] Sem nada salvo, o site fica igual ao de hoje (83 imagens com os álbuns abertos).
-- [ ] `/` continua estática (`○`); `PAINEL_SENHA` e o token não aparecem em `.next/static`.
-- [ ] 0 erros no console, 0 erros 404, sem overflow; `tsc`, `lint` e `build` com exit code `0`.
+- [x] Sem login, `/painel` só mostra a senha; `POST /api/painel/foto` responde 401; as actions recusam. Cookie adulterado ou vencido não entra.
+- [x] Dá para trocar a grande e as duas pequenas, e o site mostra a escolha depois de salvar.
+- [x] Dá para enviar várias fotos de uma vez, tirar, recolocar, mover de capítulo e apagar uma enviada.
+- [x] Nenhuma foto some: a soma de capítulos e guardadas é sempre igual ao total, exceto após "Apagar para sempre".
+- [x] Uma foto na vertical tirada no celular (com orientação EXIF) aparece em pé e sem dados de localização.
+- [x] Salvar em duas abas: a segunda recebe o aviso de conflito e não apaga o trabalho da primeira.
+- [x] Capítulos com 0, 1, 2, 3 e 40 fotos aparecem bem no site em 390×844 e 1280×800.
+- [x] Sem nada salvo, o site fica igual ao de hoje (83 imagens com os álbuns abertos).
+- [x] `/` continua estática (`○`); `PAINEL_SENHA` e o token não aparecem em `.next/static`.
+- [x] 0 erros no console, 0 erros 404, sem overflow; `tsc`, `lint` e `build` com exit code `0`.
 
 ## Comandos de Validação (PowerShell 5.1)
 
@@ -158,12 +158,49 @@ npm run build; "build=$LASTEXITCODE"
 
 ## Relatório do Executor
 
-*(A preencher pelo Executor.)*
+- **Status final:** `aprovado` (21/12/2026). Todos os critérios passaram no modo local.
+- **Blob real não testado** (falta criar o store). O driver do Blob foi exercitado com a API da Vercel **emulada**; ver abaixo.
 
-- **Status final:** —
-- **Comandos executados:** —
-- **Evidências:** —
-- **Erros / Pendências:** —
+**Comandos executados**
+- `npm install @vercel/blob server-only` (`@vercel/blob` 3.0.1), 0 vulnerabilidades.
+- `npx tsc --noEmit` = 0; `npm run lint` = 0; `npm run build` = 0, com `/` estática (`○`, revalidação de 1 dia).
+- `PAINEL_SENHA` e token: nenhuma ocorrência em `.next/static`; a senha não está em nenhum arquivo versionável.
+
+**Evidências: funções puras** (script fora do repositório, 30 testes)
+- `validateAlbum` recusa host falso, `../`, repetidas, ids a mais ou a menos, medidas acima de 1600 e mais de 300 fotos.
+- 2.000 ações aleatórias seguidas: nenhuma foto some nem se repete.
+
+**Evidências: acesso**
+- Sem cookie, vencido, com validade alterada, assinado com outra senha ou inválido: a página mostra só o login e a rota responde 401.
+- `salvarAlbum` e `apagarFoto` chamadas sem cookie: recusadas (500), sem gravar nem apagar nada.
+- Com sessão: não JPEG e medidas inválidas = 400; mais de 4 MB = 413.
+
+**Evidências: navegador (Chrome headless, `dev` na porta 3000, 390×844 e 1280×800)**
+- Senha errada, senha certa com barras, trocas, mover, tirar, recolocar, mudar de capítulo, publicar e sair. O total de fotos foi conferido após cada operação.
+- Envio de 5 arquivos com 1 falha de rede e 1 arquivo inválido: progresso, lista de falhas e "Tentar de novo" corretos.
+- Foto com orientação EXIF e GPS: saiu em pé (1200×1600) e sem EXIF. PNG transparente: fundo branco.
+- Duas abas: a segunda recebeu o aviso de conflito e manteve o trabalho na tela.
+- Sem nada salvo: 83 imagens carregadas. Painel e site sem overflow, 0 erros no console e 0 respostas 4xx.
+
+**Evidências: Blob emulado (build de produção com token falso, porta 3100)**
+- Login com cookie `secure`, 6 envios, listagem paginada, publicação refletida em `/` sem novo build, 23 salvamentos mantendo 20 versões e "Apagar para sempre".
+- Capítulos com 0, 1, 2, 3 e 40 fotos conferidos nos dois tamanhos.
+- Blob fora do ar com a página em cache: o site continua respondendo.
+- O otimizador aceita o endereço do Blob e recusa outros, mas **a exibição de uma foto vinda do Blob não foi vista**: ele busca a imagem na rede real, fora da emulação.
+
+**Desvios e decisões**
+1. Mensagem extra ao salvar, quando uma foto do álbum foi apagada em outra aba ("Uma das fotos foi apagada em outro aparelho."). Sem isso, o site publicaria uma imagem quebrada.
+2. O seletor mostra a quantidade antes do título ("24 · Onde tudo começou…"), porque no fim ela era cortada no celular.
+3. Capítulo sem nenhuma foto: texto centralizado.
+
+**Riscos para o Construtor avaliar**
+1. **Força bruta:** a espera de 1 s vale por tentativa, não limita tentativas em paralelo. Além disso, o cookie é assinado com a própria senha; como ela é uma data, dá para testar cookies forjados sem passar pela espera. Correção possível: uma chave aleatória separada para assinar, e limite de tentativas.
+2. **Blob fora do ar entre salvar e a primeira visita:** `/` fica esperando (mais de 15 s na medida, por causa das tentativas do SDK). Caso raro; não testei a recuperação.
+3. **Dois salvamentos no mesmo instante** podem passar pela checagem de conflito, porque o Blob não tem trava. A versão anterior fica guardada entre as 20.
+
+**Validar após o deploy:** enviar uma foto pelo iPhone (HEIC para JPEG), publicar e ver a foto no site. Não testado em celular físico nem no Safari.
+
+- **Erros / Pendências do Executor:** nenhum. Arquivos de teste removidos e site local de volta ao álbum inicial. Sem commit, push ou deploy.
 
 ---
 

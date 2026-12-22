@@ -1,3 +1,5 @@
+import { MEDIA_SIZES } from "./media-sizes";
+
 export const COUPLE = {
   bride: {
     name: "Luíza",
@@ -21,6 +23,8 @@ export interface StoryMedia {
   src: string;
   alt: string;
   caption?: string;
+  width: number;
+  height: number;
 }
 
 export type StoryImage = StoryMedia;
@@ -37,11 +41,13 @@ export interface StoryChapter {
   layout?: "wide";
 }
 
+function photo(src: string, alt: string, caption?: string): StoryMedia {
+  const [width, height] = MEDIA_SIZES[src] ?? [3, 4];
+  return { src, alt, caption, width, height };
+}
+
 function galleryPhoto(n: number, alt: string): StoryMedia {
-  return {
-    src: `/media/galeria/foto-${String(n).padStart(3, "0")}.webp`,
-    alt,
-  };
+  return photo(`/media/galeria/foto-${String(n).padStart(3, "0")}.webp`, alt);
 }
 
 const CHAPTER_1_PHOTOS = [
@@ -79,16 +85,16 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       "Cada fase ganhou mais sentido porque atravessamos lado a lado — celebrando as conquistas, dividindo os dias corridos e escolhendo um ao outro todos os dias.",
     images: [
       galleryPhoto(71, "Luíza e Pedro abraçados com as montanhas ao fundo"),
-      {
-        src: "/media/luiza-drink.jpg",
-        alt: "Luíza sorrindo durante um brinde especial",
-        caption: "Seu sorriso que ilumina qualquer noite.",
-      },
-      {
-        src: "/media/casal-beijo.jpg",
-        alt: "Pedro e Luíza se beijando em um momento de carinho",
-        caption: "O nosso lugar favorito sempre foi perto um do outro.",
-      },
+      photo(
+        "/media/luiza-drink.jpg",
+        "Luíza sorrindo durante um brinde especial",
+        "Seu sorriso que ilumina qualquer noite.",
+      ),
+      photo(
+        "/media/casal-beijo.jpg",
+        "Pedro e Luíza se beijando em um momento de carinho",
+        "O nosso lugar favorito sempre foi perto um do outro.",
+      ),
       ...CHAPTER_2_PHOTOS.map((n, idx) =>
         galleryPhoto(n, `Oito anos juntos — memória ${idx + 1} de Luíza e Pedro`),
       ),
@@ -102,21 +108,21 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     description:
       "Entre estudos, plantões e corredores da UERJ, ver a sua dedicação à Medicina e o carinho com que você cuida das pessoas só me faz te admirar ainda mais.",
     images: [
-      {
-        src: "/media/luiza-jaleco-uerj.jpg",
-        alt: "Luíza de jaleco da Medicina UERJ",
-        caption: "Dra. Luíza — vocação, entrega e brilho nos olhos.",
-      },
-      {
-        src: "/media/casal-jaleco-uerj.jpg",
-        alt: "Pedro e Luíza juntos com o jaleco da UERJ",
-        caption: "Celebrando juntos cada degrau dessa conquista.",
-      },
-      {
-        src: "/media/luiza-uerj-campus.jpg",
-        alt: "Luíza no campus da UERJ",
-        caption: "Os dias na UERJ que moldaram esse sonho.",
-      },
+      photo(
+        "/media/luiza-jaleco-uerj.jpg",
+        "Luíza de jaleco da Medicina UERJ",
+        "Dra. Luíza — vocação, entrega e brilho nos olhos.",
+      ),
+      photo(
+        "/media/casal-jaleco-uerj.jpg",
+        "Pedro e Luíza juntos com o jaleco da UERJ",
+        "Celebrando juntos cada degrau dessa conquista.",
+      ),
+      photo(
+        "/media/luiza-uerj-campus.jpg",
+        "Luíza no campus da UERJ",
+        "Os dias na UERJ que moldaram esse sonho.",
+      ),
     ],
   },
   {
@@ -127,24 +133,24 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     description:
       "Nos domingos preguiçosos, nos cochilos no sofá e na rotina leve ao lado do Bento, já dá para sentir o gostinho da família que estamos construindo.",
     images: [
-      {
-        src: "/media/pedro-cachorro-sofa.jpg",
-        alt: "Pedro descansando no sofá com o Bento",
-        caption: "Os melhores momentos de pausa com o Bento.",
-      },
+      photo(
+        "/media/pedro-cachorro-sofa.jpg",
+        "Pedro descansando no sofá com o Bento",
+        "Os melhores momentos de pausa com o Bento.",
+      ),
       ...CHAPTER_4_PHOTOS.map((n, idx) =>
         galleryPhoto(n, `Nossa família com o Bento — registro ${idx + 1}`),
       ),
-      {
-        src: "/media/pedro-cachorro-cama.jpg",
-        alt: "Pedro e Bento na cama em um momento de descanso",
-        caption: "A tranquilidade de estar em casa.",
-      },
-      {
-        src: "/media/pedro-notebook.jpg",
-        alt: "Pedro trabalhando no notebook",
-        caption: "Construindo planos e sonhando alto pelo nosso futuro.",
-      },
+      photo(
+        "/media/pedro-cachorro-cama.jpg",
+        "Pedro e Bento na cama em um momento de descanso",
+        "A tranquilidade de estar em casa.",
+      ),
+      photo(
+        "/media/pedro-notebook.jpg",
+        "Pedro trabalhando no notebook",
+        "Construindo planos e sonhando alto pelo nosso futuro.",
+      ),
     ],
   },
   {
@@ -156,21 +162,21 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     description:
       "Quando visitamos esse lugar juntos, tudo ficou ainda mais real. Em 9 de agosto de 2027, é aqui que começa o capítulo mais bonito das nossas vidas.",
     images: [
-      {
-        src: "/media/local-casamento-vista.jpg",
-        alt: "Vista panorâmica do local do casamento",
-        caption: "O horizonte que vai testemunhar o nosso sim.",
-      },
-      {
-        src: "/media/casal-local-casamento.jpg",
-        alt: "Pedro e Luíza no local do casamento",
-        caption: "Imaginando o nosso 09.08.2027 nesse cenário.",
-      },
-      {
-        src: "/media/casal-espelho-casamento.jpg",
-        alt: "Pedro e Luíza no espelho durante visita ao local do casamento",
-        caption: "O reflexo de tudo o que estamos prestes a viver.",
-      },
+      photo(
+        "/media/local-casamento-vista.jpg",
+        "Vista panorâmica do local do casamento",
+        "O horizonte que vai testemunhar o nosso sim.",
+      ),
+      photo(
+        "/media/casal-local-casamento.jpg",
+        "Pedro e Luíza no local do casamento",
+        "Imaginando o nosso 09.08.2027 nesse cenário.",
+      ),
+      photo(
+        "/media/casal-espelho-casamento.jpg",
+        "Pedro e Luíza no espelho durante visita ao local do casamento",
+        "O reflexo de tudo o que estamos prestes a viver.",
+      ),
       ...CHAPTER_5_PHOTOS.map((n, idx) =>
         galleryPhoto(n, `Ocasião especial rumo a 09.08.2027 — registro ${idx + 1}`),
       ),

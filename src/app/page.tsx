@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { HeroSection } from "@/components/HeroSection";
 import { LetterSection } from "@/components/LetterSection";
 import { Navbar } from "@/components/Navbar";
@@ -5,8 +6,18 @@ import { PrivacyGate } from "@/components/PrivacyGate";
 import { StorySection } from "@/components/StorySection";
 import { Year2027Section } from "@/components/Year2027Section";
 import { COUPLE } from "@/data/couple";
+import { buildChapters } from "@/lib/album";
+import { readLatest } from "@/lib/album-store";
 
-export default function HomePage() {
+// O painel renova este cache ao salvar (updateTag); a rota continua estática
+const readAlbum = unstable_cache(readLatest, ["album"], {
+  tags: ["album"],
+  revalidate: 86400,
+});
+
+export default async function HomePage() {
+  const { album } = await readAlbum();
+
   return (
     <>
       <PrivacyGate />
@@ -14,7 +25,7 @@ export default function HomePage() {
 
       <main>
         <HeroSection />
-        <StorySection />
+        <StorySection chapters={buildChapters(album)} />
         <LetterSection />
         <Year2027Section />
       </main>

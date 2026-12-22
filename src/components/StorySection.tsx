@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
-import { STORY_CHAPTERS, type StoryChapter } from "@/data/couple";
+import type { StoryChapter } from "@/data/couple";
 import { Lightbox } from "./Lightbox";
 import { MediaTile } from "./MediaTile";
 
@@ -20,10 +20,12 @@ function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
   const wide = chapter.layout === "wide";
   const [cover, ...support] = chapter.images.slice(0, FEATURED);
   const album = chapter.images.slice(FEATURED);
+  // Sem foto nenhuma, o capítulo é só o texto, centralizado
+  const centered = wide || !cover;
   const albumId = `album-${chapter.id}`;
 
   const text = (
-    <div className={wide ? "mx-auto max-w-2xl text-center" : ""}>
+    <div className={centered ? "mx-auto max-w-2xl text-center" : ""}>
       <p className="text-sm text-accent-strong">{chapter.era}</p>
       <h3 className="mt-2 font-serif text-4xl leading-[1.05] font-normal sm:text-5xl">
         {chapter.title}
@@ -35,7 +37,13 @@ function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
   );
 
   const supportTiles = support.length > 0 && (
-    <div className="grid grid-cols-2 gap-3 sm:gap-5">
+    <div
+      className={
+        wide && support.length === 1
+          ? "mx-auto w-1/2"
+          : "grid grid-cols-2 gap-3 sm:gap-5"
+      }
+    >
       {support.map((item, i) => (
         <MediaTile
           key={item.src}
@@ -59,7 +67,7 @@ function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
     >
-      {wide ? (
+      {centered ? (
         <div className="space-y-8 sm:space-y-10">
           {text}
           {cover && (
@@ -70,7 +78,9 @@ function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
               onOpen={() => onOpen(0)}
             />
           )}
-          <div className="mx-auto max-w-3xl">{supportTiles}</div>
+          {supportTiles && (
+            <div className="mx-auto max-w-3xl">{supportTiles}</div>
+          )}
         </div>
       ) : (
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
@@ -130,7 +140,7 @@ function Chapter({ chapter, flipped, onOpen }: ChapterProps) {
   );
 }
 
-export function StorySection() {
+export function StorySection({ chapters }: { chapters: StoryChapter[] }) {
   const [active, setActive] = useState<{
     chapter: StoryChapter;
     index: number;
@@ -154,7 +164,7 @@ export function StorySection() {
           </header>
 
           <div className="mt-16 space-y-24 sm:mt-24 sm:space-y-36">
-            {STORY_CHAPTERS.map((chapter, i) => (
+            {chapters.map((chapter, i) => (
               <Chapter
                 key={chapter.id}
                 chapter={chapter}

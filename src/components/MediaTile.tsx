@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import type { StoryMedia } from "@/data/couple";
-import { MEDIA_SIZES } from "@/data/media-sizes";
 
 interface MediaTileProps {
   item: StoryMedia;
@@ -13,14 +12,12 @@ interface MediaTileProps {
 }
 
 export function MediaTile({ item, sizes, onOpen, aspect }: MediaTileProps) {
-  const [width, height] = MEDIA_SIZES[item.src] || [3, 4];
-
   return (
     <button
       type="button"
       onClick={onOpen}
       aria-label={`Abrir foto: ${item.alt}`}
-      style={aspect ? undefined : { aspectRatio: `${width} / ${height}` }}
+      style={aspect ? undefined : { aspectRatio: `${item.width} / ${item.height}` }}
       className={`group relative block w-full cursor-pointer overflow-hidden rounded-md bg-surface ${aspect ?? ""}`}
     >
       <Image

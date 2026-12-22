@@ -32,6 +32,10 @@ yarn-error.log*
 .env*
 !.env.example
 
+# álbum do painel em modo local
+/.album-local/
+/public/album-local/
+
 # vercel
 .vercel
 
