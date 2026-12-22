@@ -2,17 +2,23 @@
 .stage {
   position: relative;
   z-index: 30;
-  height: 340px;
+  height: 170px;
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+@media (min-width: 600px) {
+  .stage {
+    height: 200px;
+  }
 }
 
 .stage::after {
   content: "";
   position: absolute;
   right: 8%;
-  bottom: 49px;
+  bottom: 23px;
   left: 8%;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--accent), transparent);

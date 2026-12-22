@@ -2,7 +2,7 @@ import { append, appendHidden } from "./dom";
 import styles from "./personagens.module.css";
 
 /** Altura da linha do chão a partir da base do palco. */
-export const GROUND = 50;
+export const GROUND = 24;
 const MAX_STEP = 0.033;
 
 interface StageOptions {

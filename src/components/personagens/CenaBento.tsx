@@ -26,7 +26,7 @@ export function CenaBento({ paused }: CenaBentoProps) {
     return <BentoStage paused={paused} leaving={place === "leaving"} />;
   }
   return (
-    <div className={`${styles.stage} flex items-end justify-center px-5 pb-17`}>
+    <div className={`${styles.stage} flex items-end justify-center px-5 pb-9`}>
       <p className="text-center font-serif text-xl text-text-secondary italic">
         O Bento saiu correndo. Ele está lá no pedido.
       </p>

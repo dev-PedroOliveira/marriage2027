@@ -23,19 +23,18 @@ interface ChapterProps {
 
 function Chapter({ chapter, flipped, floors, onOpen }: ChapterProps) {
   const [albumOpen, setAlbumOpen] = useState(false);
-  const wide = chapter.layout === "wide";
   const [cover, ...support] = chapter.images.slice(0, FEATURED);
   const album = chapter.images.slice(FEATURED);
   // Sem foto nenhuma, o capítulo é só o texto, centralizado
-  const centered = wide || !cover;
+  const centered = !cover;
   const albumId = `album-${chapter.id}`;
 
   const text = (
-    <div className={centered ? "mx-auto max-w-2xl text-center" : ""}>
+    <div className={centered ? "mx-auto max-w-2xl pb-10 text-center" : ""}>
       <p className="text-sm text-accent-strong">{chapter.era}</p>
       <h3
         data-piso={floors ? "texto" : undefined}
-        className="mt-2 font-serif text-4xl leading-[1.05] font-normal sm:text-5xl"
+        className="mt-2 font-serif text-4xl leading-[1.05] font-normal sm:text-5xl lg:text-4xl xl:text-5xl"
       >
         {chapter.title}
       </h3>
@@ -45,28 +44,32 @@ function Chapter({ chapter, flipped, floors, onOpen }: ChapterProps) {
     </div>
   );
 
-  const supportTiles = support.length > 0 && (
+  // Uma foto grande e as de apoio empilhadas ao lado, na mesma altura
+  const photos = cover && (
     <div
-      className={
-        wide && support.length === 1
-          ? "mx-auto w-1/2"
-          : "grid grid-cols-2 gap-3 sm:gap-5"
-      }
+      className={`grid gap-3 ${support.length > 0 ? "grid-cols-[32fr_15fr]" : ""}`}
     >
-      {support.map((item, i) => (
-        <MediaTile
-          key={item.src}
-          item={item}
-          aspect={wide ? "aspect-[4/5]" : "aspect-[3/4]"}
-          sizes={
-            wide
-              ? "(max-width: 1152px) 50vw, 34rem"
-              : "(max-width: 1024px) 50vw, 17rem"
-          }
-          floor={floors}
-          onOpen={() => onOpen(i + 1)}
-        />
-      ))}
+      <MediaTile
+        item={cover}
+        aspect="aspect-[4/5]"
+        sizes="(max-width: 1024px) 68vw, 28rem"
+        floor={floors}
+        onOpen={() => onOpen(0)}
+      />
+      {support.length > 0 && (
+        <div className="grid grid-rows-2 gap-3">
+          {support.map((item, i) => (
+            <MediaTile
+              key={item.src}
+              item={item}
+              aspect="h-full"
+              sizes="(max-width: 1024px) 32vw, 14rem"
+              floor={floors}
+              onOpen={() => onOpen(i + 1)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 
@@ -78,43 +81,27 @@ function Chapter({ chapter, flipped, floors, onOpen }: ChapterProps) {
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
     >
       {centered ? (
-        <div className="space-y-8 sm:space-y-10">
-          {text}
-          {cover && (
-            <MediaTile
-              item={cover}
-              aspect="aspect-[4/3] sm:aspect-[16/9]"
-              sizes="(max-width: 1152px) 100vw, 70rem"
-              floor={floors}
-              onOpen={() => onOpen(0)}
-            />
-          )}
-          {supportTiles && (
-            <div className="mx-auto max-w-3xl">{supportTiles}</div>
-          )}
-        </div>
+        text
       ) : (
-        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-          {cover && (
-            <div className={flipped ? "lg:order-2" : ""}>
-              <MediaTile
-                item={cover}
-                aspect="aspect-[4/5]"
-                sizes="(max-width: 1024px) 100vw, 34rem"
-                floor={floors}
-                onOpen={() => onOpen(0)}
-              />
-            </div>
-          )}
-          <div className="space-y-8">
-            {text}
-            {supportTiles}
+        <div
+          className={`flex flex-col gap-6 lg:items-center lg:gap-16 ${flipped ? "lg:flex-row-reverse" : "lg:flex-row"}`}
+        >
+          {/* No computador, a altura das fotos deixa espaço na tela para o álbum e a cena */}
+          <div
+            className={`mx-auto w-full max-w-xl lg:mx-0 lg:max-w-[58%] lg:shrink-0 ${
+              support.length > 0
+                ? "lg:w-[calc(clamp(17rem,100dvh-23rem,35rem)*1.19)]"
+                : "lg:w-[calc(clamp(17rem,100dvh-23rem,35rem)*0.8)]"
+            }`}
+          >
+            {photos}
           </div>
+          <div className="lg:min-w-0 lg:flex-1">{text}</div>
         </div>
       )}
 
       {album.length > 0 && (
-        <div className="mt-8 text-center sm:mt-10">
+        <div className="mt-4 text-center">
           <button
             type="button"
             onClick={() => setAlbumOpen((open) => !open)}
@@ -179,7 +166,7 @@ export function StorySection({ chapters }: { chapters: StoryChapter[] }) {
           </header>
         </div>
 
-        <div className="mt-16 space-y-24 sm:mt-24 sm:space-y-36">
+        <div className="mt-16 space-y-20 sm:mt-24 sm:space-y-28">
           {chapters.map((chapter, i) => (
             <div key={chapter.id}>
               <div className="px-5 sm:px-8">

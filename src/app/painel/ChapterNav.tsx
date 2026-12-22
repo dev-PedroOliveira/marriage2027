@@ -10,11 +10,11 @@ export const STORED_VIEW = "guardadas";
 // Só para a fileira de botões do celular
 const SHORT_TITLES: Record<string, string> = {
   "onde-tudo-comecou": "O começo",
-  "oito-anos-juntos": "Oito anos",
+  "oito-anos-juntos": "Crescer juntos",
   "dra-luiza-uerj": "Medicina",
   "nossa-familia": "Bento",
   "nosso-pedido": "O pedido",
-  "o-nosso-lugar": "O lugar",
+  "nossos-dias-14": "Dias 14",
 };
 
 interface ChapterNavProps {

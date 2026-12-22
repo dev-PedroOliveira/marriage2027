@@ -37,8 +37,6 @@ export interface StoryChapter {
   description: string;
   /** A 1ª mídia é a capa do capítulo, a 2ª e a 3ª aparecem ao lado. O resto fica no álbum. */
   images: StoryMedia[];
-  /** "wide": capa horizontal ocupando toda a largura. */
-  layout?: "wide";
 }
 
 function photo(src: string, alt: string, caption?: string): StoryMedia {
@@ -78,11 +76,11 @@ export const STORY_CHAPTERS: StoryChapter[] = [
   },
   {
     id: "oito-anos-juntos",
-    era: "Oito anos, quase nove",
+    era: "Nossa vida",
     title: "Crescer juntos foi a melhor escolha",
-    subtitle: "Oito anos de parceria, risadas e cumplicidade",
+    subtitle: "As conquistas que vivemos lado a lado",
     description:
-      "Cada fase ganhou mais sentido porque atravessamos lado a lado — celebrando as conquistas, dividindo os dias corridos e escolhendo um ao outro todos os dias.",
+      "Terminar a escola, tirar a primeira habilitação, comemorar cada conquista: a gente cresceu lado a lado, um torcendo pelo outro.",
     images: [
       galleryPhoto(71, "Luiza e Pedro abraçados com as montanhas ao fundo"),
       photo(
@@ -96,32 +94,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
         "O nosso lugar favorito sempre foi perto um do outro.",
       ),
       ...CHAPTER_2_PHOTOS.map((n, idx) =>
-        galleryPhoto(n, `Oito anos juntos — memória ${idx + 1} de Luiza e Pedro`),
-      ),
-    ],
-  },
-  {
-    id: "dra-luiza-uerj",
-    era: "Medicina UERJ",
-    title: "Ver você realizar o sonho do jaleco",
-    subtitle: "Orgulho de acompanhar de perto a futura Dra. Luiza",
-    description:
-      "Entre estudos, plantões e corredores da UERJ, ver a sua dedicação à Medicina e o carinho com que você cuida das pessoas só me faz te admirar ainda mais.",
-    images: [
-      photo(
-        "/media/luiza-jaleco-uerj.jpg",
-        "Luiza de jaleco da Medicina UERJ",
-        "Dra. Luiza — vocação, entrega e brilho nos olhos.",
-      ),
-      photo(
-        "/media/casal-jaleco-uerj.jpg",
-        "Pedro e Luiza juntos com o jaleco da UERJ",
-        "Celebrando juntos cada degrau dessa conquista.",
-      ),
-      photo(
-        "/media/luiza-uerj-campus.jpg",
-        "Luiza no campus da UERJ",
-        "Os dias na UERJ que moldaram esse sonho.",
+        galleryPhoto(n, `Crescendo juntos — memória ${idx + 1} de Luiza e Pedro`),
       ),
     ],
   },
@@ -164,34 +137,61 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     images: [],
   },
   {
-    id: "o-nosso-lugar",
-    layout: "wide",
-    era: "9 de agosto de 2027",
-    title: "O cenário onde vamos dizer sim",
-    subtitle: "Onde 8 anos de namoro viram o nosso para sempre",
+    id: "dra-luiza-uerj",
+    era: "Medicina UERJ",
+    title: "Ver você realizar o sonho do jaleco",
+    subtitle: "Orgulho de acompanhar de perto a futura Dra. Luiza",
     description:
-      "Quando visitamos esse lugar juntos, tudo ficou ainda mais real. Em 9 de agosto de 2027, é aqui que começa o capítulo mais bonito das nossas vidas.",
+      "Entre estudos, plantões e corredores da UERJ, ver a sua dedicação à Medicina e o carinho com que você cuida das pessoas só me faz te admirar ainda mais.",
     images: [
       photo(
-        "/media/local-casamento-vista.jpg",
-        "Vista panorâmica do local do casamento",
-        "O horizonte que vai testemunhar o nosso sim.",
+        "/media/luiza-jaleco-uerj.jpg",
+        "Luiza de jaleco da Medicina UERJ",
+        "Dra. Luiza — vocação, entrega e brilho nos olhos.",
       ),
       photo(
-        "/media/casal-local-casamento.jpg",
-        "Pedro e Luiza no local do casamento",
-        "Imaginando o nosso 09.08.2027 nesse cenário.",
+        "/media/casal-jaleco-uerj.jpg",
+        "Pedro e Luiza juntos com o jaleco da UERJ",
+        "Celebrando juntos cada degrau dessa conquista.",
       ),
       photo(
-        "/media/casal-espelho-casamento.jpg",
-        "Pedro e Luiza no espelho durante visita ao local do casamento",
-        "O reflexo de tudo o que estamos prestes a viver.",
-      ),
-      ...CHAPTER_5_PHOTOS.map((n, idx) =>
-        galleryPhoto(n, `Ocasião especial rumo a 09.08.2027 — registro ${idx + 1}`),
+        "/media/luiza-uerj-campus.jpg",
+        "Luiza no campus da UERJ",
+        "Os dias na UERJ que moldaram esse sonho.",
       ),
     ],
   },
+  {
+    id: "nossos-dias-14",
+    era: "Todo 14 de abril",
+    title: "Nossos dias 14",
+    subtitle: "Os nossos aniversários de namoro",
+    description:
+      "Desde 2018, 14 de abril é o nosso dia. Já foram oito aniversários de namoro, e cada um deles guarda um pedaço da gente.",
+    images: [],
+  },
+];
+
+/** Fotos do projeto fora dos capítulos: ficam em "Guardadas" no painel. */
+export const STORED_PHOTOS: StoryMedia[] = [
+  photo(
+    "/media/local-casamento-vista.jpg",
+    "Vista panorâmica do local do casamento",
+    "O horizonte que vai testemunhar o nosso sim.",
+  ),
+  photo(
+    "/media/casal-local-casamento.jpg",
+    "Pedro e Luiza no local do casamento",
+    "Imaginando o nosso 09.08.2027 nesse cenário.",
+  ),
+  photo(
+    "/media/casal-espelho-casamento.jpg",
+    "Pedro e Luiza no espelho durante visita ao local do casamento",
+    "O reflexo de tudo o que estamos prestes a viver.",
+  ),
+  ...CHAPTER_5_PHOTOS.map((n, idx) =>
+    galleryPhoto(n, `Ocasião especial rumo a 09.08.2027 — registro ${idx + 1}`),
+  ),
 ];
 
 export interface MemoryItem {

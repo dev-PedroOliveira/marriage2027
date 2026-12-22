@@ -1,4 +1,5 @@
 import {
+  STORED_PHOTOS,
   STORY_CHAPTERS,
   type StoryChapter,
   type StoryMedia,
@@ -16,6 +17,8 @@ export interface AlbumSnapshot {
 }
 
 export const HIDDEN_KEY = "ocultas";
+/** Capítulos que já existiram: num álbum salvo antes, as fotos deles voltam para as guardadas. */
+const RETIRED_CHAPTERS = ["o-nosso-lugar"];
 export const MAX_PHOTOS = 300;
 export const MAX_SIDE = 1600;
 
@@ -26,10 +29,9 @@ const UPLOAD_BASE =
   /^(?:\/album-local\/|https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/fotos\/)([^/]+)$/i;
 
 const ORIGINALS = new Map(
-  STORY_CHAPTERS.flatMap((chapter) => chapter.images).map((image) => [
-    image.src,
-    image,
-  ]),
+  [...STORY_CHAPTERS.flatMap((chapter) => chapter.images), ...STORED_PHOTOS].map(
+    (image) => [image.src, image],
+  ),
 );
 
 export const ORIGINAL_PHOTOS = [...ORIGINALS.keys()];
@@ -94,7 +96,9 @@ export function validateAlbum(value: unknown): Album | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return null;
   }
-  const entries = new Map<string, unknown>(Object.entries(value));
+  const entries = new Map<string, unknown>(
+    Object.entries(value).filter(([key]) => !RETIRED_CHAPTERS.includes(key)),
+  );
   const keys = [...STORY_CHAPTERS.map(({ id }) => id), HIDDEN_KEY];
   if ([...entries.keys()].some((key) => !keys.includes(key))) return null;
 

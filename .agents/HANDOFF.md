@@ -2,6 +2,8 @@
 
 Status: aprovado
 
+> **Depois do Passo 13, feito direto pelo Construtor (22/12/2026):** capítulos reordenados e "Nossos dias 14" no lugar do capítulo do lugar; fotos em bloco menor, para capítulo e cena caberem na tela; panorâmica do lugar em "2027, o nosso ano" (`WeddingPlace.tsx`). `tsc`, `lint` e `build` com 0, sem segunda conferência do Executor. O visual ainda **não** é definitivo: o Pedro está avaliando.
+
 > **Passo 13 aceito pelo Construtor em 22/12/2026** e publicado junto com o 12. Na mesma entrega: nome corrigido para "Luiza" (sem acento) em tudo, e o site abre na capa depois da senha (`PrivacyGate.tsx`).
 >
 > **Passo 13: os personagens moram na cena do pedido.** O Passo 12 foi auditado e aceito em 22/12/2026 (`tsc`, `lint` e `build` com 0; código revisado). O Pedro usou e não gostou de os personagens acompanharem a rolagem, nem de ver dois Bentos. Todo push na `main` publica em `https://lupemarriage.vercel.app`.

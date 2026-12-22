@@ -1,0 +1,36 @@
+/* Faixa de ponta a ponta que se dissolve no fundo da página */
+.band {
+  position: relative;
+  width: 100%;
+  min-height: 340px;
+  aspect-ratio: 1600 / 380;
+  /* "clip", não "hidden": com hidden a animação seguiria a faixa, não a página */
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 22%, #000 72%, transparent);
+}
+
+/* Em tela estreita a foto não cabe inteira: para na Luiza, à direita */
+.photo {
+  object-fit: cover;
+  object-position: 95% 50%;
+}
+
+/* Onde o navegador permite, a rolagem passeia pelo lugar até chegar nela */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .photo {
+      animation: passeio linear both;
+      animation-timeline: view();
+      animation-range: entry 50% contain 75%;
+    }
+  }
+}
+
+@keyframes passeio {
+  from {
+    object-position: 0% 50%;
+  }
+  to {
+    object-position: 95% 50%;
+  }
+}

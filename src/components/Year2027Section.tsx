@@ -11,6 +11,7 @@ import {
   INITIAL_YEAR_GOALS,
   type YearGoal,
 } from "@/data/couple";
+import { WeddingPlace } from "./WeddingPlace";
 
 const GOALS_STORAGE_KEY = "noiva2026-goals-v1";
 const goalListeners = new Set<() => void>();
@@ -140,8 +141,9 @@ export function Year2027Section() {
   const completedCount = goals.filter((goal) => goal.done).length;
 
   return (
-    <section id="2027" className="scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28">
-      <div className="mx-auto max-w-3xl">
+    <section id="2027" className="scroll-mt-16 pb-20 sm:pb-28">
+      <WeddingPlace />
+      <div className="mx-auto mt-14 max-w-3xl px-5 sm:mt-20 sm:px-8 md:px-0">
         <header className="text-center">
           <h2 className="font-serif text-5xl font-normal sm:text-6xl">
             2027, o nosso ano

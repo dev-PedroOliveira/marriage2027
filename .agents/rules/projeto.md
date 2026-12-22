@@ -6,7 +6,7 @@ Projeto surpresa de Ano Novo / Virada para 2027 dedicado à **Luiza Araújo Bapt
 - **Diferencial interativo:** **Pedro**, **Luiza** e **Bento** articulados, que entram conforme a história avança e moram na cena do pedido, sem acompanhar a rolagem. Só o Pedro é arremessável; no Bento só se coça as costas; na Luiza ninguém mexe.
 
 ## Estado Atual & Stack
-- **Status do repositório:** Passos 8 a 13 aceitos e publicados. O nome é "Luiza", com Z e sem acento. Site publicado em 22/12/2026 em `https://lupemarriage.vercel.app` (projeto `lupemarriage` na Vercel); push na `main` publica. Só fotos, sem vídeos, e sem senha no servidor para o site, a pedido do Pedro. Pendente com o Pedro: texto e fotos reais do capítulo do pedido e teste em um telefone de verdade.
+- **Status do repositório:** Passos 8 a 13 aceitos e publicados. O nome é "Luiza", com Z e sem acento. Site publicado em 22/12/2026 em `https://lupemarriage.vercel.app` (projeto `lupemarriage` na Vercel); push na `main` publica. Só fotos, sem vídeos, e sem senha no servidor para o site, a pedido do Pedro. Capítulos (22/12/2026): começo, crescer juntos, Bento, pedido, medicina e "Nossos dias 14"; o do lugar saiu (`RETIRED_CHAPTERS`) e as fotos dele ficam em "Guardadas". No computador, capítulo e cena precisam caber juntos na tela. Pendente com o Pedro: foto panorâmica do lugar no tamanho original (`WeddingPlace.tsx` usa uma de 1600 px); texto e fotos reais do capítulo do pedido e teste em um telefone de verdade.
 - **Sistema Operacional / Shell:** Windows 10 (build 19045) com **Windows PowerShell 5.1**.
 - **Runtimes detectados:** Node.js `v26.15.0`, npm `11.21.3` (Python não instalado).
 - **Stack definida:**
