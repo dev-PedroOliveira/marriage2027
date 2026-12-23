@@ -1,5 +1,5 @@
 import { assenta, entre, limitar, passa, sorteio } from "./movimento";
-import { lugares, medir, type Lugares } from "./lugares";
+import { lugares, medir, type Caixa, type Lugares } from "./lugares";
 import {
   assarCurva,
   assarFlor,
@@ -47,6 +47,8 @@ interface Hortensia {
   y: number;
   pe: number;
   peX: number;
+  /** Até onde ela pende, em radianos. */
+  pende: number;
   nasce: number;
   aberta: boolean;
   /** Momento do toque; muito antigo se já estava aberta. */
@@ -77,8 +79,6 @@ export interface OpcoesDaCena {
   caixa: HTMLElement;
   tela: HTMLCanvasElement;
   paisagem: HTMLElement;
-  /** Bloco do título: as flores não sobem até ele. */
-  texto: HTMLElement;
   botoes: HTMLElement[];
   atlas: HTMLImageElement;
   fotos: FotoNaFlor[];
@@ -113,8 +113,7 @@ export function criarCena(o: OpcoesDaCena): Cena {
   let dpr = 1;
   let nitidez = 1; // cai se o aparelho não der conta
   let onde: Lugares;
-  let fimDoTexto = 0;
-  let inclinaAte = 0.1;
+  let textos: Caixa[] = [];
   let d!: Desenhos;
   let tons: Desenho[] = [];
   let petalas: Desenho[] = [];
@@ -216,8 +215,11 @@ export function criarCena(o: OpcoesDaCena): Cena {
 
   /** Altura até onde uma planta pode ir sem tampar o texto ou uma hortênsia que está atrás. */
   function alturaLivre(x: number, y: number, meia: number): number {
-    let livre =
-      Math.abs(x - w / 2) < onde.frase + meia ? y - fimDoTexto - meia : Infinity;
+    let livre = Infinity;
+    for (const { esquerda, direita, base } of textos) {
+      if (y <= base || x < esquerda - meia || x > direita + meia) continue;
+      livre = Math.min(livre, y - base - meia);
+    }
     for (const f of hortensias) {
       if (y <= f.pe - onde.coroa * 0.3) continue;
       const folga = onde.coroa * 0.54 + meia;
@@ -294,16 +296,13 @@ export function criarCena(o: OpcoesDaCena): Cena {
   }
 
   function montar() {
-    const caixa = o.tela.getBoundingClientRect();
-    ({ w, h, fundo } = medir(o.caixa));
+    const medidas = medir(o.caixa);
+    ({ w, h, fundo, textos } = medidas);
     if (!w || !h) return;
     dpr = Math.min(2, window.devicePixelRatio || 1) * nitidez;
     o.tela.width = Math.round(w * dpr);
     o.tela.height = Math.round(fundo * dpr);
-    fimDoTexto = o.texto.getBoundingClientRect().bottom - caixa.top;
-    onde = lugares(w, h, fimDoTexto);
-    const sobra = Math.min(...onde.flores.map(({ x }) => Math.min(x, w - x) - onde.coroa * 0.52));
-    inclinaAte = (Math.max(0, sobra) + onde.coroa * 0.07) / (onde.coroa * 1.22);
+    onde = lugares(medidas);
     const primeira = hortensias.length === 0;
 
     hortensias = onde.flores.map((lugar, i) => {
@@ -315,6 +314,7 @@ export function criarCena(o: OpcoesDaCena): Cena {
         y: lugar.y,
         pe,
         peX: lugar.x + (i % 2 ? -1 : 1) * onde.coroa * 0.12,
+        pende: Math.max(0.01, lugar.folga / (onde.coroa * 1.22)),
         nasce: primeira && !o.parado ? HORTENSIAS + ((i * 5) % 8) * 0.12 : -99,
         aberta,
         tocou: -99,
@@ -410,8 +410,8 @@ export function criarCena(o: OpcoesDaCena): Cena {
     // As fechadas balançam mais, pedindo o toque
     const chama =
       f.aberta || o.parado ? 0 : Math.sin(t * 2.1 + f.fase) * 0.03 * limitar(idade - 1);
-    // Todas cedem ao vento o mesmo tanto, sem que as da ponta saiam da tela
-    const cede = Math.tanh((vento * 0.42) / inclinaAte) * inclinaAte;
+    // Cede ao vento sem encostar na vizinha nem sair da tela
+    const cede = Math.tanh((vento * 0.42) / f.pende) * f.pende;
     const angulo = cede + chama + f.empurra + (1 - assenta(cresce)) * 0.5 * (i % 2 ? 1 : -1);
     const haste = f.pe - f.y;
     const altura = haste * estica;

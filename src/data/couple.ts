@@ -205,8 +205,6 @@ export interface TimeCapsule {
 export interface YearGoal {
   id: string;
   title: string;
-  category: string;
-  done: boolean;
 }
 
 export interface NewYearLetter {
@@ -269,31 +267,21 @@ export const INITIAL_YEAR_GOALS: YearGoal[] = [
   {
     id: "goal-detalhes-casamento",
     title: "Fechar cada detalhe do casamento sem perder a leveza",
-    category: "Casamento",
-    done: false,
   },
   {
     id: "goal-nove-anos",
     title: "Comemorar nossos 9 anos juntos em 14/04 com um jantar especial",
-    category: "Nós dois",
-    done: false,
   },
   {
     id: "goal-medicina-uerj",
     title: "Celebrar cada conquista da Luiza na Medicina UERJ",
-    category: "Carreira",
-    done: false,
   },
   {
     id: "goal-passeio-bento",
     title: "Fazer um passeio de domingo inesquecível com o Bento",
-    category: "Família",
-    done: false,
   },
   {
     id: "goal-viagem-noivos",
     title: "Fazer nossa última viagem como noivos antes de 09.08.2027",
-    category: "Viagem",
-    done: false,
   },
 ];

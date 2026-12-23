@@ -7,6 +7,7 @@ import {
   validateAlbum,
   type Album,
 } from "./album";
+import { initialPlans, readPlans, validatePlans, type Plan } from "./plans";
 
 /** Círculo da foto que aparece na flor. */
 export type Focus = FotoDaFlor["foco"];
@@ -19,18 +20,20 @@ export interface CoverPhoto {
 /** Uma posição por flor. `null`: ainda sem escolha, a flor usa uma provisória. */
 export type Cover = (CoverPhoto | null)[];
 
-/** O que o painel edita. A capa fica separada dos capítulos; só o arquivo salvo junta os dois. */
+/** O que o painel edita. Capa e planos ficam separados dos capítulos; só o arquivo salvo junta tudo. */
 export interface SiteContent {
   album: Album;
   cover: Cover;
+  plans: Plan[];
 }
 
 export interface SiteSnapshot extends SiteContent {
   version: string | null;
 }
 
-/** Chave reservada da capa no arquivo salvo. Álbuns antigos não têm. */
+/** Chaves reservadas no arquivo salvo. Os antigos não têm. */
 const COVER_KEY = "capa";
+const PLANS_KEY = "planos";
 export const FLOWERS = FOTOS.length;
 export const MAX_ZOOM = 4;
 const TOLERANCE = 0.005;
@@ -40,6 +43,7 @@ export const emptyCover = (): Cover => FOTOS.map(() => null);
 export const initialContent = (): SiteContent => ({
   album: initialAlbum(),
   cover: emptyCover(),
+  plans: initialPlans(),
 });
 
 /* ---------- Enquadramento ---------- */
@@ -97,13 +101,19 @@ function validPhoto(value: unknown): CoverPhoto | null {
   return focus ? { src: media.src, foco: focus } : null;
 }
 
-function splitSaved(value: unknown): { album: Album; cover: unknown } | null {
+function splitSaved(
+  value: unknown,
+): { album: Album; cover: unknown; plans: unknown } | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return null;
   }
-  const { [COVER_KEY]: cover, ...chapters } = value as Record<string, unknown>;
+  const {
+    [COVER_KEY]: cover,
+    [PLANS_KEY]: plans,
+    ...chapters
+  } = value as Record<string, unknown>;
   const album = validateAlbum(chapters);
-  return album && { album, cover };
+  return album && { album, cover, plans };
 }
 
 /** Para salvar: devolve o conteúdo limpo, ou null se qualquer coisa estiver fora do esperado. */
@@ -119,12 +129,14 @@ export function validateContent(value: unknown): SiteContent | null {
   const srcs = coverPhotos(cover as Cover);
   if (new Set(srcs).size !== srcs.length) return null;
   if (srcs.some((src) => saved.album[HIDDEN_KEY].includes(src))) return null;
-  return { album: saved.album, cover: cover as Cover };
+  const plans = validatePlans(saved.plans);
+  return plans && { album: saved.album, cover: cover as Cover, plans };
 }
 
 /**
  * Para ler: os capítulos seguem a regra de sempre, mas um problema na capa
- * só devolve aquela flor à provisória, sem tirar o site do ar.
+ * só devolve aquela flor à provisória, e um nos planos só tira aquele plano,
+ * sem derrubar o site.
  */
 export function readContent(value: unknown): SiteContent | null {
   const saved = splitSaved(value);
@@ -137,13 +149,14 @@ export function readContent(value: unknown): SiteContent | null {
     seen.add(photo.src);
     return photo;
   });
-  return { album: saved.album, cover };
+  return { album: saved.album, cover, plans: readPlans(saved.plans) };
 }
 
 /** O formato do arquivo salvo. */
-export const toSaved = ({ album, cover }: SiteContent) => ({
+export const toSaved = ({ album, cover, plans }: SiteContent) => ({
   ...album,
   [COVER_KEY]: cover,
+  [PLANS_KEY]: plans,
 });
 
 /* ---------- Site ---------- */

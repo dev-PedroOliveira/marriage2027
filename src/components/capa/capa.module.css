@@ -4,8 +4,9 @@
   overflow: hidden;
   /* Trecho abaixo da janela, onde o campo se dissolve sem tocar nas fotos */
   --sobra: 2.75rem;
-  height: calc(100svh + var(--sobra));
-  min-height: calc(36rem + var(--sobra));
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh + var(--sobra));
   padding-bottom: var(--sobra);
   background: #cfe3f2;
   /* Arrastar para cima rola a página; só o gesto de lado chega às flores */
@@ -46,12 +47,27 @@
 /* ---------- Céu ---------- */
 
 .ceu {
-  position: absolute;
-  inset: 0 0 auto;
+  --titulo: min(17.6vw, 20.6svh, 13.75rem);
+  position: relative;
   padding: calc(4rem + 1.6svh) 1rem 0;
   color: var(--text-primary);
   text-align: center;
   pointer-events: none;
+}
+
+/* Justos ao texto: as flores se encaixam em volta deles */
+.presente,
+.verso,
+.contagem,
+.convite {
+  width: fit-content;
+  margin-inline: auto;
+}
+
+/* O lugar das flores. Em janela baixa, a cena cresce em vez de apertar as fotos */
+.campo {
+  flex: 1 0 auto;
+  min-height: calc(91.2vw + 2px); /* três fileiras: ver noCelular() */
 }
 
 .presente {
@@ -61,7 +77,7 @@
 
 .titulo {
   font-family: var(--font-pinyon), cursive;
-  font-size: min(17.6vw, 20.6svh, 13.75rem);
+  font-size: var(--titulo);
   font-weight: 400;
   line-height: 1.06;
   white-space: nowrap;
@@ -78,6 +94,8 @@
 }
 
 .verso {
+  /* Passa livre por baixo da perna do z */
+  margin-top: calc(var(--titulo) * 0.16);
   color: var(--text-primary);
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: min(clamp(1.625rem, 4.6svh, 2.625rem), 8vw);
@@ -91,37 +109,27 @@
   opacity: 0;
 }
 
+/* O lugar fica guardado: nada se mexe quando ela some */
 .convite {
-  /* No celular a frase final ocupa duas linhas: o espaço já fica guardado */
-  min-height: 4.25rem;
-  margin-top: 1svh;
-  font-size: 1rem;
+  min-width: 9rem;
+  min-height: 1.625rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.625rem;
 }
 
 .convite span {
   display: inline-block;
-  padding: 0.3rem 1rem;
+  vertical-align: top;
+  padding: 0 0.9rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.72);
   animation: chega 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.cena[data-fim] .convite span {
-  padding: 0.35rem 1.25rem 0.45rem;
-  color: var(--text-primary);
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: min(clamp(1.375rem, 3.6svh, 2rem), 6.4vw);
-  font-weight: 500;
-  line-height: 1.2;
-  text-wrap: balance;
-  animation-duration: 1100ms;
-  animation-delay: 1200ms;
-}
-
-.convite b {
-  display: inline-block;
-  margin: 0 0.12em;
-  font-weight: inherit;
+.convite span[data-completa] {
+  opacity: 0;
+  animation: some 1.6s ease-in-out both;
 }
 
 .cena[data-liberado] .titulo span {
@@ -151,6 +159,17 @@
 
   to {
     opacity: 1;
+  }
+}
+
+@keyframes some {
+  0%,
+  45% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
   }
 }
 
@@ -218,8 +237,9 @@
 .seta {
   position: absolute;
   bottom: calc(var(--sobra) + 0.4rem);
-  left: 50%;
-  display: grid;
+  left: calc(50% - 1.125rem);
+  /* No celular o gesto de rolar é natural, e o lugar é das flores */
+  display: none;
   width: 2.25rem;
   height: 2.25rem;
   place-items: center;
@@ -227,16 +247,20 @@
   background: rgba(255, 255, 255, 0.9);
   color: var(--accent-strong);
   box-shadow: 0 0 0 1.5px var(--accent-strong);
-  translate: -50% 0;
 }
 
 @media (min-width: 600px) {
   .cena {
     --sobra: 5.25rem;
+    min-height: calc(max(100svh, 36rem) + var(--sobra));
   }
 
-  .convite {
-    min-height: 2.5rem;
+  .campo {
+    min-height: 15rem;
+  }
+
+  .seta {
+    display: grid;
   }
 }
 

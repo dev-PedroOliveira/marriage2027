@@ -1,6 +1,7 @@
 import { Bubble } from "./bubble";
 import { TEXTURES } from "./config";
-import { append, appendHidden, clamp } from "./dom";
+import { append, clamp } from "./dom";
+import { Invite } from "./invite";
 import styles from "./personagens.module.css";
 import type { Stage } from "./stage";
 
@@ -154,14 +155,15 @@ export class Bento {
   }
 
   private draw(frame: number, hop: number) {
-    const top = this.top + 5 - hop;
+    // A textura tem um respiro mínimo embaixo das patas
+    const top = this.top + 1 - hop;
     const sway = this.paw * (-2.5 + 1.3 * Math.sin(this.rhythm * Math.PI * 2));
     this.element.style.backgroundPosition = `${frame * 10}% 0`;
     this.element.style.transform = `translate(${this.x - this.width / 2}px,${top}px) scaleX(${-this.facing}) rotate(${sway}deg)`;
     const shift = this.bubbleSide
-      ? this.bubbleSide * (this.bubble.width / 2 - 12)
+      ? (this.bubbleSide * this.bubble.width) / 2
       : this.facing * 20;
-    this.bubble.place(this.x + shift, top - 4);
+    this.bubble.place(this.x + shift, top - 4, 0);
   }
 }
 
@@ -169,9 +171,7 @@ export class Bento {
 export class ScratchButton {
   private touches = 0;
   private readonly button: HTMLButtonElement;
-  private readonly invite: HTMLDivElement;
-  private readonly inviteWidth: number;
-  private readonly inviteHeight: number;
+  private readonly invite: Invite;
 
   constructor(
     private readonly stage: Stage,
@@ -179,14 +179,7 @@ export class ScratchButton {
     private readonly enabled: () => boolean,
     private readonly onScratch?: () => void,
   ) {
-    this.invite = appendHidden(
-      stage.root,
-      "div",
-      styles.invite,
-      "Coça as costas do Bento",
-    );
-    this.inviteWidth = this.invite.offsetWidth;
-    this.inviteHeight = this.invite.offsetHeight;
+    this.invite = new Invite(stage, "Coça as costas do Bento");
     this.button = append(stage.root, "button", styles.touch);
     this.button.type = "button";
     this.button.hidden = true;
@@ -196,20 +189,14 @@ export class ScratchButton {
 
   /** Acompanha o Bento; `inviting` mostra o convite por cima. */
   step(inviting: boolean) {
-    const { bento, button, invite, stage } = this;
+    const { bento, button, invite } = this;
     button.hidden = !this.enabled();
     button.style.width = `${bento.width}px`;
     button.style.height = `${bento.height}px`;
     button.style.transform = `translate(${bento.x - bento.width / 2}px,${bento.top}px)`;
 
     const shown = inviting && bento.scratching <= 0 && !bento.isBarking;
-    const x = clamp(
-      bento.x - this.inviteWidth / 2,
-      8,
-      stage.width - this.inviteWidth - 8,
-    );
-    invite.style.opacity = shown ? "1" : "0";
-    invite.style.transform = `translate(${x}px,${bento.top - this.inviteHeight - 6}px)`;
+    invite.step(shown, bento.x, bento.top - 6);
   }
 
   private scratch() {

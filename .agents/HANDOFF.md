@@ -2,61 +2,86 @@
 
 Status: aprovado
 
-> **Passo 19: "Capa" no painel.** O Passo 18 foi conferido (relatório, capturas, `tsc`, `lint` e `build` com 0) e aprovado pelo Pedro em 22/12/2026: "ficou bom agora". **Antes de começar, rode `git status`:** se os Passos 17 e 18 ainda estiverem sem commit, siga assim mesmo e não os desfaça.
+> **Passo 20: acertos no celular, foto do lugar e planos editáveis.** O Passo 19 foi aprovado e publicado (commit `eea7d28`).
 
 ---
 
 ## Contexto & Objetivo
 
-A capa tem oito flores, cada uma com uma foto. Hoje elas são provisórias, fixas em `src/components/capa/fotos.ts`. O Pedro quer escolher as oito pelo `/painel`, no telefone ou no computador: "vai adicionar no admin uma parte lá capa, e aí eu vou escolher as fotos que eu quero na capa".
+O Pedro abriu o site publicado em um iPhone e achou sobreposições, a foto panorâmica ruim e planos que não dá para remover. Os prints estão em `.agents/referencias/celular/` (ignorada pelo Git): `capa`, `bento`, `pedido`, `lugar` e `planos`. **Abra os cinco antes de começar.**
+
+**Por que passou nos testes:** foram feitos em 390×844, que é a tela inteira do aparelho. No Safari sobra bem menos: pelos prints, `100svh` é perto de **700 px**, e a barra flutuante cobre mais ou menos de 714 a 763 px (medidas a partir do topo da página). **Neste passo, a janela principal de teste é 390×700.**
 
 ---
 
 ## Especificação
 
-### 1. Dados
+### 1. Capa
 
-- O JSON salvo ganha a chave reservada `capa`: lista de oito posições, cada uma `null` ou `{ src, foco: { x, y, raio } }`. O `foco` tem o mesmo sentido de `FotoDaFlor`: centro em fração da largura e da altura, raio em fração da **largura**.
-- **Compatibilidade, o ponto mais importante:** há um álbum real publicado, sem essa chave. Ele continua válido, com os capítulos idênticos e a capa toda em `null`. Teste isso primeiro.
-- `Album` hoje é `Record<string, string[]>`, e várias funções fazem `Object.values(album).flat()`. A capa não pode entrar nessas contas por acidente: prefira um tipo separado para ela e junte os dois só ao ler e ao salvar.
-- `validateAlbum` no servidor: exatamente oito posições; `src` original ou enviada válida; sem repetir dentro da capa; números finitos e círculo inteiro dentro da foto, com pequena tolerância. Fora disso, recusa.
-- **A mesma foto pode estar na capa e em um capítulo.** Entre capítulos, a regra de não repetir continua.
-- A capa não conta no limite `MAX_PHOTOS`.
-- Uma função pura monta as oito `FotoDaFlor` para a página: posição `null`, ou foto que não existe mais, recebe uma provisória que ainda não esteja na capa. **Nunca uma flor sem foto, nunca duas iguais.** `page.tsx` passa o resultado para `<Capa fotos>`.
-- Salvar renova a página como hoje (`updateTag("album")`). Um botão só publica capítulos e capa.
+**Decisão do Pedro: sai a frase "Oito anos plantados. O resto a gente colhe junto."**, em todas as telas. Ele achou a capa com informação demais e quer os blocos reposicionados.
 
-### 2. Proteção das fotos
+No print, com as oito flores abertas: a faixa branca da frase encosta na contagem e cobre a flor do meio; a perna do "z" de Luiza corta o verso (celular); a seta cobre a flor de baixo; as coroas se tocam.
 
-- `deletePhoto` e `save` passam a considerar também as fotos da capa: enviada em uso na capa **publicada** não pode ser apagada, e foto que sumiu impede salvar.
-- Foto só da capa aparece em **Guardadas** com a marca `Na capa`. Na capa em edição ou publicada, `Apagar` fica bloqueado, com o motivo em uma frase. Vale também para as originais (ocultar) e para a seleção múltipla.
-- Tirar uma foto de um capítulo não a tira da capa, e vice-versa.
+- **Nada encosta em nada:** pelo menos 6 px entre título, verso, contagem, cápsula, coroas (com as pétalas desenhadas, que passam um pouco do valor `coroa`) e a borda da tela.
+- **Seta:** sai no celular. Ali o gesto de rolar é natural, e o espaço faz falta. No computador e no tablet continua.
+- **Sem frase final, em todas as telas:** apagar o texto, os estilos de `data-fim` e o que só existia por causa dela, como a faixa `frase` em `lugares.ts`. Não pôr outra frase no lugar. Ao abrir a oitava flor, a cápsula some com suavidade, e o campo floresce com as pétalas ao vento, como hoje. Para o leitor de tela, anunciar só `8 de 8`.
+- **Reposicionar os blocos, no celular e no computador:** o espaço que a frase guardava vai para as flores e para o respiro entre título, verso e contagem. "Toque nas flores" e "3 de 8" ficam em uma cápsula pequena, de uma linha. Nada muda de lugar quando ela some, e não pode sobrar um buraco ali.
+- **Verso:** descer o suficiente para a perna do "z" passar livre.
+- **Fotos:** não ficam menores que hoje em 390×700 (medir antes de mexer). Sem a seta, as fileiras podem descer e se encaixar melhor.
+- **Janela baixa demais** (por exemplo 375×553): a cena cresce para baixo. Nunca sobrepor nem encolher as fotos abaixo de um tamanho em que se veja o rosto.
+- Vale também para a versão sem canvas (`falhou`), que usa os mesmos lugares.
+- Computador e tablet: mesma regra de não encostar. As flores do meio, que ficavam mais baixas por causa da frase, podem subir.
 
-### 3. Tela "Capa"
+### 2. Cenas do Bento e do pedido
 
-Mesmo visual do painel atual, reaproveitando `Sheet`, `PhotoTile`, `UploadStatus`, avisos e botões.
+No print, o balão "O quê?" cobre "Abrir o álbum", e há um vazio grande embaixo dos pés. O do Bento mostra a cena caindo atrás da barra do Safari.
 
-- Item **Capa** no menu, antes dos capítulos, com a contagem `3 de 8`. É a primeira tela ao abrir.
-- Título `Capa`, com a frase: `As oito fotos que se abrem nas flores.`
-- Oito círculos numerados, de `Flor 1` a `Flor 8`, já com o enquadramento real. Duas colunas no celular, quatro no computador. Posição sem escolha mostra a provisória, com a marca `Provisória`.
-- Tocar em um círculo abre as opções:
-  - **Trocar foto:** escolher entre as que já estão no painel, separadas por capítulo e Guardadas, ou **Enviar foto nova**. As que já estão na capa aparecem desabilitadas. A foto enviada entra direto na flor e fica também em Guardadas.
-  - **Enquadrar:** círculo grande; arrastar move a foto, e uma barra de zoom aproxima. Funciona com dedo, mouse e teclado. A foto nunca deixa espaço vazio no círculo. Botões `Usar` e `Cancelar`.
-  - **Antes** e **Depois:** trocam de lugar com a flor vizinha.
-  - **Tirar da capa:** volta a provisória.
-- Depois de escolher ou enviar, abrir direto o enquadramento. Início: círculo o maior possível, centro um pouco acima do meio.
-- `Desfazer`, `Descartar` e o aviso de mudanças não publicadas valem também para a capa.
-- Na flor, o recorte tem que ser igual ao que ele viu no painel. Rever o `sizes` da capa para foto enviada, em pé ou deitada, não ficar borrada, inclusive com zoom.
+- **O chão é o começo do próximo capítulo** (pedido do Pedro, nas duas cenas, no celular e no computador). Os pés e as patas pisam exatamente na borda onde a cor da próxima seção começa. Nada embaixo deles: sem linha azul, sem respiro, sem legenda. Sai o recuo de `GROUND` e o `padding-bottom` da seção. O próximo capítulo mantém o próprio respiro no alto, para as fotos não encostarem nos pés. Conferir também quedas, Pedro deitado, sentados, dormindo, ajoelhado e a frase "O Bento saiu correndo…", que fica no lugar do palco.
+- **Ordem do capítulo:** fotos, texto, link do álbum, cena. O link continua antes da cena, como hoje.
+- **A legenda de baixo sai.** No lugar dela:
+  - `Rever o pedido` vai para a mesma linha de "Abrir o álbum", do lado direito. Aparece no fim do pedido, com o lugar já guardado. Se não couber em 390 px, encurtar no celular para "Abrir o álbum" e o número de fotos. Sem fotos no álbum, fica sozinho.
+  - Um aviso pequeno em cima do Pedro, no mesmo estilo de "Coça as costas do Bento": `Puxe o Pedro`. Aparece quando o pedido termina e some depois da primeira vez que ele é puxado. Não aparece junto com um balão dele.
+- **Nenhum balão nem aviso cobre texto, link ou foto** durante o pedido e as falas no chão, contando dois balões empilhados e falas de duas linhas. Dar altura ao palco conforme a maior fala, em vez de deixar o balão sair por cima. Exceção: quando alguém está em cima do título ou das fotos, como hoje.
+- **Capítulo e cena na mesma tela em 390×700:** do alto das fotos até o chão, tudo cabe entre o menu e o fim da janela, com o álbum fechado. Para caber, nesta ordem e só nesses dois capítulos no celular: diminuir os respiros, depois `--h`, sem passar de 200 px para baixo. Continua valendo no computador em 1366×641 e 1920×945.
 
-### 4. Pequenas pendências
+### 3. Foto do lugar
 
-- `src/components/GallerySection.tsx` e `INITIAL_MEMORIES`: apagar, se nada usar.
+- **Sai a panorâmica**, com a animação que desliza. Apagar `public/media/local-casamento-panorama.webp` se nada mais usar.
+- **Entra `assets/convite/lugar.png`** (1600×984): é a foto que o Pedro mandou agora. Gerar `public/media/local-casamento.webp`, cortando uns 8 px do alto, onde há restos pretos da montagem do celular.
+- **Celular:** faixa em pé, perto de 4:5, mostrando as árvores altas com o sol, a montanha e a estufa de vidro. Ponto de partida: `object-position` horizontal perto de 58%.
+- **Computador:** largura toda, com altura limitada para caber na janela (perto de 85%). Prioridade no corte: gramado, estufa e o sol entre as árvores.
+- As bordas de cima e de baixo continuam se dissolvendo no azul da carta e no papel, sem linha.
+- Parada, sem animação. Texto alternativo novo, porque a Luiza não aparece nesta foto. A frase "É aqui que a gente vai dizer sim." fica.
+
+### 4. Nossos planos
+
+O pedido: "não consigo remover um plano que já está aqui e adicionar a quantidade que eu quiser". Hoje a lista fica só no `localStorage`, então o que ele muda no telefone dele **não aparece para a Luiza**. Por isso são duas partes.
+
+**No painel (vale para todo mundo):**
+- Item **Planos** no menu, depois dos capítulos. Mesmo visual e mesmos componentes do painel.
+- Adicionar, editar o texto, remover e mudar a ordem. Limites só de segurança: 100 planos, 140 caracteres cada.
+- `Desfazer`, `Descartar`, aviso de mudanças e `Salvar e publicar` valem também para os planos. Um botão só publica tudo.
+- Chave reservada `planos` no arquivo salvo: lista de `{ id, title }`, no mesmo esquema de `capa` em `src/lib/cover.ts` (tipo separado, juntar só ao ler e salvar).
+- **Compatibilidade, o mais importante:** o arquivo publicado hoje não tem essa chave e continua válido, com capítulos e capa idênticos e os cinco planos de `INITIAL_YEAR_GOALS`. Lista vazia salva é escolha dele, diferente de chave ausente. Na leitura, problema nos planos não derruba o site; ao salvar, dado inválido é recusado.
+- Trocar a chave do `unstable_cache` em `page.tsx`, porque o formato muda. `Year2027Section` passa a receber os planos por `props`.
+
+**No site (vale só naquele aparelho):**
+- Cada plano ganha um botão discreto de remover, com área de toque de 44 px e nome acessível. Sempre visível no celular. Separado do botão de marcar, sem um dentro do outro.
+- Depois de remover, aparece `Desfazer` por alguns segundos. O foco do teclado não se perde.
+- Adicionar quantos quiser, como já é. Lista vazia mostra `Escrevam aqui o primeiro plano.` no lugar de "0 de 0".
+- Guardar em uma chave nova só as **diferenças** em relação à lista publicada: marcados, removidos e adicionados. Assim, o que ele publicar depois aparece mesmo para quem já mexeu na lista.
+- Migrar `noiva2026-goals-v1` sem perder marcações nem planos adicionados. Dado estranho no `localStorage` não pode quebrar a página.
+
+### 5. Faixa do relógio no iPhone
+
+No print, a área do relógio fica creme, em cima do menu azul. Deixar da mesma cor do menu: `themeColor` no `viewport` do site, `Navbar` com fundo sólido e o fundo de `html`/`body` no azul do menu, com o papel no `main` e no rodapé. O `/painel` não muda de cor. Não dá para confirmar sem um iPhone: registrar como não testado.
 
 ### O que não fazer
 
-- Não mudar o visual nem o movimento do site. Não mudar o funcionamento dos capítulos no painel.
+- Não mudar roteiro, falas, quedas nem a coçadinha, fora o aviso `Puxe o Pedro`. Não mudar textos dos capítulos.
 - Sem biblioteca nova. O nome é **Luiza**, sem acento.
 - Sem `commit`, sem `push`. **Nunca testar com o Blob real nem no site publicado.** Não encerrar o servidor do Pedro na porta 3000.
-- Se já existirem `.album-local/` ou `public/album-local/`, não apagar nem alterar: são do Pedro. Testar em uma cópia do projeto fora da pasta dele.
+- Não apagar nem alterar `.album-local/` e `public/album-local/`, se existirem: são do Pedro. Testar o painel em uma cópia fora da pasta dele.
 - Não escrever a senha do painel em arquivo versionado nem no relatório.
 
 ---
@@ -64,83 +89,78 @@ Mesmo visual do painel atual, reaproveitando `Sheet`, `PhotoTile`, `UploadStatus
 ## Critérios de Aceitação
 
 - [x] `tsc`, `lint` e `build` com 0. Em produção local, `/` e `/painel` 200.
-- [x] Álbum no formato publicado hoje, com ordem trocada, fotos enviadas e ocultas: abre com as mesmas fotos e a mesma ordem, e a capa mostra as provisórias. Salvar sem mexer na capa não muda os capítulos.
-- [x] Capa com 0, 3 e 8 escolhidas: oito flores com foto, sem repetir. Escolher uma foto que também é provisória não a duplica.
-- [x] Escolher do site, enviar nova, enquadrar, trocar a ordem e tirar funcionam com mouse, toque simulado e teclado, em 1366×641 e 390×844.
-- [x] Recorte na flor igual ao do painel, com foto em pé, deitada e com zoom. Comparar capturas.
-- [x] Mesma foto na capa e em um capítulo: aceita, e sair de um não afeta o outro.
-- [x] Foto em uso na capa não é apagada: testar pela tela e chamando a ação direto.
-- [x] Servidor recusa: 7 ou 9 posições, foto repetida na capa, endereço de fora, foco inválido.
-- [x] Capítulos, Guardadas, seleção múltipla e conflito entre dois aparelhos continuam como antes.
-- [x] Quadros por segundo da capa no nível do Passo 18 com oito fotos enviadas. Console sem erros.
+- [x] A frase final não aparece em nenhuma tela nem no código. Capa com nenhuma, três e oito flores abertas em 360×640, 390×700, 390×797, 430×790, 820×1180, 1366×641 e 1920×945: nenhuma sobreposição, medida por retângulos e círculos, e conferida nas capturas. Fotos em 390×700 iguais ou maiores que antes.
+- [x] Pedido completo, três quedas e coçadinha em 390×700 e 1366×641: em nenhum quadro com os personagens no chão um balão cobre texto, link ou foto.
+- [x] Capítulos do Bento e do pedido cabem com a cena em 390×700, 1366×641 e 1920×945. Pés e patas na borda do próximo capítulo, com diferença de até 1 px, e nada embaixo deles. Com o álbum aberto e ao mudar a largura da janela, continua certo.
+- [x] Foto nova sem restos pretos e sem linha nas emendas, em 390, 1366 e 1920 de largura.
+- [x] Álbum no formato publicado hoje (com `capa`, sem `planos`): mesmas fotos, mesma ordem, mesma capa e os cinco planos.
+- [x] Painel: adicionar, editar, remover, reordenar, esvaziar, salvar e recarregar. O site mostra a lista nova.
+- [x] Site: marcar, remover, desfazer, adicionar e recarregar. Migração da chave antiga. Plano publicado depois aparece para quem já tinha mexido.
+- [x] Sem rolagem lateral e sem erro no console. Movimento reduzido continua funcionando.
+- [x] Capturas em `.agents/prova-convite/` com o prefixo `celular-`.
+
+---
 
 ## Comandos de Validação (PowerShell 5.1)
 
 ```powershell
-npx tsc --noEmit
-npm run lint
-npm run build
-npx next start -p 3100   # encerrar depois
-git status --short
+npx tsc --noEmit; $LASTEXITCODE
+npm run lint; $LASTEXITCODE
+npm run build; $LASTEXITCODE
 ```
-
-Capturas em `.agents/prova-convite/`, prefixo `painel-capa-`, em 1366×641 e 390×844: tela, escolha, enquadramento e a flor correspondente no site.
 
 ---
 
 ## Relatório do Executor
 
-**Entregue em 22/12/2026.** Sem commit, push ou deploy. O Passo 18 já estava publicado (`5c11f08`).
+**Situação:** implementado e validado no computador. Sem commit, sem push. Não testado em iPhone, Safari, Firefox nem com o Blob real.
 
 ### Arquivos
-
-- **Novos:** `src/lib/cover.ts` (dados, validação e enquadramento da capa); em `src/app/painel/`, `CoverGrid`, `CoverPicker`, `FrameDialog` e `FlowerCrop`.
-- **Dados:** `album-store.ts`, `album.ts`, `actions.ts`, `page.tsx` do site e do painel.
-- **Painel:** `AlbumEditor`, `ChapterNav`, `PhotoMenu`, `PhotoGrid`, `PhotoTile`, `UploadStatus`, `Sheet`, `dialogs`, `ui`.
-- **Capa do site:** em `Capa.tsx`, só o `sizes` e as medidas da imagem; em `hortensia.ts`, a cor de fundo virou constante.
-- **Apagados:** `GallerySection.tsx`, `INITIAL_MEMORIES` e o tipo `MemoryItem`.
+- **Capa:** `capa/{lugares,cena}.ts`, `capa/Capa.tsx`, `capa/capa.module.css`.
+- **Cenas:** `StorySection.tsx` e `.module.css`; `personagens/{stage,bubble,actor,bento,drag,cena-pedido,rig}.ts`, `CenaBento.tsx`, `CenaPedido.tsx`, `personagens.module.css`; novo `personagens/invite.ts`.
+- **Lugar:** `WeddingPlace.tsx` e `.module.css`, novo `public/media/local-casamento.webp` (1600×976, 310 KB), novo `scripts/convite/foto-do-lugar.mjs`. Panorâmica apagada.
+- **Planos:** novos `src/lib/plans.ts` (lista publicada), `src/lib/local-plans.ts` (diferenças do aparelho), `PlanList.tsx`, `painel/PlansEditor.tsx`; alterados `cover.ts`, `page.tsx`, `Year2027Section.tsx`, `couple.ts` (`YearGoal` só com `id` e `title`), `painel/{AlbumEditor,ChapterNav}.tsx`.
+- **Relógio do iPhone:** `page.tsx` (`themeColor` só na página do site), `Navbar.tsx`, `globals.css`, `painel/layout.tsx` (mantém o cinza).
 
 ### Decisões
+- **Capa no celular:** a largura define o tamanho das fotos, e o CSS garante a altura das três fileiras. Em janela baixa a cena cresce (375×553 vira 657 px).
+- **Capa no tablet e no computador:** as flores partem do zigue-zague de antes e são afastadas até nada encostar em texto, seta, vizinha ou borda. O balanço do vento fica limitado à folga de cada flor.
+- **Altura dos palcos:** medida com dois balões empilhados: 222 px (celular) e 244 px (computador) no pedido; 116 e 132 px no Bento. O balão da Luiza sobe conforme a altura real do balão do Pedro, e ninguém no chão fala acima do palco. Balões mais largos, para quase todas as falas caberem em uma linha.
+- **Poses ajustadas ao chão novo:** Pedro deitado afundava 7 px; sentados e dormindo flutuavam 2,5 px no computador; as patas do Bento passavam 4 px.
+- **`Rever o pedido`** com o álbum aberto rola até a cena, que fica longe do botão.
+- **Foto do lugar no computador:** 90% da altura da janela, e não 85%, para o sol aparecer no monitor do Pedro. Em 1366×641 o sol fica fora do corte; aparecem gramado, estufa e a luz entre as árvores.
+- **Remover plano no site:** `Desfazer` fica no lugar do plano por 7 segundos e recebe o foco.
 
-- **Capa separada dos capítulos:** o tipo `SiteContent` guarda `album` e `cover`. Só `toSaved` junta os dois, na chave `capa`. A validação da capa ficou em `validateContent`, que chama `validateAlbum` para os capítulos.
-- **Salvar é rígido, ler é tolerante:** um problema na capa salva devolve aquela flor à provisória, sem derrubar o site.
-- **Chave nova no cache da página** (`album-e-capa`): esse cache passa de um deploy para o outro, e o formato antigo, sem a capa, quebraria a página.
-- **O servidor também recusa** zoom acima de 4x e foto que esteja na capa e nas ocultas ao mesmo tempo.
-- **Cancelar o enquadramento:** ao escolher uma foto do painel, nada muda. Ao enviar, a foto já entrou na flor, como pede a especificação, e fica com o enquadramento inicial.
-- **Enquadrar uma provisória** a torna escolhida. Se ela estiver entre as apagadas, a opção não aparece.
-- **Guardadas:** "Estas fotos não aparecem no site" virou "não aparecem nos capítulos", porque uma guardada pode estar na capa.
-- **`Sheet`:** arrastar de dentro e soltar fora fechava a janela. Agora só fecha se o clique também começou fora. Vale para todas as janelas do painel.
+### Diâmetro da coroa (px)
+| Janela | Antes | Depois |
+|---|---|---|
+| 360×640 | 91 | 103 |
+| 390×700 | 109 | 113 |
+| 390×797 | 122 | 113 |
+| 430×790 | 134 | 125 |
+| 820×1180 | 156 | 160 |
+| 1366×641 | 161 | 161 |
+| 1920×945 | 224 | 224 |
 
-### Resultado dos critérios
+Em 390×797 e 430×790 diminuiu porque, no tamanho anterior, as coroas vizinhas se tocavam.
 
-Testes em uma cópia do projeto, fora da pasta do Pedro, com senha própria. Nenhum teste usou o Blob real.
+### Resultado
+- `tsc`, `lint` e `build` com 0. Em produção local, `/` e `/painel` 200, sem erro no console.
+- **Capa:** menor distância medida de 6,5 px, contando as pétalas, nas sete janelas pedidas e em outras oito. Tinta do "z" ao verso: 13 px ou mais. A versão sem canvas também respeita as distâncias (390 e 1366). Fluidez: 54 a 60 quadros por segundo no celular simulado lento e 58 a 60 no computador.
+- **Balões:** conferidos a cada quadro no pedido com protestos, nas três quedas e na coçadinha, em 390×700 e 1366×641: nenhum cobriu texto, link ou foto com eles no chão. No pedido, também em 1920×945.
+- **Altura do capítulo com a cena** (disponível, depois do menu): em 390×700, 629 e 635 de 636 px (Bento e pedido); em 1366×641, 574 de 577 nos dois; em 1920×945, cabem.
+- **Pés e patas:** até 1 px da borda em pé, ajoelhado, dançando, machucado, deitado, sentado e dormindo. Com álbum aberto e mudança de largura, o chão continua na borda.
+- **Planos:** 37 verificações de dados e o roteiro completo no painel e no site, com mouse e com toque. Álbum com `capa` e sem `planos`: capítulos e capa idênticos e os cinco planos. Regressão do painel de fotos passou.
+- **Movimento reduzido:** capa florida, cápsula some, personagens parados no chão novo.
 
-| Critério | Resultado |
-|---|---|
-| `tsc`, `lint`, `build` | 0, 0, 0. Em 3100, `/` e `/painel` 200. Servidores de teste encerrados |
-| Álbum no formato de hoje | mesmas fotos e ordem, capa provisória; salvar não muda os capítulos. Conferido no modo local e em produção com o Blob simulado |
-| Capa com 0, 3 e 8 | oito fotos sem repetir, mais 2.000 combinações ao acaso |
-| Escolher, enviar, enquadrar, ordenar, tirar | mouse e teclado em 1366×641, toque simulado em 390×844 |
-| Recorte | desvio de até 0,9% do diâmetro entre painel e flor, com foto em pé, deitada e panorâmica, zoom de 1x a 4x, nas duas janelas |
-| Mesma foto na capa e em capítulo | aceita; sair do capítulo não tira da capa |
-| Apagar foto da capa | bloqueado na tela, na seleção múltipla e na ação direta; originais também |
-| Recusas do servidor | 7 e 9 posições, repetida, endereço de fora, foco inválido, foto inexistente, versão velha, sem sessão |
-| Capítulos, Guardadas, seleção, conflito | como antes, inclusive falha de rede no envio |
-| Quadros por segundo, oito enviadas | celular simulado: 53,9 passando o dedo, 57,7 abrindo, 59,6 no final; computador: 58,4 a 59,9 |
-| Console | sem erros |
-
-Capturas: `painel-capa-<1366|390>-*.jpg` (pasta ignorada pelo Git).
-
-### Para a auditoria
-
-- **Voltar a uma versão anterior do site** depois de salvar pelo painel novo exige tirar a chave `capa` do álbum: o código antigo recusa chaves que não conhece.
-- **`src/data/gallery.ts`** ficou sem uso com a saída da `GallerySection`. Não apaguei: não estava na lista, e `scripts/process-nos-media.mjs` o gera.
-- **Se o canvas da capa falhar**, a foto redonda usa o centro escolhido, mas não o zoom. Já era assim.
-- **`projeto.md`** ainda não cita a chave `capa`.
+### Atenção
+- Depois de salvar pelo painel novo, voltar o site a uma versão anterior exige tirar também a chave `planos` do arquivo salvo.
+- No celular, as fotos do pedido ficam com 200 px de altura (o mínimo permitido) para tudo caber em 390×700. Se o texto definitivo tiver mais de duas linhas, a cena passa do fim da janela.
+- Na segunda queda, no celular, o balão do Bento ainda encosta por instantes no "Ai, ai, ai…" do Pedro. Já acontecia antes e não cobre texto da página.
+- Em `.agents/rules/projeto.md`, a frase sobre 390×700 ficou emendada em "texto e fotos reais…". Não alterei.
 
 ### Não testado
-
-Blob real, telefone de verdade, Safari e Firefox. Com o Blob simulado, o endereço da foto chega à página, mas a imagem em si não carrega; o desenho na flor foi conferido no modo local.
+iPhone e Safari (inclusive a cor da faixa do relógio), Firefox, Blob real.
 
 ---
 

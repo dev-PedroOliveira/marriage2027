@@ -7,10 +7,11 @@ export function WeddingPlace() {
     <div>
       <div className={styles.band}>
         <Image
-          src="/media/local-casamento-panorama.webp"
-          alt="Luiza de costas, olhando o jardim onde vai ser o casamento"
+          src="/media/local-casamento.webp"
+          alt="O jardim do nosso casamento: o sol entre as árvores altas, a montanha ao fundo e a estufa de vidro no gramado"
           fill
-          sizes="max(100vw, 1440px)"
+          // Em pé no celular, a foto fica bem mais larga que a tela
+          sizes="(max-width: 767px) 205vw, 100vw"
           className={styles.photo}
         />
       </div>

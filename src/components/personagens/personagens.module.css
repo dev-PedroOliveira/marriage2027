@@ -2,26 +2,11 @@
 .stage {
   position: relative;
   z-index: 30;
-  height: 170px;
+  /* Definida no capítulo, conforme a maior fala: ver StorySection.module.css */
+  height: var(--palco);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-}
-
-@media (min-width: 600px) {
-  .stage {
-    height: 200px;
-  }
-}
-
-.stage::after {
-  content: "";
-  position: absolute;
-  right: 8%;
-  bottom: 23px;
-  left: 8%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
 }
 
 .scene {
@@ -96,7 +81,7 @@
 .bubble {
   z-index: 8;
   width: max-content;
-  max-width: 220px;
+  max-width: min(24rem, 100vw - 2rem);
   padding: 7px 12px;
   border: 1px solid var(--border);
   border-radius: 14px;

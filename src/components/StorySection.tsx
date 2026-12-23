@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { MotionConfig, motion } from "framer-motion";
 import type { StoryChapter } from "@/data/couple";
 import { Lightbox } from "./Lightbox";
@@ -19,10 +19,18 @@ interface ChapterProps {
   flipped: boolean;
   /** Títulos e fotos servem de chão para os personagens. */
   floors: boolean;
+  /** Lugar à direita do link do álbum. */
+  besideAlbum?: Ref<HTMLSpanElement>;
   onOpen: (mediaIndex: number) => void;
 }
 
-function Chapter({ chapter, flipped, floors, onOpen }: ChapterProps) {
+function Chapter({
+  chapter,
+  flipped,
+  floors,
+  besideAlbum,
+  onOpen,
+}: ChapterProps) {
   const [albumOpen, setAlbumOpen] = useState(false);
   const [big, small, side] = chapter.images;
   const album = chapter.images.slice(FEATURED);
@@ -84,40 +92,57 @@ function Chapter({ chapter, flipped, floors, onOpen }: ChapterProps) {
         </div>
       </div>
 
-      {album.length > 0 && (
+      {(album.length > 0 || besideAlbum) && (
         <div className={styles.album}>
-          <button
-            type="button"
-            onClick={() => setAlbumOpen((open) => !open)}
-            aria-expanded={albumOpen}
-            aria-controls={albumId}
-            className="cursor-pointer border-b border-accent py-1.5 font-serif text-xl italic text-accent-strong transition-colors hover:border-accent-strong"
-          >
-            {albumOpen
-              ? "Fechar o álbum"
-              : `Abrir o álbum, com mais ${album.length} memórias`}
-          </button>
-
-          <div
-            id={albumId}
-            hidden={!albumOpen}
-            className="mt-6 columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4"
-          >
-            {albumOpen &&
-              album.map((item, i) => (
-                <div
-                  key={item.src}
-                  className="mb-3 break-inside-avoid sm:mb-4"
-                >
-                  <MediaTile
-                    item={item}
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17rem"
-                    floor={floors}
-                    onOpen={() => onOpen(i + FEATURED)}
-                  />
-                </div>
-              ))}
+          <div className="flex items-baseline justify-center gap-6 whitespace-nowrap">
+            {album.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setAlbumOpen((open) => !open)}
+                aria-expanded={albumOpen}
+                aria-controls={albumId}
+                className="cursor-pointer border-b border-accent py-1.5 font-serif text-xl italic text-accent-strong transition-colors hover:border-accent-strong"
+              >
+                {albumOpen ? (
+                  "Fechar o álbum"
+                ) : besideAlbum ? (
+                  <>
+                    Abrir o álbum
+                    <span className="sm:hidden"> ({album.length})</span>
+                    <span className="max-sm:hidden">
+                      , com mais {album.length} memórias
+                    </span>
+                  </>
+                ) : (
+                  `Abrir o álbum, com mais ${album.length} memórias`
+                )}
+              </button>
+            )}
+            {besideAlbum && <span ref={besideAlbum} />}
           </div>
+
+          {album.length > 0 && (
+            <div
+              id={albumId}
+              hidden={!albumOpen}
+              className="mt-6 columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4"
+            >
+              {albumOpen &&
+                album.map((item, i) => (
+                  <div
+                    key={item.src}
+                    className="mb-3 break-inside-avoid sm:mb-4"
+                  >
+                    <MediaTile
+                      item={item}
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17rem"
+                      floor={floors}
+                      onOpen={() => onOpen(i + FEATURED)}
+                    />
+                  </div>
+                ))}
+            </div>
+          )}
         </div>
       )}
     </motion.article>
@@ -130,6 +155,7 @@ export function StorySection({ chapters }: { chapters: StoryChapter[] }) {
     index: number;
   } | null>(null);
 
+  const [replaySlot, setReplaySlot] = useState<HTMLSpanElement | null>(null);
   const paused = active !== null;
 
   return (
@@ -143,17 +169,20 @@ export function StorySection({ chapters }: { chapters: StoryChapter[] }) {
               key={chapter.id}
               className={styles.chapter}
               data-tone={i % 2 === 0 ? "blue" : "paper"}
-              data-stage={bento || proposal || undefined}
+              data-stage={bento ? "bento" : proposal ? "pedido" : undefined}
             >
               <Chapter
                 chapter={chapter}
                 flipped={i % 2 === 1}
                 floors={proposal}
+                besideAlbum={proposal ? setReplaySlot : undefined}
                 onOpen={(index) => setActive({ chapter, index })}
               />
               {/* Os palcos ocupam a largura toda da janela */}
               {bento && <CenaBento paused={paused} />}
-              {proposal && <CenaPedido paused={paused} />}
+              {proposal && (
+                <CenaPedido paused={paused} replaySlot={replaySlot} />
+              )}
             </section>
           );
         })}

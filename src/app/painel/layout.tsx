@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export default function PainelLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-neutral-100 font-sans text-neutral-900 scheme-light [--accent-soft:#bfdbfe] [--accent-strong:#2563eb] [--text-primary:#171717]">
-      <style>{"body{background-color:#f5f5f5}"}</style>
+      <style>{"html,body{background-color:#f5f5f5}"}</style>
       {children}
     </div>
   );

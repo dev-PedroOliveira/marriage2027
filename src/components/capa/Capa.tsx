@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Fragment,
   useEffect,
   useRef,
   useState,
@@ -20,8 +19,6 @@ import { VISIVEL } from "./hortensia";
 import { lugares, medir } from "./lugares";
 import styles from "./capa.module.css";
 
-const FINAL = ["Oito anos plantados.", "O resto a gente colhe junto."];
-
 export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
   const total = fotos.length;
   const liberado = useSyncExternalStore(subscribeUnlock, isUnlocked, () => false);
@@ -29,7 +26,6 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
   const cenaRef = useRef<HTMLElement>(null);
   const telaRef = useRef<HTMLCanvasElement>(null);
   const paisagemRef = useRef<HTMLDivElement>(null);
-  const ceuRef = useRef<HTMLDivElement>(null);
   const botoesRef = useRef<(HTMLButtonElement | null)[]>([]);
   const cena = useRef<Cena | null>(null);
   const abertasRef = useRef<number[]>([]);
@@ -44,21 +40,19 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
     const tela = telaRef.current;
     const paisagem = paisagemRef.current;
     const botoes = botoesRef.current.filter((b) => b !== null);
-    const texto = ceuRef.current;
-    if (!caixa || !tela || !paisagem || !texto) return;
+    if (!caixa || !tela || !paisagem) return;
 
     let desistiu = false;
     const atlas = new window.Image();
     atlas.src = "/convite/flores.webp";
-    atlas
-      .decode()
+    // As flores se encaixam no texto: ele precisa estar com a letra certa
+    Promise.all([atlas.decode(), document.fonts.ready])
       .then(() => {
         if (desistiu) return;
         cena.current = criarCena({
           caixa,
           tela,
           paisagem,
-          texto,
           botoes,
           atlas,
           parado,
@@ -87,10 +81,8 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
     if (!falhou) return;
     const arrumar = () => {
       const caixa = cenaRef.current;
-      const texto = ceuRef.current?.offsetHeight;
-      if (!caixa || !texto) return;
-      const { w, h } = medir(caixa);
-      const { coroa, flores } = lugares(w, h, texto);
+      if (!caixa) return;
+      const { coroa, flores } = lugares(medir(caixa));
       botoesRef.current.forEach((botao, i) => {
         if (!botao) return;
         botao.style.left = `${flores[i].x}px`;
@@ -122,11 +114,7 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
 
   const quantas = abertas.length;
   const convite =
-    quantas === 0
-      ? "Toque nas flores"
-      : quantas < total
-        ? `${quantas} de ${total}`
-        : FINAL.join(" ");
+    quantas === 0 ? "Toque nas flores" : `${quantas} de ${total}`;
 
   return (
     <section
@@ -136,7 +124,6 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
       data-liberado={liberado || undefined}
       data-pronta={pronta || falhou || undefined}
       data-falhou={falhou || undefined}
-      data-fim={quantas === total || undefined}
       onPointerMove={(event) => cena.current?.mover(event.clientX, event.clientY)}
       onPointerDown={(event) => {
         if (!noBotao(event)) cena.current?.tocar(event.clientX, event.clientY);
@@ -149,30 +136,24 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
     >
       <div ref={paisagemRef} className={styles.paisagem} />
 
-      <div ref={ceuRef} className={styles.ceu}>
-        <p className={styles.presente}>Um presente do Pedro</p>
+      <div className={styles.ceu}>
+        <p data-texto className={styles.presente}>Um presente do Pedro</p>
         <h1 className={styles.titulo}>
-          <span>Para Luiza</span>
+          <span data-texto>Para Luiza</span>
         </h1>
-        <p className={styles.verso}>o ano em que tudo vira nós.</p>
-        <div className={styles.contagem}>
+        <p data-texto className={styles.verso}>o ano em que tudo vira nós.</p>
+        <div data-texto className={styles.contagem}>
           <Countdown />
         </div>
-        <p className={styles.convite} aria-live="polite">
+        <p data-texto className={styles.convite} aria-live="polite">
           {(pronta || falhou) && (
-            <span key={convite}>
-              {quantas < total
-                ? convite
-                : // Se quebrar a linha, quebra entre as duas frases
-                  FINAL.map((frase) => (
-                    <Fragment key={frase}>
-                      <b>{frase}</b>{" "}
-                    </Fragment>
-                  ))}
+            <span key={convite} data-completa={quantas === total || undefined}>
+              {convite}
             </span>
           )}
         </p>
       </div>
+      <div aria-hidden className={styles.campo} />
 
       <canvas ref={telaRef} aria-hidden className={styles.tela} />
 
@@ -203,8 +184,8 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
             alt=""
             width={width}
             height={height}
-            // A foto inteira, na escala do recorte: a coroa tem até 31,3vw no celular e 224px no resto
-            sizes={`(max-width: 599px) ${Math.ceil((31.3 * VISIVEL) / foco.raio)}vw, ${Math.ceil((224 * VISIVEL) / foco.raio)}px`}
+            // A foto inteira, na escala do recorte: a coroa tem até 31vw no celular e 224px no resto
+            sizes={`(max-width: 599px) ${Math.ceil((31 * VISIVEL) / foco.raio)}vw, ${Math.ceil((224 * VISIVEL) / foco.raio)}px`}
             loading="eager"
             style={{ objectPosition: `${foco.x * 100}% ${foco.y * 100}%` }}
           />
@@ -213,7 +194,7 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
 
       <div aria-hidden className={styles.dissolve} />
 
-      <a href="#historia" aria-label="Continuar" className={styles.seta}>
+      <a data-texto href="#historia" aria-label="Continuar" className={styles.seta}>
         <ChevronDown aria-hidden className="h-6 w-6" />
       </a>
 

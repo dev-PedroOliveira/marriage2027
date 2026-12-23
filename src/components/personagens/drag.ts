@@ -1,5 +1,6 @@
 import type { Cast } from "./cast";
 import { append, clamp } from "./dom";
+import { Invite } from "./invite";
 import { release } from "./moves";
 import styles from "./personagens.module.css";
 
@@ -20,10 +21,14 @@ export class PedroHandle {
   private protests = 0;
   /** Segundos até ele poder reclamar de novo. */
   private patience = 0;
+  /** Já puxaram o Pedro alguma vez. */
+  private pulled = false;
+  private readonly invite: Invite;
   private readonly element: HTMLDivElement;
 
   constructor(private readonly cast: Cast) {
     const { root } = cast.stage;
+    this.invite = new Invite(cast.stage, "Puxe o Pedro");
     this.element = append(root, "div", styles.handle);
     this.element.addEventListener("pointerdown", this.press);
     this.element.addEventListener("pointermove", this.move);
@@ -45,6 +50,20 @@ export class PedroHandle {
     style.width = `${75 * scale}px`;
     style.height = `${150 * scale}px`;
     style.transform = `translate(${pedro.x - 37 * scale}px,${groundY + pedro.y - 150 * scale}px)`;
+    this.invite.step(this.isInviting, ...pedro.speech);
+  }
+
+  /** Só no chão e sem ninguém falando, até a primeira vez que o puxam. */
+  private get isInviting(): boolean {
+    const { phase, floors, pedro, luiza } = this.cast;
+    return (
+      phase === "free" &&
+      !this.pulled &&
+      pedro.floor === floors.line &&
+      pedro.sleeping === "awake" &&
+      !pedro.bubble.visible &&
+      !luiza.bubble.visible
+    );
   }
 
   private protest() {
@@ -75,6 +94,7 @@ export class PedroHandle {
     pedro.floor = null;
     pedro.hanging = 0;
     pedro.held = true;
+    this.pulled = true;
     pedro.vx = pedro.vy = 0;
     pedro.act("held", "surprised");
     luiza.lookAt = bento.lookAt = pedro.x;

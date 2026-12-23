@@ -1,79 +1,11 @@
 "use client";
 
-import {
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-} from "react";
-import { Check, Lock } from "lucide-react";
-import {
-  INITIAL_TIME_CAPSULES,
-  INITIAL_YEAR_GOALS,
-  type YearGoal,
-} from "@/data/couple";
+import { useState, useSyncExternalStore } from "react";
+import { Lock } from "lucide-react";
+import { INITIAL_TIME_CAPSULES } from "@/data/couple";
+import type { Plan } from "@/lib/plans";
+import { PlanList } from "./PlanList";
 import { WeddingPlace } from "./WeddingPlace";
-
-const GOALS_STORAGE_KEY = "noiva2026-goals-v1";
-const goalListeners = new Set<() => void>();
-let cachedGoalsRaw: string | null | undefined = undefined;
-let cachedGoalsValue: YearGoal[] = INITIAL_YEAR_GOALS;
-
-function getClientGoals(): YearGoal[] {
-  if (typeof window === "undefined") {
-    return INITIAL_YEAR_GOALS;
-  }
-  try {
-    const raw = window.localStorage.getItem(GOALS_STORAGE_KEY);
-    if (raw === cachedGoalsRaw) {
-      return cachedGoalsValue;
-    }
-    cachedGoalsRaw = raw;
-    if (!raw) {
-      cachedGoalsValue = INITIAL_YEAR_GOALS;
-      return cachedGoalsValue;
-    }
-    const parsed = JSON.parse(raw) as unknown;
-    if (Array.isArray(parsed)) {
-      cachedGoalsValue = parsed as YearGoal[];
-      return cachedGoalsValue;
-    }
-  } catch {
-    // Fallback to initial goals on invalid JSON or storage restrictions
-  }
-  cachedGoalsValue = INITIAL_YEAR_GOALS;
-  return cachedGoalsValue;
-}
-
-function getServerGoals(): YearGoal[] {
-  return INITIAL_YEAR_GOALS;
-}
-
-function subscribeGoals(callback: () => void): () => void {
-  goalListeners.add(callback);
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key === GOALS_STORAGE_KEY) {
-      cachedGoalsRaw = undefined;
-      callback();
-    }
-  };
-  window.addEventListener("storage", handleStorage);
-  return () => {
-    goalListeners.delete(callback);
-    window.removeEventListener("storage", handleStorage);
-  };
-}
-
-function persistGoals(next: YearGoal[]) {
-  const serialized = JSON.stringify(next);
-  cachedGoalsRaw = serialized;
-  cachedGoalsValue = next;
-  try {
-    window.localStorage.setItem(GOALS_STORAGE_KEY, serialized);
-  } catch {
-    // Ignore storage errors in restricted environments
-  }
-  goalListeners.forEach((listener) => listener());
-}
 
 // Timestamp estável no cliente para checagem de desbloqueio sem divergência SSR/CSR
 let clientSnapshotNow: number | null = null;
@@ -96,49 +28,19 @@ function formatUnlockDate(iso: string): string {
   return `${match[3]}.${match[2]}.${match[1]}`;
 }
 
-export function Year2027Section() {
+export function Year2027Section({ plans }: { plans: Plan[] }) {
   const now = useSyncExternalStore(
     subscribeNoop,
     getClientNowSnapshot,
     getServerNowSnapshot,
   );
-  const goals = useSyncExternalStore(
-    subscribeGoals,
-    getClientGoals,
-    getServerGoals,
-  );
 
   const [previewUnlocked, setPreviewUnlocked] = useState(false);
   const [openCapsules, setOpenCapsules] = useState<Record<string, boolean>>({});
-  const [newGoalTitle, setNewGoalTitle] = useState("");
 
   const toggleCapsuleOpen = (id: string) => {
     setOpenCapsules((prev) => ({ ...prev, [id]: !prev[id] }));
   };
-
-  const toggleGoal = (id: string) => {
-    const next = goals.map((goal) =>
-      goal.id === id ? { ...goal, done: !goal.done } : goal,
-    );
-    persistGoals(next);
-  };
-
-  const handleAddGoal = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = newGoalTitle.trim();
-    if (!trimmed) return;
-
-    const nextGoal: YearGoal = {
-      id: `goal-${Date.now()}`,
-      title: trimmed,
-      category: "Nosso plano",
-      done: false,
-    };
-    persistGoals([...goals, nextGoal]);
-    setNewGoalTitle("");
-  };
-
-  const completedCount = goals.filter((goal) => goal.done).length;
 
   return (
     <section id="2027" className="scroll-mt-16 pb-12 sm:pb-16">
@@ -213,71 +115,7 @@ export function Year2027Section() {
           })}
         </ul>
 
-        {/* Lista de planos */}
-        <div className="mt-16">
-          <header className="text-center">
-            <h2 className="font-title text-4xl font-normal text-accent-strong sm:text-5xl">
-              Nossos planos
-            </h2>
-            <p className="mt-3 text-text-secondary">
-              {completedCount} de {goals.length} realizados
-            </p>
-          </header>
-
-          <ul className="mt-8">
-            {goals.map((goal) => (
-              <li key={goal.id}>
-                <button
-                  type="button"
-                  onClick={() => toggleGoal(goal.id)}
-                  aria-pressed={goal.done}
-                  className="group flex w-full cursor-pointer items-center gap-4 py-3.5 text-left"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                      goal.done
-                        ? "border-accent-strong bg-accent-strong text-accent-foreground"
-                        : "border-accent text-transparent group-hover:border-accent-strong"
-                    }`}
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                  </span>
-                  <span
-                    className={
-                      goal.done ? "text-text-secondary line-through" : ""
-                    }
-                  >
-                    {goal.title}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          <form
-            onSubmit={handleAddGoal}
-            className="mt-4 flex items-center gap-3 border-b border-accent"
-          >
-            <label htmlFor="new-goal-input" className="sr-only">
-              Adicionar novo plano para 2027
-            </label>
-            <input
-              id="new-goal-input"
-              type="text"
-              value={newGoalTitle}
-              onChange={(event) => setNewGoalTitle(event.target.value)}
-              placeholder="Escreva mais um plano nosso"
-              className="h-12 min-w-0 flex-1 bg-transparent text-base placeholder:text-text-secondary"
-            />
-            <button
-              type="submit"
-              className="h-12 cursor-pointer px-2 text-sm font-medium text-accent-strong"
-            >
-              Adicionar
-            </button>
-          </form>
-        </div>
+        <PlanList plans={plans} />
       </div>
     </section>
   );

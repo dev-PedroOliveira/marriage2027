@@ -35,7 +35,7 @@ import {
   NoticeBar,
   SelectionBar,
 } from "./BottomStack";
-import { ChapterNav, COVER_VIEW } from "./ChapterNav";
+import { ChapterNav, COVER_VIEW, PLANS_VIEW } from "./ChapterNav";
 import { CoverGrid, flowerName } from "./CoverGrid";
 import { CoverPicker } from "./CoverPicker";
 import { ChapterPicker, DeleteConfirm } from "./dialogs";
@@ -43,6 +43,7 @@ import { FrameDialog } from "./FrameDialog";
 import { Highlights, SLOTS } from "./Highlights";
 import { PhotoGrid } from "./PhotoGrid";
 import { ChapterPhotoMenu, FlowerMenu, StoredPhotoMenu } from "./PhotoMenu";
+import { PlansEditor } from "./PlansEditor";
 import { SaveButtons } from "./SaveButtons";
 import { TopBar } from "./TopBar";
 import { PANEL, PHOTO_TYPES, photoCount, SECONDARY } from "./ui";
@@ -89,8 +90,9 @@ export function AlbumEditor({
   const [draft, setDraft] = useState<SiteContent>({
     album: snapshot.album,
     cover: snapshot.cover,
+    plans: snapshot.plans,
   });
-  const { album, cover } = draft;
+  const { album, cover, plans } = draft;
   const [uploaded, setUploaded] = useState(initialUploaded);
   const [view, setView] = useState(COVER_VIEW);
   const [selection, setSelection] = useState<string[] | null>(null);
@@ -101,9 +103,10 @@ export function AlbumEditor({
   const [failed, setFailed] = useState<FailedUpload[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  // undefined: capa ou guardadas
+  // undefined: capa, planos ou guardadas
   const chapter = STORY_CHAPTERS.find(({ id }) => id === view);
   const isCover = view === COVER_VIEW;
+  const isPlans = view === PLANS_VIEW;
   const flowers = buildCover(cover);
   const onCover = coverPhotos(cover);
   const stored = storedPhotos([...ORIGINAL_PHOTOS, ...uploaded], album);
@@ -242,11 +245,23 @@ export function AlbumEditor({
       });
       return;
     }
+    const content: SiteContent = {
+      ...draft,
+      plans: plans.map(({ id, title }) => ({ id, title: title.trim() })),
+    };
+    if (content.plans.some(({ title }) => title === "")) {
+      setNotice({
+        isError: true,
+        text: "Há um plano sem texto. Escreva ou remova antes de publicar.",
+      });
+      return;
+    }
+    setDraft(content);
     setSaving(true);
     setNotice(null);
     try {
-      const result = await salvarAlbum(toSaved(draft), saved.version);
-      if (result.ok) setSaved({ version: result.version, ...draft });
+      const result = await salvarAlbum(toSaved(content), saved.version);
+      if (result.ok) setSaved({ version: result.version, ...content });
       setNotice(
         result.ok
           ? { text: "Publicado." }
@@ -337,7 +352,7 @@ export function AlbumEditor({
     storageReady,
     onDiscard: () =>
       edit(
-        { album: saved.album, cover: saved.cover },
+        { album: saved.album, cover: saved.cover, plans: saved.plans },
         "Mudanças descartadas.",
       ),
     onSave: () => void handleSave(),
@@ -365,6 +380,7 @@ export function AlbumEditor({
           cover={cover}
           coverPhoto={flowers[0]}
           album={album}
+          planCount={plans.length}
           storedCount={stored.length}
           view={view}
           onChange={changeView}
@@ -381,14 +397,17 @@ export function AlbumEditor({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold">
-                {chapter?.title ?? (isCover ? "Capa" : "Guardadas")}
+                {chapter?.title ??
+                  (isCover ? "Capa" : isPlans ? "Planos" : "Guardadas")}
               </h2>
               <p className="mt-0.5 text-sm text-neutral-600">
                 {isCover
                   ? "As oito fotos que se abrem nas flores."
-                  : chapter
-                    ? photoCount(album[chapter.id].length)
-                    : `${photoCount(stored.length)}. Estas fotos não aparecem nos capítulos.`}
+                  : isPlans
+                    ? "A lista “Nossos planos”, igual para todo mundo."
+                    : chapter
+                      ? photoCount(album[chapter.id].length)
+                      : `${photoCount(stored.length)}. Estas fotos não aparecem nos capítulos.`}
               </p>
             </div>
             {chapter && (
@@ -433,6 +452,11 @@ export function AlbumEditor({
               cover={cover}
               photos={flowers}
               onOpen={(slot) => setDialog({ type: "flower", slot })}
+            />
+          ) : isPlans ? (
+            <PlansEditor
+              plans={plans}
+              onEdit={(next, text) => edit({ plans: next }, text)}
             />
           ) : chapter ? (
             <>

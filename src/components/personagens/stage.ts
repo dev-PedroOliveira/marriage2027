@@ -1,8 +1,6 @@
 import { append, appendHidden } from "./dom";
 import styles from "./personagens.module.css";
 
-/** Altura da linha do chão a partir da base do palco. */
-export const GROUND = 24;
 const MAX_STEP = 0.033;
 
 interface StageOptions {
@@ -20,7 +18,7 @@ interface StageOptions {
 const scaleFor = (width: number) => (width >= 600 ? 1.05 : 0.82);
 
 /**
- * Um palco com relógio próprio: fora da tela o tempo para, e a cena espera a
+ * Um palco com relógio próprio, cujo chão é a borda de baixo: fora da tela o tempo para, e a cena espera a
  * pessoa voltar. As medidas são lidas uma vez por quadro, antes de desenhar.
  */
 export class Stage {
@@ -87,7 +85,7 @@ export class Stage {
 
   /** y, dentro do palco, da linha do chão. */
   get groundY(): number {
-    return this.height - GROUND;
+    return this.height;
   }
 
   setPaused(paused: boolean) {
@@ -148,7 +146,7 @@ export class Stage {
     const box = this.host.getBoundingClientRect();
     const before = this.width;
     this.height = box.height;
-    this.groundTop = box.top + box.height - GROUND;
+    this.groundTop = box.bottom;
     this.viewport = window.innerHeight;
     if (box.width === before) return;
     this.width = box.width;

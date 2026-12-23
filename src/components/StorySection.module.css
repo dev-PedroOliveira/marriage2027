@@ -10,13 +10,67 @@
   --tone: var(--surface);
 }
 
-/* O palco dos personagens já traz o respiro de baixo */
+/*
+ * Capítulos com cena. Os personagens pisam na borda do próximo capítulo, e
+ * `--palco` é a altura da maior fala, para nenhum balão cobrir o texto.
+ */
 .chapter[data-stage] {
   padding-bottom: 0;
 }
 
-.chapter[data-stage][data-tone="paper"] {
-  padding-bottom: 1.5rem;
+.chapter[data-stage="bento"] {
+  --palco: 7.25rem;
+}
+
+.chapter[data-stage="pedido"] {
+  --palco: 13.875rem;
+}
+
+/* A mesma largura em que os personagens crescem: ver scaleFor() em stage.ts */
+@media (min-width: 600px) {
+  .chapter[data-stage="bento"] {
+    --palco: 8.25rem;
+  }
+
+  .chapter[data-stage="pedido"] {
+    --palco: 15.25rem;
+  }
+}
+
+/* No celular, das fotos ao chão tudo cabe entre o menu e o fim da janela */
+@media (max-width: 599px) {
+  .chapter[data-stage] {
+    --h: clamp(12.5rem, 100svh - 4rem - var(--palco) - var(--texto), (100vw - 2.5rem) / 1.24);
+  }
+
+  /* Com quatro e com duas linhas de descrição */
+  .chapter[data-stage="bento"] {
+    --texto: 17.25rem;
+  }
+
+  .chapter[data-stage="pedido"] {
+    --texto: 13.375rem;
+  }
+
+  .chapter[data-stage] .pair {
+    gap: 0.625rem;
+  }
+
+  .chapter[data-stage] h2 {
+    margin-top: 0;
+  }
+
+  .chapter[data-stage] .description {
+    margin-top: 0.25rem;
+  }
+
+  .chapter[data-stage="bento"] .description {
+    margin-top: 0.5rem;
+  }
+
+  .chapter[data-stage] .album {
+    padding-top: 0.125rem;
+  }
 }
 
 .pair {
@@ -131,6 +185,14 @@
     /* Deixa espaço na tela para o álbum e a cena dos personagens */
     --h: clamp(17rem, 100dvh - 23rem, 35rem);
     padding-top: 1.75rem;
+  }
+
+  .chapter[data-stage] {
+    --h: clamp(15.5rem, 100dvh - 7.25rem - var(--palco), 35rem);
+  }
+
+  .chapter[data-stage] .album {
+    padding-top: 0.5rem;
   }
 
   /* Sem cena embaixo, o capítulo respira um pouco mais */

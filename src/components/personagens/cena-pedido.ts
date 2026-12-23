@@ -126,9 +126,7 @@ export async function createProposalScene(
         fly(cast, actor, dt, (floor) => void reactToFall(cast, floor));
       }
       if (roaming) life.step(dt, elapsed);
-      const bothTalking = pedro.bubble.visible && luiza.bubble.visible;
-      luiza.bubbleLift =
-        bothTalking && Math.abs(pedro.x - luiza.x) < 190 ? 34 : 0;
+      luiza.bubbleLift = liftOver(pedro, luiza);
       pedro.step(dt, now);
       luiza.step(dt, now);
       bento.bubbleSide = bubbleSide(cast);
@@ -151,6 +149,20 @@ export async function createProposalScene(
     destroy();
     throw error;
   }
+}
+
+/** Quanto o balão de cima sobe para os dois não se cobrirem. */
+function liftOver(below: Actor, above: Actor): number {
+  const { bubble } = below;
+  if (!bubble.visible || !above.bubble.visible) return 0;
+  const left = bubble.leftFor(below.speech[0]);
+  const otherLeft = above.bubble.leftFor(above.speech[0]);
+  const apart =
+    otherLeft > left + bubble.width || left > otherLeft + above.bubble.width;
+  // Um no chão e o outro em cima de uma foto: cada balão na sua altura
+  const lower = above.speech[1] - above.bubble.height > below.speech[1];
+  if (apart || lower) return 0;
+  return Math.max(0, above.speech[1] - below.speech[1] + bubble.height + 4);
 }
 
 /** O balão do Bento foge de quem estiver mais perto. */

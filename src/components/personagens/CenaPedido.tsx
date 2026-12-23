@@ -1,12 +1,19 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { createPortal } from "react-dom";
 import styles from "./personagens.module.css";
 import type { SceneOptions } from "./scene";
 import { useScene } from "./useScene";
 
+interface CenaPedidoProps {
+  paused: boolean;
+  /** Lugar de "Rever o pedido", na linha do álbum. */
+  replaySlot: HTMLElement | null;
+}
+
 /** Palco 2, depois do capítulo do pedido. */
-export function CenaPedido({ paused }: { paused: boolean }) {
+export function CenaPedido({ paused, replaySlot }: CenaPedidoProps) {
   const [free, setFree] = useState(false);
   const create = useCallback(async (host: HTMLElement, options: SceneOptions) => {
     const { createProposalScene } = await import("./cena-pedido");
@@ -18,22 +25,23 @@ export function CenaPedido({ paused }: { paused: boolean }) {
   return (
     <>
       <div ref={hostRef} className={styles.stage} />
-      {!still && (
-        <div
-          className={`px-5 text-center text-sm text-text-secondary ${free ? "" : "invisible"}`}
-        >
-          <p>
-            Agora pode: puxe o Pedro e solte, ou coça as costas do Bento.
-          </p>
+      {!still &&
+        replaySlot &&
+        createPortal(
+          // O lugar fica guardado desde o começo: nada se mexe quando ele aparece
           <button
             type="button"
-            onClick={() => sceneRef.current?.replay()}
-            className="mt-2 cursor-pointer py-2 text-accent-strong underline underline-offset-4"
+            onClick={() => {
+              sceneRef.current?.replay();
+              // Com o álbum aberto, a cena está longe daqui
+              hostRef.current?.scrollIntoView({ block: "nearest" });
+            }}
+            className={`cursor-pointer py-1.5 text-sm text-accent-strong underline underline-offset-4 ${free ? "" : "invisible"}`}
           >
             Rever o pedido
-          </button>
-        </div>
-      )}
+          </button>,
+          replaySlot,
+        )}
     </>
   );
 }

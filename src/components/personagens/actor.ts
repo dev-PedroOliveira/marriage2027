@@ -69,6 +69,8 @@ export class Actor {
   patience: number | undefined;
 
   readonly bubble: Bubble;
+  /** Centro e base do balão, antes de subir por causa do outro. */
+  speech: Point = [0, 0];
   /** Mão levantada e pescoço, em coordenadas do palco. */
   hand: Point = [0, 0];
   neck: Point = [0, 0];
@@ -190,7 +192,9 @@ export class Actor {
     const above = this.action === "out" ? 28 : 24 * scale;
     this.bubbleTop +=
       (brow[1] - above - this.bubbleTop) * Math.min(1, dt * 14);
-    this.bubble.place(brow[0], this.bubbleTop - this.bubbleLift);
+    this.speech = [brow[0], this.bubbleTop];
+    const ceiling = this.y === 0 ? 0 : -Infinity;
+    this.bubble.place(brow[0], this.bubbleTop - this.bubbleLift, ceiling);
   }
 
   private placeBandages(brow: Point) {

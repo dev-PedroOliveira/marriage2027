@@ -39,8 +39,13 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Azul do menu: é a cor que o iPhone mostra em volta da página. O papel fica no conteúdo */
+html,
 body {
-  background-color: var(--bg);
+  background-color: var(--sky);
+}
+
+body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-variant-numeric: lining-nums;
@@ -55,7 +60,7 @@ h3 {
 }
 
 @layer base {
-  :where(a, button, input):focus-visible {
+  :where(a, button, input, textarea):focus-visible {
     outline: 2px solid var(--accent-strong);
     outline-offset: 3px;
   }

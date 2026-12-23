@@ -163,12 +163,12 @@ const ACTIONS: Record<Action, (t: number, now: number) => Partial<Pose>> = {
     const [bx, by] = arm(5 + shift * 2, 15 - breath * 2);
     return { x: shift * 5, sink: -7 + breath * 1.6, lean: breath * 0.5 - shift * 0.8, tilt: shift * 1.8, cx: -16 - shift * 5, dx: 20 - shift * 5, da: -15 * tap, ax, ay, bx, by };
   },
-  sit: (_, now) => ({ ...onKnees, sink: 160, lean: -5 + sin(now * 1.6) * 0.7, tilt: sin(now * 0.6) * 2, cx: 118, ca: -14 + 6 * sin(now * 2), dx: 92, da: -8 }),
+  sit: (_, now) => ({ ...onKnees, y: 8, sink: 160, lean: -5 + sin(now * 1.6) * 0.7, tilt: sin(now * 0.6) * 2, cx: 118, ca: -14 + 6 * sin(now * 2), dx: 92, da: -8 }),
   dangle: (_, now) => ({
     ...onKnees, ax: -34, ay: 126, sink: 168, lean: -3 + sin(now * 1.6), tilt: 3 * sin(now * 0.7),
     cx: 82 + 18 * sin(now * 2.6), cy: -88, ca: 10 * sin(now * 2.6 - 0.6), dx: 78 - 18 * sin(now * 2.6), dy: -88, da: -10 * sin(now * 2.6 - 0.6),
   }),
-  sleep: (_, now) => ({ ...onKnees, sink: 160 + 2 * sin(now * 1.1), lean: 3 + 2 * sin(now * 1.1), tilt: 9 + 2 * sin(now * 1.1 - 0.5), nod: 0.7, cx: 122, ca: -16, dx: 100, da: -12 }),
+  sleep: (_, now) => ({ ...onKnees, y: 8, sink: 160 + 2 * sin(now * 1.1), lean: 3 + 2 * sin(now * 1.1), tilt: 9 + 2 * sin(now * 1.1 - 0.5), nod: 0.7, cx: 122, ca: -16, dx: 100, da: -12 }),
   crouch: () => ({ sink: 62, lean: 17, nod: -0.5, ax: -82, ay: 92, bx: -60, by: 108, cx: -12, dx: 22 }),
   rise: (t) => ({ ...inAir, lean: -3, nod: -0.6, ax: 30, ay: -122, ae: 0.6, bx: 62, by: 92 + t * 20, cx: -30, cy: 8, ca: 46, dx: 34, dy: 62, da: 24, sink: -4 }),
   // Legs out for the ground.
@@ -213,7 +213,7 @@ const ACTIONS: Record<Action, (t: number, now: number) => Partial<Pose>> = {
     return { x: 14 * side, sink: 20 + 14 * cos(b * 2), lean: -6 * side, tilt: 9 * side, twist: 8 * side, turn: 0.4 * side, ax: -40 - 30 * side, ay: 30 - 80 * max(0, side), ae: 1, bx: 50 - 30 * side, by: 30 - 80 * max(0, -side), be: -1, ca: 26 * max(0, side), da: 26 * max(0, -side), cx: -26, dx: 32 };
   },
   hurt: (_, now) => ({ ...onKnees, sink: 158, lean: -3 + 1.5 * sin(now * 2), tilt: -7 + 2 * sin(now * 2 - 0.5), nod: 0.3, cx: 118, ca: -14, dx: 92, da: -8, ax: -34, ay: 120, bx: 18, by: -92, be: -1, front: 1 }),
-  out: (_, now) => ({ pivot: -300, rot: -90, y: 226, turn: 0.1, tilt: -5, lean: 0.6 * sin(now * 1.5), ax: 22, ay: 138, ae: -1, bx: -52, by: 96, be: -1, front: 1, cx: -30, ca: 12, dx: 34, da: 20 }),
+  out: (_, now) => ({ pivot: -300, rot: -90, y: 192, turn: 0.1, tilt: -5, lean: 0.6 * sin(now * 1.5), ax: 22, ay: 138, ae: -1, bx: -52, by: 96, be: -1, front: 1, cx: -30, ca: 12, dx: 34, da: 20 }),
   tend: (_, now) => ({ sink: 88, lean: 21 + sin(now * 2), nod: 0.5, tilt: 3, turn: 0.5, ax: 66, ay: 104, bx: 96 + 3 * sin(now * 3), by: 122, be: -1, cx: -62, ca: 52, dx: 48 }),
   propose: (_, now) => ({ sink: 88, lean: 3 + sin(now * 1.6), nod: -0.45, tilt: -4, turn: 0.55, ax: 44, ay: 84, bx: 112, by: 12 + 2 * sin(now * 2.2), be: -1, cx: -62, ca: 52, dx: 48 }),
   moved: (_, now) => ({ sink: -2 + 2 * sin(now * 5), lean: -4, tilt: 4 * sin(now * 2.4), nod: 0.3, turn: 0.4, ax: 26, ay: -66, ae: 1, bx: -16, by: -64, be: -1, front: 1 }),

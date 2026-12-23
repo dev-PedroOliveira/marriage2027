@@ -14,7 +14,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 bg-sky/90 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-40 bg-sky">
       <div className="mx-auto flex h-16 max-w-[76rem] items-center justify-between px-5 sm:px-8">
         <a
           href="#inicio"
@@ -61,7 +61,7 @@ export function Navbar() {
         <nav
           id="mobile-nav-menu"
           aria-label="Navegação mobile"
-          className="border-t border-[var(--border)] bg-sky/95 px-4 py-4 backdrop-blur-md md:hidden"
+          className="border-t border-[var(--border)] bg-sky px-4 py-4 md:hidden"
         >
           <ul className="mx-auto flex max-w-6xl flex-col gap-1">
             {NAV_LINKS.map((item) => (

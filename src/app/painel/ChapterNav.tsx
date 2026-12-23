@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Archive, ImageOff, type LucideIcon } from "lucide-react";
+import { Archive, ImageOff, ListChecks, type LucideIcon } from "lucide-react";
 import { STORY_CHAPTERS } from "@/data/couple";
 import type { FotoDaFlor } from "@/components/capa/fotos";
 import type { Album } from "@/lib/album";
@@ -9,6 +9,7 @@ import { photoCount } from "./ui";
 
 /** Itens do menu que não são capítulos. */
 export const COVER_VIEW = "capa";
+export const PLANS_VIEW = "planos";
 export const STORED_VIEW = "guardadas";
 
 // Só para a fileira de botões do celular
@@ -37,6 +38,7 @@ interface ChapterNavProps {
   cover: Cover;
   coverPhoto: FotoDaFlor;
   album: Album;
+  planCount: number;
   storedCount: number;
   view: string;
   onChange: (view: string) => void;
@@ -46,6 +48,7 @@ export function ChapterNav({
   cover,
   coverPhoto,
   album,
+  planCount,
   storedCount,
   view,
   onChange,
@@ -70,6 +73,15 @@ export function ChapterNav({
       thumb: album[id][0],
       icon: ImageOff,
     })),
+    {
+      id: PLANS_VIEW,
+      title: "Planos",
+      short: "Planos",
+      count: planCount === 1 ? "1 plano" : `${planCount} planos`,
+      shortCount: planCount,
+      icon: ListChecks,
+      className: "lg:mt-2 lg:border-t lg:border-neutral-200 lg:pt-3",
+    },
     {
       id: STORED_VIEW,
       title: "Guardadas",

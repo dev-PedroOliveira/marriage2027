@@ -9,6 +9,8 @@ export class Bubble {
   width = 0;
   height = 0;
   private left = 0;
+  /** Último lugar pedido: centro, base e altura máxima. */
+  private spot: [number, number, number] = [0, 0, 0];
   private readonly element: HTMLDivElement;
 
   constructor(private readonly stage: Stage) {
@@ -25,6 +27,7 @@ export class Bubble {
     this.width = this.element.offsetWidth;
     this.height = this.element.offsetHeight;
     this.left = seconds;
+    this.place(...this.spot);
   }
 
   hide() {
@@ -36,13 +39,19 @@ export class Bubble {
     if (this.left > 0 && (this.left -= dt) <= 0) this.hide();
   }
 
-  /** Centro e base do balão, sem sair das laterais do palco. */
-  place(center: number, bottom: number) {
-    const x = clamp(
+  /** Lado esquerdo do balão com esse centro, sem sair das laterais do palco. */
+  leftFor(center: number): number {
+    return clamp(
       center - this.width / 2,
       MARGIN,
       this.stage.width - this.width - MARGIN,
     );
-    this.element.style.transform = `translate(${x}px,${bottom - this.height}px)`;
+  }
+
+  /** `ceiling` é até onde ele pode subir: o alto do palco, para quem está no chão. */
+  place(center: number, bottom: number, ceiling: number) {
+    this.spot = [center, bottom, ceiling];
+    const y = Math.max(ceiling, bottom - this.height);
+    this.element.style.transform = `translate(${this.leftFor(center)}px,${y}px)`;
   }
 }
