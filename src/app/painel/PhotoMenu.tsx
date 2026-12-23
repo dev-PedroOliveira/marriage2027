@@ -111,7 +111,7 @@ export function ChapterPhotoMenu({
 }: ChapterPhotoMenuProps) {
   const position = album[chapterId].indexOf(src);
   const last = album[chapterId].length - 1;
-  const albumStart = SLOTS.length;
+  const firstAfter = SLOTS.length;
 
   return (
     <MenuShell src={src} alt={alt} onClose={onClose}>
@@ -149,22 +149,22 @@ export function ChapterPhotoMenu({
                 Depois
               </Item>
             )}
-            {last >= albumStart && position !== albumStart && (
+            {last >= firstAfter && position !== firstAfter && (
               <Item
                 icon={ArrowUpToLine}
                 onClick={() =>
-                  onEdit(movePhotoTo(album, chapterId, src, albumStart))
+                  onEdit(movePhotoTo(album, chapterId, src, firstAfter))
                 }
               >
-                Começo do álbum
+                Logo após os destaques
               </Item>
             )}
-            {last >= albumStart && position !== last && (
+            {last >= firstAfter && position !== last && (
               <Item
                 icon={ArrowDownToLine}
                 onClick={() => onEdit(movePhotoTo(album, chapterId, src, last))}
               >
-                Fim do álbum
+                Por último
               </Item>
             )}
           </Group>

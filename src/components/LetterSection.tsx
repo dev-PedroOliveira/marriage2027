@@ -26,7 +26,7 @@ export function LetterSection() {
   return (
     <section id="carta" aria-label="Carta" className={styles.section}>
       <div aria-hidden className={styles.lace} />
-      <div className={styles.stack}>
+      <div className={styles.stack} data-open={open || undefined}>
         <AnimatePresence initial={false}>
           {!open && (
             <motion.button

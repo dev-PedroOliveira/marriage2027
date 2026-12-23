@@ -4,7 +4,7 @@ import { Check, Trash2 } from "lucide-react";
 interface PhotoTileProps {
   src: string;
   alt: string;
-  /** Posição da foto, para o leitor de tela: "Grande", "Foto 4"… */
+  /** Posição da foto, para o leitor de tela: "Destaque 1", "Foto 4"… */
   label: string;
   badge?: string;
   /** Aviso no alto da foto, como "Na capa". */

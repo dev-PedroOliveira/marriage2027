@@ -6,7 +6,7 @@ import {
 } from "@/data/couple";
 
 /**
- * id do capítulo -> endereços em ordem: 1º = grande, 2º e 3º = pequenas, resto = álbum.
+ * id do capítulo -> endereços em ordem: os três primeiros são as fotos maiores e começam no centro.
  * A chave reservada `HIDDEN_KEY` guarda as fotos originais "apagadas" no painel.
  */
 export type Album = Record<string, string[]>;

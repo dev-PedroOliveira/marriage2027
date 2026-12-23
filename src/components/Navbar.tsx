@@ -15,7 +15,7 @@ export function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 bg-sky">
-      <div className="mx-auto flex h-16 max-w-[76rem] items-center justify-between px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-[110rem] items-center justify-between px-5 sm:px-8 lg:w-[90%] lg:px-0">
         <a
           href="#inicio"
           onClick={() => setMobileOpen(false)}

@@ -35,7 +35,7 @@ export interface StoryChapter {
   title: string;
   subtitle: string;
   description: string;
-  /** A 1ª mídia é a capa do capítulo, a 2ª e a 3ª aparecem ao lado. O resto fica no álbum. */
+  /** As três primeiras são as maiores da parede de fotos e começam no centro. */
   images: StoryMedia[];
 }
 

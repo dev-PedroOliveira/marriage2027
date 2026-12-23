@@ -8,18 +8,10 @@ import {
   type RefObject,
 } from "react";
 import { isUnlocked, subscribeUnlock } from "../PrivacyGate";
+import { useStill } from "../useStill";
 import type { Scene, SceneOptions } from "./scene";
 
 const LOAD_MARGIN = "800px 0px";
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
-function subscribeMotion(callback: () => void): () => void {
-  const query = window.matchMedia(REDUCED_MOTION);
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
-}
-
-const prefersStill = () => window.matchMedia(REDUCED_MOTION).matches;
 const onServer = () => false;
 
 interface SceneSetup<S extends Scene> {
@@ -49,7 +41,7 @@ export function useScene<S extends Scene>({
   const sceneRef = useRef<S | null>(null);
   const pausedRef = useRef(paused);
   const unlocked = useSyncExternalStore(subscribeUnlock, isUnlocked, onServer);
-  const still = useSyncExternalStore(subscribeMotion, prefersStill, onServer);
+  const still = useStill();
   const [failed, setFailed] = useState(false);
   const shown = !failed;
 

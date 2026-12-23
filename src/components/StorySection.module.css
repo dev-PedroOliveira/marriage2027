@@ -1,23 +1,29 @@
+/* Uma janela por capítulo, abaixo do menu; com cena, as fotos dividem a altura com ela */
 .chapter {
-  /* Altura da foto grande; as outras medidas saem dela */
-  --h: min(35rem, (100vw - 2.5rem) / 1.24);
-  --tone: var(--bg);
-  padding: 2.75rem 0 3.5rem;
-  background: var(--tone);
+  --palco: 0rem;
+  display: flex;
+  height: min(100svh - 4rem, 62rem);
+  min-height: 32rem;
+  flex-direction: column;
+  /* A parede vai de ponta a ponta, e os personagens entram de fora */
+  overflow-x: clip;
+  background: var(--bg);
 }
 
 .chapter[data-tone="blue"] {
-  --tone: var(--surface);
+  background: var(--surface);
+}
+
+/* Ainda sem fotos: só o texto, e a cena se houver */
+.chapter[data-empty] {
+  height: auto;
+  min-height: 0;
 }
 
 /*
- * Capítulos com cena. Os personagens pisam na borda do próximo capítulo, e
- * `--palco` é a altura da maior fala, para nenhum balão cobrir o texto.
+ * Os personagens pisam na borda do próximo capítulo, e `--palco` é a altura da
+ * maior fala, para nenhum balão cobrir as fotos.
  */
-.chapter[data-stage] {
-  padding-bottom: 0;
-}
-
 .chapter[data-stage="bento"] {
   --palco: 7.25rem;
 }
@@ -37,123 +43,47 @@
   }
 }
 
-/* No celular, das fotos ao chão tudo cabe entre o menu e o fim da janela */
-@media (max-width: 599px) {
-  .chapter[data-stage] {
-    --h: clamp(12.5rem, 100svh - 4rem - var(--palco) - var(--texto), (100vw - 2.5rem) / 1.24);
-  }
-
-  /* Com quatro e com duas linhas de descrição */
-  .chapter[data-stage="bento"] {
-    --texto: 17.25rem;
-  }
-
-  .chapter[data-stage="pedido"] {
-    --texto: 13.375rem;
-  }
-
-  .chapter[data-stage] .pair {
-    gap: 0.625rem;
-  }
-
-  .chapter[data-stage] h2 {
-    margin-top: 0;
-  }
-
-  .chapter[data-stage] .description {
-    margin-top: 0.25rem;
-  }
-
-  .chapter[data-stage="bento"] .description {
-    margin-top: 0.5rem;
-  }
-
-  .chapter[data-stage] .album {
-    padding-top: 0.125rem;
-  }
+/* Na frente das pétalas que passam: ver Petals.module.css */
+.space {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 0 0.5rem;
 }
 
-.pair {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
+.chapter[data-stage] .space {
+  gap: 0.375rem;
+  padding: 0.75rem 0 0;
+}
+
+.chapter[data-empty] .space {
+  padding-block: 2.75rem;
+}
+
+.gallery {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+
+.text {
   padding: 0 1.25rem;
 }
 
-/* ---------- Montagem ---------- */
-
-.photos {
-  position: relative;
-  flex-shrink: 0;
-  width: calc(var(--h) * 1.24);
-  height: var(--h);
+.era {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  color: var(--accent-strong);
+  font-size: 0.875rem;
 }
 
-.photos[data-count="1"] {
-  width: calc(var(--h) * 0.8);
-}
-
-.photos[data-count="2"] {
-  width: calc(var(--h) * 1.1);
-}
-
-.chapter button:has(> img) {
-  border-radius: 1.25rem;
-}
-
-.big {
-  width: calc(var(--h) * 0.8);
-  height: 100%;
-}
-
-.side {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: calc(var(--h) * 0.44 - 0.75rem);
-  height: calc(var(--h) * 0.55);
-}
-
-.side button:has(> img) {
-  border-radius: 999px;
-}
-
-.top {
-  position: absolute;
-  inset: 1.5% 28% 0;
-  pointer-events: none;
-}
-
-/* A única sobreposição, com borda da cor do fundo */
-.small {
-  position: absolute;
-  z-index: 1;
-  bottom: calc(var(--h) * 0.05);
-  left: calc(var(--h) * 0.7);
-  width: calc(var(--h) * 0.4);
-  height: calc(var(--h) * 0.38);
-  padding: 5px;
-  border-radius: 1.5rem;
-  background: var(--tone);
-  box-shadow: 0 8px 22px -8px rgba(27, 47, 73, 0.4);
-}
-
-/* ---------- Texto e álbum ---------- */
-
-.text {
-  width: 100%;
-  max-width: 36rem;
-}
-
-.textAlone {
-  max-width: 44rem;
-  padding: 0.75rem 0;
-  text-align: center;
-}
-
-.chapter h2 {
-  margin-top: 0.4rem;
+.text h2 {
+  width: fit-content;
   color: var(--accent-strong);
   font-family: var(--font-didone), Georgia, serif;
   font-size: 2.5rem;
@@ -162,70 +92,71 @@
 }
 
 .description {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
   color: var(--text-secondary);
-  line-height: 1.625;
+  line-height: 1.5;
 }
 
-.album {
-  max-width: 74rem;
-  margin: 0 auto;
-  padding: 1rem 1.25rem 0;
-  text-align: center;
-}
+@media (max-width: 599px) {
+  .chapter[data-stage] h2 {
+    font-size: 2.25rem;
+  }
 
-@media (min-width: 640px) {
-  .chapter h2 {
-    font-size: 3rem;
+  .chapter[data-stage] .description {
+    margin-top: 0.25rem;
   }
 }
 
 @media (min-width: 1024px) {
-  .chapter {
-    /* Deixa espaço na tela para o álbum e a cena dos personagens */
-    --h: clamp(17rem, 100dvh - 23rem, 35rem);
-    padding-top: 1.75rem;
-  }
-
-  .chapter[data-stage] {
-    --h: clamp(15.5rem, 100dvh - 7.25rem - var(--palco), 35rem);
-  }
-
-  .chapter[data-stage] .album {
-    padding-top: 0.5rem;
-  }
-
-  /* Sem cena embaixo, o capítulo respira um pouco mais */
-  .chapter:not([data-stage]) {
-    padding: 3rem 0;
-  }
-
-  .pair {
-    max-width: 1320px;
-    flex-direction: row;
-    justify-content: center;
-    gap: 3.5rem;
-    margin: 0 auto;
-    padding: 0 2rem;
-  }
-
-  .pair[data-flipped] {
-    flex-direction: row-reverse;
-  }
-
+  /* Título à esquerda e descrição à direita: sobra altura para as fotos */
   .text {
-    flex: 0 1 31rem;
-    min-width: 0;
+    display: flex;
+    width: min(90%, 110rem);
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 3rem;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  .text > div {
+    flex-shrink: 0;
+    max-width: 62%;
+  }
+
+  .description {
+    max-width: 33rem;
+    margin: 0;
+    padding-bottom: 0.3rem;
+  }
+
+  .text h2 {
+    font-size: 2.75rem;
   }
 }
 
 /* Em janela alta e larga sobra espaço para um título maior */
 @media (min-width: 1440px) and (min-height: 800px) {
-  .chapter h2 {
-    font-size: 4rem;
+  .text h2 {
+    font-size: 3.75rem;
   }
 
   .description {
     font-size: 1.125rem;
+  }
+}
+
+/* ---------- Chegada: o texto surge junto com as fotos ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .text {
+    transition:
+      opacity 420ms ease-out,
+      translate 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .chapter:not([data-arrived]) .text {
+    opacity: 0;
+    translate: 0 1.25rem;
   }
 }

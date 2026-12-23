@@ -468,7 +468,7 @@ export function AlbumEditor({
               />
               <PhotoGrid
                 {...gridProps}
-                title="Álbum"
+                title="Outras fotos"
                 photos={album[chapter.id].slice(SLOTS.length)}
                 firstNumber={SLOTS.length + 1}
                 label="Foto"

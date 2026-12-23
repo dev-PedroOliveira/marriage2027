@@ -23,12 +23,14 @@ import {
 } from "./hortensia";
 import { desenharPlanta, MURCHA, type Desenhos, type Planta, type Tipo } from "./planta";
 
-// Segundos depois da senha
+// Segundos no relógio da cena: ver PRESSA
 const CAMPO = 0.9;
 const HORTENSIAS = 2.2;
 const PRONTO = 3.7;
 const DEPOIS_DA_OITAVA = 0.75;
 const VENTANIA = 4.2;
+/** Na entrada o relógio da cena anda mais depressa: 3,7 s passam em 2,35 s. */
+const PRESSA = 3.7 / 2.35;
 
 const VERDES = ["#93aa86", "#a8b98f", "#7e9a83", "#bcc99c"];
 
@@ -124,6 +126,7 @@ export function criarCena(o: OpcoesDaCena): Cena {
   let soltas: Petala[] = [];
 
   let t = o.parado ? 100 : 0;
+  let brisa = 0; // relógio do vento, sempre no passo normal
   let avisou = false;
   let ventania = -99;
   let florada: { em: number; x: number } | null = null;
@@ -369,10 +372,10 @@ export function criarCena(o: OpcoesDaCena): Cena {
 
   function ventoEm(x: number, fase: number): number {
     const calmo =
-      Math.sin(t * 1.25 - x * 0.0046 + fase * 0.35) * 0.055 +
-      Math.sin(t * 2.3 + fase) * 0.018;
+      Math.sin(brisa * 1.25 - x * 0.0046 + fase * 0.35) * 0.055 +
+      Math.sin(brisa * 2.3 + fase) * 0.018;
     // Rajada que atravessa o campo da esquerda para a direita
-    const ciclo = (t % 8.5) / 3.4;
+    const ciclo = (brisa % 8.5) / 3.4;
     const centro = entre(-0.35, 1.45, ciclo) * w;
     const longe = (x - centro) / (Math.max(w, 700) * 0.2);
     const rajada = Math.exp(-longe * longe) * 0.17;
@@ -569,7 +572,8 @@ export function criarCena(o: OpcoesDaCena): Cena {
   }
 
   function passo(dt: number) {
-    t += dt;
+    t += avisou ? dt : dt * PRESSA;
+    brisa += dt;
     if (!avisou && t > PRONTO) {
       avisou = true;
       o.aoFicarPronta();
@@ -640,7 +644,8 @@ export function criarCena(o: OpcoesDaCena): Cena {
     const real = ultimo ? (agora - ultimo) / 1000 : 0.016;
     ultimo = agora;
     try {
-      passo(Math.min(0.05, real));
+      // Os primeiros quadros são os mais pesados: na entrada, sem perder tempo
+      passo(Math.min(avisou ? 0.05 : 0.15, real));
       desenhar();
     } catch {
       falhar();

@@ -10,7 +10,7 @@
 
 .lace {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   inset: 0 0 auto;
   height: var(--lace);
   background: url("/convite/renda.webp") center top / auto 100% repeat-x;
@@ -19,6 +19,8 @@
 
 /* Envelope e carta ocupam o mesmo lugar durante a troca */
 .stack {
+  position: relative;
+  z-index: 2; /* na frente das pétalas que passam */
   display: grid;
   justify-items: center;
 }
@@ -46,6 +48,37 @@
 
 .envelope:hover img {
   translate: 0 -3px;
+}
+
+/* De tempos em tempos ele se mexe, chamando o toque */
+@media (prefers-reduced-motion: no-preference) {
+  .stack:not([data-open]) .envelope img {
+    animation: call 6s ease-in-out 1.5s infinite;
+  }
+}
+
+@keyframes call {
+  0%,
+  76%,
+  100% {
+    rotate: 0deg;
+  }
+
+  81% {
+    rotate: -1.6deg;
+  }
+
+  86% {
+    rotate: 1.4deg;
+  }
+
+  91% {
+    rotate: -0.9deg;
+  }
+
+  96% {
+    rotate: 0.4deg;
+  }
 }
 
 .envelope span {

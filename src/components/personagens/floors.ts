@@ -14,10 +14,10 @@ export const HEADER = 64;
 const CLIMB_LIMIT = 520;
 const REMEASURE_EVERY = 1;
 
-/** A linha do palco e, acima dela, o título e as fotos marcados com `data-piso`. */
+/** A linha do palco e, acima dela, o título marcado com `data-piso`. */
 export class Floors {
   readonly line: Floor = { y: 0, left: 0, right: 0, bottom: 0 };
-  /** Título e fotos disponíveis agora. */
+  /** Títulos disponíveis agora. */
   ledges: Floor[] = [];
   /** O mesmo elemento mantém o mesmo piso, e quem está nele acompanha. */
   private readonly known = new WeakMap<Element, Floor>();
@@ -37,7 +37,7 @@ export class Floors {
     this.ledges = [];
   }
 
-  /** Relê título e fotos quando a página muda, e de tempos em tempos. */
+  /** Relê o título quando a página muda, e de tempos em tempos. */
   update() {
     const { clock, groundTop, root, width } = this.stage;
     this.line.right = width;
@@ -46,10 +46,9 @@ export class Floors {
     const stageLeft = root.getBoundingClientRect().left;
     this.ledges = [];
     for (const element of document.querySelectorAll<HTMLElement>("[data-piso]")) {
-      const isText = element.dataset.piso === "texto";
-      const box = isText ? firstLine(element) : element.getBoundingClientRect();
-      const y = box.top - groundTop + (isText ? box.height * 0.2 : 0);
-      // Escondido (álbum fechado) ou fora do lugar esperado
+      const box = firstLine(element);
+      const y = box.top - groundTop + box.height * 0.2;
+      // Fora do lugar esperado
       if (box.width <= 60 || y > -60) continue;
       const floor = this.known.get(element) ?? { ...this.line };
       floor.left = box.left - stageLeft;

@@ -25,6 +25,19 @@
   object-position: 58% 50%;
 }
 
+/* A paisagem respira; o degradê fica parado por cima, e as emendas não se mexem */
+@media (prefers-reduced-motion: no-preference) {
+  .photo {
+    animation: breathe 22s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes breathe {
+  to {
+    transform: scale(1.07);
+  }
+}
+
 @media (min-width: 768px) {
   .band {
     height: min(90svh, 100vw * 976 / 1600);
