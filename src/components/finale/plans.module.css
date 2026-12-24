@@ -1,0 +1,244 @@
+.plans {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(32px, 4.4vw, 80px);
+  width: var(--wide);
+  margin: clamp(40px, 7vh, 72px) auto 0;
+}
+
+/* Acompanha a altura da lista até um limite: com muitos planos, fica no alto e não estica */
+.place {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--wide) * 0.56);
+  padding: 12px 12px 0;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(43, 70, 100, 0.14),
+    0 22px 44px -22px rgba(43, 70, 100, 0.38);
+}
+
+.place div {
+  position: relative;
+  flex: 1;
+  min-height: 15rem;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.place img {
+  object-fit: cover;
+  object-position: 50% 55%;
+}
+
+.place figcaption {
+  padding: 12px 0 14px;
+  color: #33506f;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(1.25rem, 1.5vw, 1.5rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.heading {
+  margin-bottom: 14px;
+}
+
+.heading h2 {
+  color: var(--accent-strong);
+  font-family: var(--font-didone), Georgia, serif;
+  font-size: clamp(2.4rem, 3.6vw, 3.5rem);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+.heading p {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  text-wrap: balance;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #d8e5f0;
+}
+
+.plan {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 57px;
+  padding: 8px 0;
+  font-size: 1.125rem;
+  text-align: left;
+  transition: color 300ms;
+}
+
+button.plan {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button.plan:hover {
+    color: var(--accent-strong);
+  }
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.text > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.text small {
+  color: var(--accent-strong);
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.125rem;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.21;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .text small {
+    animation: appear 600ms ease 200ms both;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.plan input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  min-height: 41px;
+  background: none;
+}
+
+/* Quem mostra o foco é a linha embaixo, que escurece */
+.plan input:focus-visible {
+  outline: none;
+}
+
+.row:has(input:focus) {
+  border-color: var(--accent-strong);
+}
+
+.plan input::placeholder {
+  color: #5a7189;
+  opacity: 1;
+}
+
+.removed {
+  flex: 1;
+  padding: 16px 0;
+  color: var(--text-secondary);
+}
+
+.actions {
+  display: flex;
+  gap: 26px;
+  margin-top: 16px;
+}
+
+.action {
+  flex: none;
+  min-height: 44px;
+  color: var(--accent-strong);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.action:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--accent-strong);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--surface);
+}
+
+/* Com a lista larga, a foto não precisa de tanta altura para acompanhar cinco planos */
+@media (min-width: 1200px) {
+  .place {
+    max-height: calc(var(--wide) * 0.42);
+  }
+}
+
+@media (max-width: 767px) {
+  .plans {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
+  }
+
+  .place {
+    max-height: none;
+    padding: 9px 9px 0;
+  }
+
+  .place div {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 1.64;
+  }
+
+  .place figcaption {
+    padding: 9px 0 11px;
+  }
+
+  .heading {
+    text-align: center;
+  }
+
+  .plan {
+    gap: 12px;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .text {
+    display: block;
+  }
+
+  .text small {
+    display: block;
+    font-size: 1.0625rem;
+  }
+
+  .actions {
+    justify-content: center;
+  }
+}

@@ -1,0 +1,31 @@
+/* Um fundo só, do azul da carta principal ao papel. Tudo dentro dele segue --wide */
+.finale {
+  --wide: min(90vw, 90rem);
+  overflow-x: clip;
+  background: linear-gradient(
+    var(--surface-strong),
+    #dfebf5 9rem,
+    #f3f7fb 38rem,
+    var(--bg) 62rem
+  );
+}
+
+.footer {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(40px, 7vh, 72px);
+  padding-bottom: 44px;
+  color: var(--text-secondary);
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.21;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .finale {
+    --wide: calc(100vw - 40px);
+  }
+}

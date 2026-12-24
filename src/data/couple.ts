@@ -196,9 +196,11 @@ export const STORED_PHOTOS: StoryMedia[] = [
 
 export interface TimeCapsule {
   id: string;
-  title: string;
+  /** Título e motivo nas duas linhas em que aparecem na carta. */
+  title: [string, string];
+  /** Para qual momento a carta foi escrita: aparece antes de abrir. */
+  purpose: [string, string];
   unlockDateIso: string;
-  previewHint: string;
   message: string;
 }
 
@@ -231,33 +233,33 @@ export const NEW_YEAR_LETTER: NewYearLetter = {
 export const INITIAL_TIME_CAPSULES: TimeCapsule[] = [
   {
     id: "virada-2027",
-    title: "Virada 2026 → 2027",
-    unlockDateIso: "2026-12-20T00:00:00-03:00",
-    previewHint: "A primeira cápsula do nosso ano já pode ser aberta agora.",
+    title: ["Virada", "do ano"],
+    purpose: ["para começar o ano", "do nosso casamento"],
+    unlockDateIso: "2027-01-01T00:00:00-03:00",
     message:
       "Feliz ano do nosso casamento, meu amor! Que 2027 seja leve, cheio de saúde, conquistas na UERJ, muitos momentos com o Bento e a certeza de que o melhor ainda está por vir.",
   },
   {
     id: "nove-anos",
-    title: "9 anos de nós dois",
+    title: ["9 anos", "de nós dois"],
+    purpose: ["para o nosso", "aniversário de namoro"],
     unlockDateIso: "2027-04-14T00:00:00-03:00",
-    previewHint: "Guardada para o nosso aniversário de 9 anos juntos.",
     message:
       "Nove anos desde 14.04.2018 — e parece que cada ano ficou ainda melhor. Obrigado por escolher caminhar comigo por tanto tempo e por transformar cada fase em casa.",
   },
   {
     id: "um-mes",
-    title: "Falta apenas 1 mês",
+    title: ["Falta", "1 mês"],
+    purpose: ["para a reta final", "até o altar"],
     unlockDateIso: "2027-07-09T00:00:00-03:00",
-    previewHint: "Para abrir quando faltar exatamente um mês para o sim.",
     message:
       "Um mês! Respira fundo: cada detalhe vai sair lindo, mas o que mais importa já está pronto há 9 anos — nós dois. Aproveita cada segundo dessa reta final.",
   },
   {
     id: "grande-dia",
-    title: "O nosso sim",
+    title: ["O nosso", "sim"],
+    purpose: ["para a manhã", "do nosso casamento"],
     unlockDateIso: "2027-08-09T00:00:00-03:00",
-    previewHint: "Reservada para a manhã do nosso casamento.",
     message:
       "Chegou o dia, Luiza. 09.08.2027. Te encontro lá na frente, com o coração acelerado e a mesma certeza de sempre: você é o amor da minha vida.",
   },

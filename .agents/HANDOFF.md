@@ -2,82 +2,68 @@
 
 Status: aprovado
 
-> **Passo 23: parede curva nos seis capítulos.** O Passo 22 foi conferido (`tsc`, `lint` e `build` com 0) e o Pedro escolheu o **modelo 1**: "gostei muito do carrossel da parede curva. Vamos seguir com essa". Os Passos 21 e 22 estão na pasta, sem commit. Não desfazer.
+> **Passo 29: cartas com cara de papel, "Virada do ano" à meia-noite e mais pétalas.** O Passo 28 (cartas em 3D) foi auditado e aceito: é a base, e o que não está aqui não muda.
 
 ---
 
 ## Contexto & Objetivo
 
-Levar a parede curva de `/prova` para o site, um pouco mais rápida, bem resolvida no celular, e apagar o que foi descartado.
+O Pedro aprovou as cartas em 3D e pediu três coisas:
+1. O verso não pode parecer um plano chapado: textura de papel, amassado leve e sinal de que há uma carta dentro. Depois pediu o amassado também na frente.
+2. A carta grande e a "Virada do ano" pareciam a mesma. A grande é para antes da meia-noite; a "Virada do ano" passa a abrir só em 1º de janeiro.
+3. Mais pétalas passando, no site todo, sem pesar no visual.
+
+**A referência é o protótipo:** `.agents/prototipo-varal/varal.html` e as capturas da mesma pasta (`verso-*.png`, `carta-grande-*.png`, `computador.png`, `notebook.png`, `celular.png`). Ele é fixo a partir de agora. O link "teste" e a carta grande de mentira existem só nele.
 
 ---
 
 ## Especificação
 
-### 1. Nos seis capítulos
+### 1. Papel dos dois lados
 
-- Usar a composição da página de teste: no computador, título à esquerda, descrição à direita e a parede de ponta a ponta embaixo; no celular, texto em cima e parede embaixo.
-- Os fundos continuam alternando azul claro e papel. `--paper-rgb` acompanha cada um.
-- Cada capítulo cabe em uma janela, abaixo do menu, em 1366×641, 1920×945 e 390×700. No do Bento e no do pedido, junto com a cena, com os pés e as patas na borda do próximo capítulo e nenhum balão cobrindo nada, como no Passo 20.
-- **Sai "Abrir o álbum".** "Rever o pedido" fica ao lado de "O dia do sim", como na página de teste.
-- Durante o pedido as fotos quase param, e voltam depois do sim.
-- **Pisos:** no pedido, só o título e o chão. Rever quedas, arremesso e tempo parado (20, 30 e 40 s) com isso.
-- Pétalas por trás da parede. A entrada do capítulo continua suave e nunca mostra capítulo vazio a quem rola depressa.
-- **Quantidades reais no site publicado:** 19, 28, 14, 6, 3 e 25 fotos, nessa ordem. O capítulo com 3 tem que ficar tão cuidado quanto os outros: fotos grandes, sem parecer sobra. Capítulo sem foto continua só com o texto.
+- Copiar `.agents/prototipo-varal/relevo.webp` para `public/convite/`. Vermelho e verde são a inclinação do papel; azul é a silhueta da carta de dentro. **Não calcular o relevo no navegador**: leva 2,5 s.
+- O relevo entra na luz do shader, não pintado na textura, para o amassado mudar enquanto a carta gira. Força, volume do verso e espelhamento por carta (cada uma com um amassado) estão no protótipo.
+- A carta de dentro aparece difusa. Contorno nítido vira moldura, e isso já foi recusado. Sem o traço claro que havia na borda do verso.
+- Textos nítidos, com contraste de pelo menos 4,5:1 também nas partes sombreadas.
+- Na versão em CSS (sem WebGL2), frente e verso usam um papel parecido, em imagem.
+- **A frente usa o mesmo relevo, mais leve** (0,46, contra 0,62 no verso), para não brigar com a dobra. O lacre fica liso: é cera. Os títulos continuam nítidos.
 
-### 2. Velocidade
+### 2. As cartas
 
-"Um pouquinho mais rápido, muito pouco, mas que todo mundo perceba."
+- `virada-2027` passa a abrir em `2027-01-01T00:00:00-03:00`. Mensagem, id e as outras três datas não mudam.
+- No verso dela: `Abre em 1º de janeiro` (com "1º"; `formatDay` pode devolver "1 de janeiro").
+- As quatro com a cor cheia, sem a versão apagada das fechadas. A que já pode abrir mostra `Já pode abrir` na frente, embaixo do lacre, e `Abrir a carta` no verso. Depois de lida, sai o aviso da frente e o verso diz `Ler de novo`.
+- Quem estiver com a página aberta na virada vê a carta liberar sem recarregar.
+- Frase da seção: `Quatro cartas guardadas para os nossos dias. Vire cada uma para ver quando abre.`
+- A carta grande cresce: envelope com largura `min(100%, 38rem, 84svh)`. O texto, o jeito de abrir e a carta aberta não mudam.
 
-- Cerca de **35% a mais** no movimento sozinho: `DRIFT` de 20 para perto de 27, e o vai e vem das fileiras curtas na mesma proporção (0,22 para perto de 0,3).
-- Vale no celular também. Arrasto, inércia e impulso da rolagem ficam como estão.
+### 3. Pétalas
 
-### 3. Celular
-
-Nas capturas de 390×700, as fotos ficaram pequenas, sobretudo no pedido, com espaço vazio em cima e embaixo da fileira.
-
-- **Fotos maiores valem mais que muitas fotos.** Deixa de valer o mínimo de 5 na tela: bastam 3 ou 4 aparecendo. A parede preenche a altura livre entre o texto e a cena.
-- No pedido, a fileira deve chegar perto de 170 px de altura, se couber. No capítulo alto, as duas fileiras crescem até usar a altura livre.
-- A curva continua visível, mas sem espremer rosto nas pontas.
-- Arrastar para o lado gira a parede; para cima e para baixo a página rola sempre, mesmo começando em cima de uma foto. Um arrasto na diagonal não pode travar nenhum dos dois. Soltar tem inércia.
-- Tocar amplia a foto certa, também com a parede em movimento.
-- Testar em 360×640, 390×700 e 430×790.
-
-### 4. Peso, o ponto mais delicado
-
-Serão seis paredes em WebGL na mesma página, mais os personagens, que também usam. **Navegadores de celular limitam quantos contextos ficam vivos e derrubam os mais antigos.**
-
-- Manter vivas só as paredes perto da tela, no máximo duas ou três; as outras liberam contexto e texturas e são recriadas ao voltar, no ponto em que estavam, sem piscar. Se preferir um contexto só para todas, tudo bem: explicar a escolha.
-- Os personagens nunca podem perder o deles por causa das fotos.
-- Se o WebGL falhar, a versão parada também tem que ficar bonita, com todas as fotos alcançáveis. **Testar esse caminho**, que ficou sem teste.
-- Se o contexto cair no meio, tentar recriar uma vez antes de desistir.
-
-### 5. Limpeza
-
-- Apagar `src/app/prova/`, `flight.ts`, `mosaic.ts`, `src/components/photos/`, o álbum em `StorySection` e o que mais ficar sem uso, como `MediaTile`. Tirar de `Gallery` e do motor o que só existia para trocar de modelo.
-- **Painel:** nada muda no funcionamento. Só rever os textos que falam da foto grande, das duas pequenas ou do álbum do site: agora as três primeiras são as **maiores da parede e começam no centro**. A prévia de destaques não pode sugerir a montagem antiga.
+- Uma brisa contínua, da capa ao rodapé: 9 no celular e até 20 no computador, com tamanhos, velocidades e transparência diferentes. Ao passar de uma parte para outra, uma rajada curta. Valores no protótipo.
+- Um único `canvas` 2D fixo, no lugar de `Petals.tsx`. Acima do fundo das seções e abaixo de fotos, textos, cartas e personagens: `z-index` 1, e o conteúdo com 2 ou mais, inclusive em `finale/`. Nunca recebe toque.
+- **Sombra das cartas sempre atrás da carta.** Criar um contexto de empilhamento no botão põe a sombra na frente e deixa tudo cinza (já aconteceu duas vezes).
+- Acompanham de leve a rolagem. Na capa, passam pelo céu, sem cobrir o nome, a contagem nem as fotos das flores.
+- Param com a aba escondida, com foto ampliada ou carta aberta. Durante o pedido, metade. Não existem com movimento reduzido nem na tela da senha.
 
 ### O que não fazer
 
-- Não mudar textos dos capítulos, roteiro, falas, quedas nem a coçadinha. Não mudar o formato salvo.
+- Não mudar os planos, a foto, o fio, o giro das cartas, os capítulos, as cenas, a parede de fotos nem o painel. Nenhum enfeite além do que está aqui.
 - Sem biblioteca nova. O nome é **Luiza**, sem acento.
-- Sem `commit`, sem `push`. **Nunca testar com o Blob real.** No site publicado, só olhar. Não encerrar o servidor do Pedro na porta 3000.
-- Não apagar nem alterar `.album-local/` e `public/album-local/`, se existirem.
+- Sem `commit`, sem `push`. **Nunca testar com o Blob real.** Não encerrar o servidor do Pedro na porta 3000. Não mexer em `.album-local/` nem em `public/album-local/`.
 
 ---
 
 ## Critérios de Aceitação
 
-O Pedro achou os testes demorados demais. **Uma rodada bem feita no fim, sem repetir o que já foi conferido nos Passos 21 e 22.**
+Uma rodada bem feita no fim, sem medição de quadros por segundo.
 
-- [x] `tsc`, `lint` e `build` com 0. Em produção local, `/` e `/painel` 200 e `/prova` 404, sem erro no console.
-- [x] Os seis capítulos cabem na janela em 1366×641, 1920×945 e 390×700, com as quantidades reais (19, 28, 14, 6, 3 e 25). Capturas de todos em 1920 e 390.
-- [x] Pedido completo, três quedas e coçadinha, no computador e no celular, sem balão cobrindo texto ou foto.
-- [x] Toque, arrasto e rolagem no celular simulado, no capítulo alto e no pedido.
-- [x] Descer e subir a página inteira três vezes: nenhuma parede some, nenhum personagem some, poucos contextos vivos.
-- [x] Versão sem WebGL e movimento reduzido conferidos.
-- [ ] **Uma** medição rápida de fluidez, com a página inteira, no celular simulado lento. Se passar de 50 quadros por segundo, está bom.
-- [x] Capturas em `.agents/prova-convite/` com o prefixo `parede-`.
+- [x] `tsc`, `lint` e `build` com 0. Em produção local, `/` e `/painel` 200, sem erro no console.
+- [x] Frente e verso lado a lado com o protótipo em 1905×928, 1366×641 e 390×700, parado e no meio do giro. Conferir também 360×640. Versão sem WebGL2.
+- [x] Datas simuladas: 24/12/2026 (as quatro fechadas), 31/12 às 23h59 passando para 1º/01 com a página aberta, 14/04, 09/07 e 09/08/2027.
+- [x] Carta grande: envelope inteiro na janela nos quatro tamanhos; abrir e ler.
+- [x] Pétalas na capa, em cada capítulo, na carta, no varal e nos planos: sempre atrás do conteúdo, sem atrapalhar toque, arraste e rolagem. Pausas e movimento reduzido.
+- [x] Sem rolagem lateral. Paredes, personagens e cartas continuam aparecendo depois de descer e subir a página.
+- [x] Capturas em `.agents/prova-convite/` com o prefixo `papel-`.
 
 ---
 
@@ -93,43 +79,36 @@ npm run build; $LASTEXITCODE
 
 ## Relatório do Executor
 
-**Resultado:** a parede curva está nos seis capítulos. Um critério ficou no limite: a fluidez deu 49,8 quadros por segundo, com uma travada que não vem da parede. Sem commit, sem push.
+**Entregue em 24/12/2026**, já com o amassado na frente (versão das 01:12 deste arquivo). Sem `commit` nem `push`. O servidor da porta 3000 não foi tocado, e nada foi testado com o Blob real.
 
-### Arquivos
-- **Reescritos:** `StorySection.tsx` e `.module.css`; em `gallery/`, `Gallery.tsx`, `engine.ts`, `wall.ts`, `renderer.ts`, `textures.ts` e `gallery.module.css`.
-- **Novos:** `gallery/geometry.ts`, `gallery/files.ts` (fotos já baixadas) e `useStill.ts` (movimento reduzido, usado também pelos personagens).
-- **Ajustados:** `CenaPedido.tsx`, `floors.ts` (só o título e o chão), `useScene.ts` e os comentários de `couple.ts` e `album.ts`.
-- **Painel, só textos e prévia:** "Destaque 1, 2 e 3" do mesmo tamanho, "Outras fotos", "Logo após os destaques" e "Por último".
-- **Apagados:** `src/app/prova/`, `src/components/photos/`, `flight.ts`, `mosaic.ts`, `model.ts` e `MediaTile.tsx`.
+**Arquivos**
+- Cartas: `shaders.ts`, `renderer.ts`, `faces.ts`, `engine.ts` e `text.ts` em `src/components/finale/card/`; `LetterLine.tsx` e `line.module.css`.
+- Imagens novas em `public/convite/`: `relevo.webp` (cópia do protótipo), `envelope-papel.webp` e `verso-papel.webp` (versão em CSS), geradas por `scripts/convite/papel.mjs` com a mesma conta de luz do shader.
+- Datas: `couple.ts` (só a data da `virada-2027`) e `formatDay` em `letters.ts` (garante o "1º").
+- Pétalas: `src/components/petals/` (`Petals.tsx`, `flight.ts`, `breeze.ts` e o CSS), no lugar de `Petals.tsx` e `Petals.module.css`, apagados. `breeze.ts` é por onde a foto ampliada, a folha da carta e o pedido mandam parar ou reduzir.
+- Só empilhamento ou esse aviso: `capa.module.css`, `StorySection`, `Lightbox.tsx`, `LetterSheet.tsx`, `plans.module.css`, `finale.module.css` e `page.tsx`. `LetterSection.module.css`: largura do envelope.
 
-### Decisões
-- **Um contexto WebGL por parede, vivo só perto da tela, no máximo 3.** As outras soltam contexto e texturas, mas guardam a posição e os arquivos baixados. Um contexto único exigiria copiar cada quadro para outra tela.
-- **Contexto tomado pelo navegador:** recria uma vez. Se cair de novo em menos de 10 s, entra a versão parada.
-- **`--paper-rgb` saiu:** só o voo usava. A parede é transparente e mostra o fundo do capítulo.
-- **Velocidade:** `DRIFT` 27 e vai e vem 0,3, no computador e no celular.
-- **Celular:** curva mais suave (27 graus nas pontas, eram 44). Duas fileiras só quando saem grandes; o pedido e o Bento em 390×700 têm uma.
-- **Computador:** a fileira única mostra umas 7 fotos em vez de 8, para o capítulo do Bento não ficar vazio.
+**Diferenças em relação ao protótipo**
+- O `z-index` 2 fica no conjunto das cartas, nunca no botão: a sombra continua atrás de cada carta, e as pétalas passam atrás das duas.
+- A seção da carta grande manteve a renda e os espaços de hoje; só o envelope cresceu.
+- As pétalas saem por um lado e voltam pelo outro também nos saltos do menu.
+- Na versão em CSS, as quatro cartas têm o mesmo amassado, e ele não muda com o giro.
 
-### Critérios
-1. **Validação:** `tsc`, `lint` e `build` 0. `/` e `/painel` 200, `/prova` 404. Console sem erro.
-2. **Seis capítulos:** todos cabem em 1366×641 (577/577), 1920×945 (881/881) e 390×700 (636/636), com 19, 28, 14, 6, 3 e 25 fotos. Também em 360×640 e 430×790. Nenhuma foto cobre texto. Fileira do pedido no celular: 231 px.
-3. **Cenas:** pedido completo, "Rever o pedido", três quedas, arremesso e coçadinha, em 1366 e 390. 45 s parado, em 1920 e 390. Nenhum balão sobre texto ou foto.
-4. **Celular simulado (390×700):** toque, arrasto com inércia, rolagem e diagonais certos no capítulo alto e no pedido.
-5. **Página inteira três vezes:** as seis paredes e os dois personagens continuaram. Máximo de 5 contextos vivos, contando os 2 dos personagens. A parede volta no mesmo ponto.
-6. **Sem WebGL e movimento reduzido:** conferidos. Sem WebGL, todas as fotos ficam em uma fileira que rola para o lado, e a última abre.
-7. **Fluidez, não marcado:** 49,8 quadros por segundo no celular simulado 4 vezes mais lento, com uma travada de 667 ms.
-8. **Capturas:** `parede-*` em `.agents/prova-convite/`.
+**Resultado de cada critério** (Chrome, com toque simulado)
+1. `tsc`, `lint` e `build` 0. `/` e `/painel` 200, e nenhum erro no console de `/`.
+2. Posições a no máximo 1 px do protótipo nos quatro tamanhos. Frente e verso comparados parados e no meio do giro (densidade 2). Sem WebGL2, as cartas aparecem com papel e viram.
+3. Datas: todas certas, inclusive 31/12 passando para 1º/01 com a página aberta.
+4. Envelope grande inteiro na janela nos quatro tamanhos (altura até 603 de 641 px no notebook). Abre e se lê.
+5. Pétalas: 9 no celular, 14 em 1366 e 20 em 1905; atrás do conteúdo em todas as partes, sem receber toque. Param com aba escondida, foto ampliada e folha da carta; metade no pedido; rajada na troca de parte; nenhuma na tela da senha nem com movimento reduzido.
+6. Rolagem lateral 0. Paredes, personagens e cartas aparecem depois de descer e subir. No máximo 5 contextos WebGL vivos.
+7. 28 capturas `papel-` (sete por tamanho).
 
-### Achados na rodada, já corrigidos
-- Com a parede girando, o toque às vezes não abria a foto.
-- Com movimento reduzido, o React acusava erro de montagem.
-- O limite de paredes vivas chegava a ser ultrapassado por uma.
+**Contraste** (fundo mais escuro atrás das letras, carta parada, em 1366 e 390): verso 5,4 ou mais, frente 5,0 ou mais, com uma exceção. No celular, a dobra desenhada do envelope cruza o "s" final de "9 anos / de nós dois" e ali cai para 3,6. É a dobra, não o amassado; o protótipo tem o mesmo cruzamento.
 
-### Para o Construtor decidir
-A travada vem dos personagens: `texImage2D` abre os desenhos do Pedro e da Luiza (2048×1024) quando a cena do pedido se aproxima, 294 e 316 ms no aparelho simulado lento. Esse código já está no site publicado. Dá para abrir as imagens fora da tela principal (`createImageBitmap`), mas o Safari pode tratar a transparência de outro jeito e deixar bordas escuras. Por isso não mexi sem poder testar em um iPhone.
+**Para o Construtor decidir**
+- "Carta aberta" foi entendida como a folha das cartas do varal. Com a carta grande aberta, as pétalas continuam passando atrás do papel: ela não fecha, e pararia tudo até o fim da visita.
 
-### Não testado
-iPhone e Safari reais, Firefox e Blob real. No Safari, olhar primeiro o toque com a parede girando e a volta ao site depois de trocar de aplicativo.
+**Não testado:** iPhone, Safari e Firefox. FPS não foi medido, como combinado.
 
 ---
 

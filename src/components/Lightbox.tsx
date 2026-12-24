@@ -1,9 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { StoryMedia } from "@/data/couple";
+import { askBreeze } from "./petals/breeze";
 
 interface Rect {
   left: number;
@@ -46,6 +47,8 @@ export function Lightbox({
 
   const step = (delta: number) =>
     onChange((index + delta + items.length) % items.length);
+
+  useEffect(() => askBreeze("stop"), []);
 
   // <dialog> nativo: prende o foco, fecha com Esc e devolve o foco à foto clicada
   useLayoutEffect(() => {

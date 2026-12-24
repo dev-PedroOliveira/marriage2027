@@ -20,7 +20,7 @@
 /* Envelope e carta ocupam o mesmo lugar durante a troca */
 .stack {
   position: relative;
-  z-index: 2; /* na frente das pétalas que passam */
+  z-index: 2; /* na frente das pétalas */
   display: grid;
   justify-items: center;
 }
@@ -31,8 +31,7 @@
 
 .envelope {
   align-self: start;
-  width: min(100%, 27rem);
-  padding: 0.5rem;
+  width: min(100%, 38rem, 84svh); /* Inteiro na janela, também no computador baixo */
   cursor: pointer;
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: 1.5rem;
@@ -147,9 +146,5 @@
   .section {
     --lace: 56px;
     padding-bottom: 5rem;
-  }
-
-  .envelope {
-    width: 30rem;
   }
 }

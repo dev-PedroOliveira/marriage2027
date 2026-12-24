@@ -1,13 +1,14 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { StoryChapter } from "@/data/couple";
 import { Gallery, type GalleryHandle } from "./gallery/Gallery";
 import { Lightbox } from "./Lightbox";
 import { CenaBento } from "./personagens/CenaBento";
 import { CenaPedido } from "./personagens/CenaPedido";
-import { Petals } from "./Petals";
+import { askBreeze } from "./petals/breeze";
 import styles from "./StorySection.module.css";
+import { useArrival } from "./useArrival";
 
 const SCENES: Record<string, "bento" | "pedido" | undefined> = {
   "nossa-familia": "bento",
@@ -28,9 +29,13 @@ function Chapter({ chapter, tone, paused, open, onOpen }: ChapterProps) {
   const { id, era, title, description, images } = chapter;
   const scene = SCENES[id];
   const gallery = useRef<GalleryHandle>(null);
-  const { ref, arrived } = useArrival();
+  // Quem rola depressa já encontra o texto no lugar ou quase
+  const { ref, arrived } = useArrival<HTMLElement>("0px 0px -8% 0px");
   const [proposing, setProposing] = useState(false);
   const [replaySlot, setReplaySlot] = useState<HTMLSpanElement | null>(null);
+
+  // No pedido, metade das pétalas
+  useEffect(() => (proposing ? askBreeze("half") : undefined), [proposing]);
 
   const show = (photo: number | null) => {
     onOpen(photo);
@@ -49,14 +54,12 @@ function Chapter({ chapter, tone, paused, open, onOpen }: ChapterProps) {
     >
       <div className={styles.space}>
         <div className={styles.text}>
-          <div>
-            <p className={styles.era}>
-              {era}
-              {scene === "pedido" && <span ref={setReplaySlot} />}
-            </p>
-            {/* No pedido, dá para subir no título */}
-            <h2 data-piso={scene === "pedido" ? "" : undefined}>{title}</h2>
-          </div>
+          <p className={styles.era}>
+            {era}
+            {scene === "pedido" && <span ref={setReplaySlot} />}
+          </p>
+          {/* No pedido, dá para subir no título */}
+          <h2 data-piso={scene === "pedido" ? "" : undefined}>{title}</h2>
           <p className={styles.description}>{description}</p>
         </div>
         {images.length > 0 && (
@@ -94,51 +97,23 @@ function Chapter({ chapter, tone, paused, open, onOpen }: ChapterProps) {
   );
 }
 
-/** Marca a primeira vez que o capítulo aparece na janela. */
-function useArrival() {
-  const ref = useRef<HTMLElement>(null);
-  const [arrived, setArrived] = useState(false);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        setArrived(true);
-      },
-      // Quem rola depressa já encontra o texto no lugar ou quase
-      { rootMargin: "0px 0px -8% 0px" },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return { ref, arrived };
-}
-
 export function StorySection({ chapters }: { chapters: StoryChapter[] }) {
   const [active, setActive] = useState<{ id: string; photo: number } | null>(null);
 
   return (
     <div id="historia" className="scroll-mt-16">
       {chapters.map((chapter, i) => (
-        <Fragment key={chapter.id}>
-          {i > 0 && <Petals />}
-          <Chapter
-            chapter={chapter}
-            tone={i % 2 === 0 ? "blue" : "paper"}
-            paused={active !== null}
-            open={active?.id === chapter.id ? active.photo : null}
-            onOpen={(photo) =>
-              setActive(photo === null ? null : { id: chapter.id, photo })
-            }
-          />
-        </Fragment>
+        <Chapter
+          key={chapter.id}
+          chapter={chapter}
+          tone={i % 2 === 0 ? "blue" : "paper"}
+          paused={active !== null}
+          open={active?.id === chapter.id ? active.photo : null}
+          onOpen={(photo) =>
+            setActive(photo === null ? null : { id: chapter.id, photo })
+          }
+        />
       ))}
-      {/* Do último capítulo para a carta */}
-      <Petals />
     </div>
   );
 }

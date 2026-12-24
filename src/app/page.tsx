@@ -1,12 +1,12 @@
 import type { Viewport } from "next";
 import { unstable_cache } from "next/cache";
 import { Capa } from "@/components/capa/Capa";
+import { Finale } from "@/components/finale/Finale";
 import { LetterSection } from "@/components/LetterSection";
 import { Navbar } from "@/components/Navbar";
+import { Petals } from "@/components/petals/Petals";
 import { PrivacyGate } from "@/components/PrivacyGate";
 import { StorySection } from "@/components/StorySection";
-import { Year2027Section } from "@/components/Year2027Section";
-import { COUPLE } from "@/data/couple";
 import { buildChapters } from "@/lib/album";
 import { listPhotos, readLatest } from "@/lib/album-store";
 import { buildCover, dropMissing } from "@/lib/cover";
@@ -37,15 +37,12 @@ export default async function HomePage() {
       <Navbar />
 
       <main className="bg-bg">
+        <Petals />
         <Capa fotos={buildCover(cover)} />
         <StorySection chapters={buildChapters(album)} />
         <LetterSection />
-        <Year2027Section plans={plans} />
+        <Finale plans={plans} />
       </main>
-
-      <footer className="bg-bg px-5 pt-4 pb-12 text-center font-serif text-xl italic text-text-secondary">
-        Feito por {COUPLE.groom.name} para {COUPLE.bride.name}, com amor.
-      </footer>
     </>
   );
 }

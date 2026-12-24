@@ -1,0 +1,61 @@
+/* Medidas em `em`: 1em é o lado do quadro da flor */
+.flower {
+  position: relative;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  font-size: 34px;
+  pointer-events: none;
+}
+
+.bud,
+.floret {
+  position: absolute;
+  background: url("/convite/flores.webp") no-repeat;
+}
+
+.bud {
+  --size: 0.813em;
+  inset: 0.088em auto auto 0.206em;
+  width: calc(var(--size) * 0.75);
+  height: var(--size);
+  background-position: calc(var(--size) * -5.02) 0;
+  background-size: calc(var(--size) * 8.225) var(--size);
+  transform-origin: 30% 90%;
+  transition: 400ms ease 200ms;
+  transition-property: transform, opacity;
+}
+
+.flower[data-open] .bud {
+  opacity: 0;
+  transform: scale(0.4);
+  transition-delay: 0ms;
+}
+
+.floret {
+  --size: 0.392em;
+  inset: calc(50% - var(--size) / 2) auto auto calc(50% - var(--size) / 2);
+  width: calc(var(--size) * 0.98);
+  height: var(--size);
+  background-position: calc(var(--size) * var(--from) / -200) 0;
+  background-size: calc(var(--size) * 8.225) var(--size);
+  opacity: 0;
+  transform: rotate(calc(var(--turn) - 70deg)) scale(0);
+  transition: 300ms ease-in;
+  transition-property: transform, opacity;
+}
+
+.flower[data-open] .floret {
+  opacity: 1;
+  transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  transition: 750ms cubic-bezier(0.25, 0.8, 0.3, 1) var(--wait);
+  transition-property: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bud,
+  .floret,
+  .flower[data-open] .floret {
+    transition: none;
+  }
+}

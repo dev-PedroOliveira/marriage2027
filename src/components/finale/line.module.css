@@ -1,0 +1,192 @@
+.section {
+  position: relative;
+  overflow-x: clip; /* A folga para as cartas girarem passa da borda da janela */
+  scroll-margin-top: 4rem;
+}
+
+/* Título, cartas, planos e rodapé: na frente das pétalas */
+.heading {
+  position: relative;
+  z-index: 2;
+  padding: clamp(22px, 4.4vh, 44px) 20px 0;
+  text-align: center;
+}
+
+.heading h2 {
+  color: var(--accent-strong);
+  font-family: var(--font-didone), Georgia, serif;
+  font-size: clamp(2.4rem, 3.6vw, 3.5rem);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+.heading p {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 1.0625rem;
+  text-wrap: balance;
+}
+
+/* O z-index fica aqui, e nunca em cada carta: nela, a sombra passaria para a frente */
+.letters {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(20px, 2.6vw, 44px);
+  width: var(--wide);
+  margin: clamp(18px, 3.4vh, 34px) auto 0;
+}
+
+/* ---------- Fio e lâmpadas ---------- */
+
+/* Absoluto na grade: a fileira (grid-row) é a referência, sem ocupar o lugar de uma carta */
+.cord {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.light {
+  opacity: 0.28;
+  transition: opacity 700ms;
+}
+
+/* Acendem uma a uma, da esquerda para a direita */
+.letters[data-lit] .light {
+  opacity: 1;
+  transition-delay: calc(var(--n) * 55ms);
+}
+
+/* ---------- Cartas ---------- */
+
+/* De baixo para cima: sombra, carta, fio com as luzes, prendedor.
+   A carta não pode ter z-index, para as partes dela se misturarem com o fio e o canvas. */
+
+.letter {
+  position: relative;
+  display: block;
+  align-self: start;
+  width: 100%;
+  margin-top: var(--y, 40px);
+  aspect-ratio: 666 / 472;
+  cursor: grab;
+  touch-action: pan-y; /* O dedo para o lado gira a carta; para cima e para baixo, rola a página */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.letter:active {
+  cursor: grabbing;
+}
+
+.shadow {
+  position: absolute;
+  inset: 18% 5% -7%;
+  border-radius: 12px;
+  background: rgba(43, 70, 100, 0.24);
+  filter: blur(18px);
+}
+
+.layer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.layer canvas {
+  position: absolute;
+  max-width: none;
+}
+
+/* A mesma carta em CSS 3D, enquanto o WebGL2 não está no ar */
+.flat {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  perspective: var(--eye, 1000px);
+}
+
+.letters[data-live] .flat {
+  visibility: hidden;
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+.sheet:empty {
+  background: url("/convite/envelope-papel.webp") center / 100% 100%;
+}
+
+.sheet canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+
+.sheet canvas:last-child {
+  transform: rotateY(180deg);
+}
+
+.peg {
+  position: absolute;
+  z-index: 3;
+  top: -9px;
+  left: 50%;
+  width: 10px;
+  height: 32px;
+  margin-left: -5px;
+  pointer-events: none;
+}
+
+.preview {
+  position: absolute;
+  z-index: 2;
+  top: 2px;
+  right: 8px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.6875rem;
+}
+
+@media (max-width: 767px) {
+  .heading p {
+    font-size: 1rem;
+  }
+
+  .letters {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 14px;
+    width: calc(100vw - 28px);
+  }
+
+  .letter {
+    margin-top: var(--y, 17px);
+  }
+
+  .peg {
+    top: -8px;
+    width: 8px;
+    height: 24px;
+    margin-left: -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light {
+    transition: none;
+  }
+}

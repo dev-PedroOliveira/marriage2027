@@ -1,0 +1,13 @@
+/*
+ * Acima do fundo das seções e abaixo do que há nelas: textos, fotos, cartas e
+ * flores da capa usam z-index 2 ou mais.
+ */
+.petals {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh; /* No iPhone, não muda quando a barra do Safari aparece ou some */
+  pointer-events: none;
+}
