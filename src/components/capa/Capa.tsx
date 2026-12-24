@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -13,9 +14,11 @@ import { useReducedMotion } from "framer-motion";
 import { Countdown } from "../Countdown";
 import { Lightbox } from "../Lightbox";
 import { isUnlocked, subscribeUnlock } from "../PrivacyGate";
+import { PlanFlower } from "../finale/PlanFlower";
 import { criarCena, type Cena } from "./cena";
+import { esperarFoto, type Chegada } from "./chegada";
 import type { FotoDaFlor } from "./fotos";
-import { VISIVEL } from "./hortensia";
+import { VISIVEL, type FotoNaFlor } from "./hortensia";
 import { lugares, medir } from "./lugares";
 import styles from "./capa.module.css";
 
@@ -29,10 +32,47 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
   const botoesRef = useRef<(HTMLButtonElement | null)[]>([]);
   const cena = useRef<Cena | null>(null);
   const abertasRef = useRef<number[]>([]);
+  const naFlor = useRef<FotoNaFlor[]>([]);
+  const chegadas = useRef<(Chegada | null)[]>([]);
+  /** Tocadas antes de a foto chegar: abrem sozinhas quando ela fica pronta. */
+  const tocadas = useRef(new Set<number>());
   const [abertas, setAbertas] = useState<number[]>([]);
   const [pronta, setPronta] = useState(false);
   const [falhou, setFalhou] = useState(false);
   const [vendo, setVendo] = useState<number | null>(null);
+  /** Endereços das fotos já prontas. */
+  const [prontas, setProntas] = useState<string[]>([]);
+
+  const abrir = useCallback((i: number) => {
+    tocadas.current.delete(i);
+    cena.current?.abrir(i);
+    if (abertasRef.current.includes(i)) return;
+    abertasRef.current = [...abertasRef.current, i];
+    setAbertas(abertasRef.current);
+  }, []);
+
+  // Vem antes da cena, que já nasce sabendo quais fotos chegaram
+  useEffect(() => {
+    const lista = fotos.map(({ foco }): FotoNaFlor => ({ foco, pronta: null }));
+    naFlor.current = lista;
+    const esperas = fotos.map(({ src }, i) => {
+      const imagem = botoesRef.current[i]?.querySelector("img");
+      if (!imagem) return null;
+      return esperarFoto(imagem, {
+        aoChegar(foto) {
+          lista[i].pronta = foto;
+          cena.current?.fotoChegou(i);
+          setProntas((antes) => (antes.includes(src) ? antes : [...antes, src]));
+          if (tocadas.current.has(i) || abertasRef.current.includes(i)) abrir(i);
+        },
+        aoDesistir: () => cena.current?.esperar(i, false),
+      });
+    });
+    chegadas.current = esperas;
+    return () => {
+      for (const espera of esperas) espera?.parar();
+    };
+  }, [fotos, abrir]);
 
   useEffect(() => {
     if (!liberado || falhou) return;
@@ -57,11 +97,7 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
           atlas,
           parado,
           abertas: abertasRef.current,
-          fotos: fotos.map(({ foco }, i) => {
-            const imagem = botoes[i].querySelector("img");
-            if (!imagem) throw new Error("foto fora do lugar");
-            return { imagem, foco };
-          }),
+          fotos: naFlor.current,
           aoFicarPronta: () => setPronta(true),
           aoFalhar: () => setFalhou(true),
         });
@@ -88,6 +124,7 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
         botao.style.left = `${flores[i].x}px`;
         botao.style.top = `${flores[i].y}px`;
         botao.style.width = `${coroa}px`;
+        botao.style.fontSize = `${coroa}px`;
       });
     };
     arrumar();
@@ -99,14 +136,24 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
     cena.current?.pausar(vendo !== null);
   }, [vendo]);
 
+  /** A foto está à vista na flor. */
+  const temFoto = (i: number) =>
+    falhou ? prontas.includes(fotos[i].src) : abertas.includes(i);
+
   const tocarFlor = (i: number) => {
-    if (falhou || abertas.includes(i)) {
+    if (temFoto(i)) {
       setVendo(i);
       return;
     }
-    cena.current?.abrir(i);
-    abertasRef.current = [...abertas, i];
-    setAbertas(abertasRef.current);
+    if (!falhou) {
+      if (naFlor.current[i].pronta) {
+        abrir(i);
+        return;
+      }
+      tocadas.current.add(i);
+      cena.current?.esperar(i, true);
+    }
+    chegadas.current[i]?.tentar();
   };
 
   const noBotao = (event: PointerEvent) =>
@@ -172,10 +219,11 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
           onFocus={() => cena.current?.destacar(i, true)}
           onBlur={() => cena.current?.destacar(i, false)}
           aria-label={
-            falhou || abertas.includes(i)
+            temFoto(i)
               ? `Flor ${i + 1} de ${total}: ver a foto maior. ${alt}`
               : `Flor ${i + 1} de ${total}: abrir foto`
           }
+          data-foto={temFoto(i) || undefined}
           className={styles.flor}
         >
           {/* O canvas desenha a partir desta imagem; ela só aparece se ele falhar */}
@@ -189,6 +237,11 @@ export function Capa({ fotos }: { fotos: FotoDaFlor[] }) {
             loading="eager"
             style={{ objectPosition: `${foco.x * 100}% ${foco.y * 100}%` }}
           />
+          {falhou && !temFoto(i) && (
+            <span className={styles.fechada}>
+              <PlanFlower open />
+            </span>
+          )}
         </button>
       ))}
 

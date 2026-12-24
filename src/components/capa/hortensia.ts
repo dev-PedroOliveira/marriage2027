@@ -8,8 +8,6 @@ const DENTRO = 20; // as do meio formam o anel da frente; as de fora, o de trás
 /** Quanto do diâmetro da coroa a foto ocupa, já descontada a borda de flores. */
 export const VISIVEL = 0.385;
 const FOTO = 0.43;
-/** Atrás da foto, da cor das flores: algumas acabam antes da borda do círculo. */
-export const FUNDO = "#8aaade";
 /** Raio do cacho fechado: cresce menos que a coroa, para o campo não pesar. */
 const FECHADO = 0.268;
 /** Segundos até a coroa assentar. */
@@ -30,10 +28,16 @@ interface Florzinha {
   brota: number;
 }
 
+/** Uma foto já decodificada. */
+export interface FotoPronta {
+  desenho: HTMLImageElement | ImageBitmap;
+  /** Altura dividida pela largura. */
+  proporcao: number;
+}
+
 export interface FotoNaFlor {
-  imagem: HTMLImageElement;
-  /** A foto já aberta na memória, para a flor não engasgar no toque. */
-  pronta?: ImageBitmap;
+  /** `null` até chegar: enquanto isso, a flor não se abre. */
+  pronta: FotoPronta | null;
   foco: { x: number; y: number; raio: number };
 }
 
@@ -151,19 +155,25 @@ export function desenharCacho(
 function desenharFoto(
   ctx: CanvasRenderingContext2D,
   raio: number,
-  { imagem, pronta, foco }: FotoNaFlor,
+  { pronta, foco }: FotoNaFlor,
 ) {
+  if (!pronta) return;
+  const { desenho, proporcao } = pronta;
+  const w = (raio * VISIVEL) / FOTO / foco.raio;
+  const h = w * proporcao;
+  const pintarFoto = (vezes: number) =>
+    ctx.drawImage(desenho, -foco.x * w * vezes, -foco.y * h * vezes, w * vezes, h * vezes);
+  // Quanto falta para a foto alcançar o círculo pelo lado em que ela acaba antes
+  const cobre =
+    raio / Math.min(foco.x * w, (1 - foco.x) * w, foco.y * h, (1 - foco.y) * h);
+
   ctx.save();
   ctx.beginPath();
   ctx.arc(0, 0, raio, 0, VOLTA);
   ctx.clip();
-  ctx.fillStyle = FUNDO;
-  ctx.fillRect(-raio, -raio, raio * 2, raio * 2);
-  if (imagem.complete && imagem.naturalWidth) {
-    const w = (raio * VISIVEL) / FOTO / foco.raio;
-    const h = (w * imagem.naturalHeight) / imagem.naturalWidth;
-    ctx.drawImage(pronta ?? imagem, -foco.x * w, -foco.y * h, w, h);
-  }
+  // Por baixo, a mesma foto ampliada: a borda nunca fica reta nem vazia
+  if (cobre > 1) pintarFoto(cobre);
+  pintarFoto(1);
   ctx.restore();
 }
 

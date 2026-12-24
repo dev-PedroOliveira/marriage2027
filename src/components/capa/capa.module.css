@@ -210,7 +210,19 @@
   display: none;
 }
 
-.cena[data-falhou] .flor img {
+/* Sem o canvas, a flor fechada fica no lugar até a foto chegar */
+.fechada {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.fechada > span {
+  font-size: 0.8em;
+}
+
+.cena[data-falhou] .flor[data-foto] img {
   border: 4px solid #fff;
   box-shadow: 0 0 0 3px var(--accent);
   opacity: 1;

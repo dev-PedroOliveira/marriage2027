@@ -32,6 +32,14 @@ const VENTANIA = 4.2;
 /** Na entrada o relógio da cena anda mais depressa: 3,7 s passam em 2,35 s. */
 const PRESSA = 3.7 / 2.35;
 
+/** Pontos por pixel: o que a capa procura ter e o mínimo se o aparelho não der conta. */
+const NITIDEZ = { celular: { cheia: 3, minima: 2 }, computador: { cheia: 2, minima: 1.5 } };
+/** Intervalo mediano, em ms, que conta como lento. A 30 quadros por segundo, que é economia de energia, são 33. */
+const LENTO = 45;
+const AMOSTRA = 90;
+/** Quadros fora da conta depois de uma pausa: os primeiros são irregulares. */
+const RETOMADA = 12;
+
 const VERDES = ["#93aa86", "#a8b98f", "#7e9a83", "#bcc99c"];
 
 interface Tufo {
@@ -53,6 +61,8 @@ interface Hortensia {
   pende: number;
   nasce: number;
   aberta: boolean;
+  /** Já foi tocada, mas a foto ainda não chegou. */
+  espera: boolean;
   /** Momento do toque; muito antigo se já estava aberta. */
   tocou: number;
   solta: number;
@@ -93,7 +103,10 @@ export interface OpcoesDaCena {
 }
 
 export interface Cena {
+  /** Só com a foto pronta: uma flor aberta nunca fica vazia. */
   abrir: (i: number) => void;
+  esperar: (i: number, sim: boolean) => void;
+  fotoChegou: (i: number) => void;
   destacar: (i: number, sim: boolean) => void;
   mover: (clientX: number, clientY: number) => void;
   tocar: (clientX: number, clientY: number) => void;
@@ -113,7 +126,7 @@ export function criarCena(o: OpcoesDaCena): Cena {
   let h = 0;
   let fundo = 0; // a tela passa da janela: ver medir()
   let dpr = 1;
-  let nitidez = 1; // cai se o aparelho não der conta
+  let economiza = false; // o aparelho não deu conta da nitidez cheia
   let onde: Lugares;
   let textos: Caixa[] = [];
   let d!: Desenhos;
@@ -139,6 +152,10 @@ export function criarCena(o: OpcoesDaCena): Cena {
 
   const escalaEm = (y: number) =>
     entre(0.42, 1.2, limitar((y - onde.chao) / (h - onde.chao), 0, 1.12));
+  function nitidez() {
+    const { cheia, minima } = NITIDEZ[w < 600 ? "celular" : "computador"];
+    return Math.min(economiza ? minima : cheia, window.devicePixelRatio || 1);
+  }
   const unidade = () => limitar(h / 900, 0.66, 1.1) * (w < 600 ? 0.86 : 1);
 
   function assarTudo() {
@@ -298,19 +315,23 @@ export function criarCena(o: OpcoesDaCena): Cena {
     plantas = [...plantas, ...novas].sort((a, b) => a.y - b.y);
   }
 
+  function dimensionar() {
+    dpr = nitidez();
+    o.tela.width = Math.round(w * dpr);
+    o.tela.height = Math.round(fundo * dpr);
+  }
+
   function montar() {
     const medidas = medir(o.caixa);
     ({ w, h, fundo, textos } = medidas);
     if (!w || !h) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1) * nitidez;
-    o.tela.width = Math.round(w * dpr);
-    o.tela.height = Math.round(fundo * dpr);
+    dimensionar();
     onde = lugares(medidas);
     const primeira = hortensias.length === 0;
 
     hortensias = onde.flores.map((lugar, i) => {
       const antes = hortensias[i];
-      const aberta = antes ? antes.aberta : o.abertas.includes(i);
+      const aberta = antes ? antes.aberta : o.abertas.includes(i) && o.fotos[i].pronta !== null;
       const pe = Math.min(h + 24, lugar.y + onde.coroa * 1.22);
       return {
         x: lugar.x,
@@ -320,6 +341,7 @@ export function criarCena(o: OpcoesDaCena): Cena {
         pende: Math.max(0.01, lugar.folga / (onde.coroa * 1.22)),
         nasce: primeira && !o.parado ? HORTENSIAS + ((i * 5) % 8) * 0.12 : -99,
         aberta,
+        espera: antes?.espera ?? false,
         tocou: -99,
         solta: 0,
         destaque: false,
@@ -439,7 +461,10 @@ export function criarCena(o: OpcoesDaCena): Cena {
     ctx.rotate(angulo * 1.1);
     let pulsa = 1;
     if (tt !== null && tt < 1.1) pulsa += Math.sin((tt / 1.1) * Math.PI) * 0.05 - (tt < 0.12 ? Math.sin((tt / 0.12) * Math.PI) * 0.06 : 0);
-    if (!f.aberta && !o.parado) {
+    if (f.espera && !o.parado) {
+      // Tocada, espera a foto respirando sem parar
+      pulsa += Math.sin(t * 3.2) * 0.035;
+    } else if (!f.aberta && !o.parado) {
       // De vez em quando uma delas respira
       const vez = (t * 0.55 + i * 0.37) % 3;
       if (vez < 0.6 && idade > 2.5) pulsa += Math.sin((vez / 0.6) * Math.PI) * 0.055;
@@ -630,8 +655,8 @@ export function criarCena(o: OpcoesDaCena): Cena {
   let visivel = true;
   let pausada = false;
   let acabou = false;
-  let lentos = 0;
-  let contados = 0;
+  let intervalos: number[] = [];
+  let ignorar = RETOMADA;
 
   function falhar() {
     parar();
@@ -651,27 +676,33 @@ export function criarCena(o: OpcoesDaCena): Cena {
       falhar();
       return;
     }
-    // Aparelho lento: menos pontos na tela em vez de menos quadros
-    contados++;
-    if (real > 0.024) lentos++;
-    if (contados === 90) {
-      if (lentos > 45 && dpr > 1) {
-        nitidez *= Math.max(0.7, 1 / dpr);
-        dpr = Math.min(2, window.devicePixelRatio || 1) * nitidez;
-        o.tela.width = Math.round(w * dpr);
-        o.tela.height = Math.round(fundo * dpr);
-        for (const f of hortensias) f.parada = null;
-        assarTudo();
-      }
-      contados = 0;
-      lentos = 0;
+    if (avisou && !economiza) medirRitmo(real * 1000);
+  }
+
+  /** Aparelho lento: menos pontos na tela em vez de menos quadros. Uma vez só. */
+  function medirRitmo(intervalo: number) {
+    if (ignorar > 0) {
+      ignorar--;
+      return;
     }
+    intervalos.push(intervalo);
+    if (intervalos.length < AMOSTRA) return;
+    const mediano = intervalos.sort((a, b) => a - b)[AMOSTRA / 2];
+    intervalos = [];
+    if (mediano <= LENTO) return;
+    economiza = true;
+    if (nitidez() === dpr) return;
+    dimensionar();
+    for (const f of hortensias) f.parada = null;
+    assarTudo();
   }
 
   function parar() {
     cancelAnimationFrame(quadro);
     quadro = 0;
     ultimo = 0;
+    intervalos = [];
+    ignorar = RETOMADA;
   }
 
   function acertar() {
@@ -731,41 +762,20 @@ export function criarCena(o: OpcoesDaCena): Cena {
     }
     acertar();
   });
-  const fotoChegou = () => {
-    for (const f of hortensias) f.parada = null;
-    if (o.parado) acertar();
-    else prepararFotos();
-  };
-  /** Abre as fotos fora do laço, antes do primeiro toque. */
-  function prepararFotos() {
-    if (typeof createImageBitmap === "undefined") return;
-    for (const foto of o.fotos) {
-      if (!foto.imagem.complete || !foto.imagem.naturalWidth) continue;
-      createImageBitmap(foto.imagem).then(
-        (pronta) => {
-          foto.pronta = pronta;
-        },
-        () => {
-          // Sem problema: a flor usa a própria imagem
-        },
-      );
-    }
-  }
 
   montar();
   olho.observe(o.tela);
   regua.observe(o.tela);
   document.addEventListener("visibilitychange", acertar);
-  for (const { imagem } of o.fotos) imagem.addEventListener("load", fotoChegou);
   acertar();
   if (o.parado) o.aoFicarPronta();
-  else prepararFotos();
 
   return {
     abrir(i) {
       const f = hortensias[i];
-      if (!f || f.aberta) return;
+      if (!f || f.aberta || !o.fotos[i].pronta) return;
       f.aberta = true;
+      f.espera = false;
       f.tocou = o.parado ? -99 : t;
       f.destaque = false;
       f.nasce = Math.min(f.nasce, t - 2);
@@ -779,7 +789,17 @@ export function criarCena(o: OpcoesDaCena): Cena {
         return;
       }
       soltarPetalas(w < 600 ? 6 : 10, f.x, f.y);
-      if (todas) florada = { em: t + DEPOIS_DA_OITAVA, x: f.x };
+      if (todas && !florido) florada = { em: t + DEPOIS_DA_OITAVA, x: f.x };
+    },
+    esperar(i, sim) {
+      const f = hortensias[i];
+      if (f) f.espera = sim && !f.aberta;
+    },
+    fotoChegou(i) {
+      const f = hortensias[i];
+      if (!f) return;
+      f.parada = null;
+      if (o.parado) acertar();
     },
     destacar(i, sim) {
       const f = hortensias[i];
@@ -834,7 +854,6 @@ export function criarCena(o: OpcoesDaCena): Cena {
       olho.disconnect();
       regua.disconnect();
       document.removeEventListener("visibilitychange", acertar);
-      for (const { imagem } of o.fotos) imagem.removeEventListener("load", fotoChegou);
     },
   };
 }

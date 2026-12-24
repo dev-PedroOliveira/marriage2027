@@ -1,4 +1,5 @@
 import type { StoryMedia } from "@/data/couple";
+import { Retry } from "@/lib/retry";
 import type { PhotoFiles } from "./files";
 
 /** Quantas fotos nítidas ficam na placa de vídeo ao mesmo tempo. */
@@ -18,7 +19,8 @@ export class Textures {
   private readonly ready = new Map<number, PhotoTexture>();
   private readonly used = new Map<number, number>();
   private readonly loading = new Set<string>();
-  private readonly failed = new Set<string>();
+  /** As que falharam, até chegarem. */
+  private readonly retries = new Map<string, Retry>();
   private wanted: number[] = [];
   private clock = 0;
   private width = 384;
@@ -37,6 +39,7 @@ export class Textures {
   /** As texturas vão embora com o contexto. */
   destroy() {
     this.alive = false;
+    for (const retry of this.retries.values()) retry.stop();
   }
 
   get(photo: number): PhotoTexture | undefined {
@@ -45,7 +48,7 @@ export class Textures {
 
   /** Ainda vai chegar; uma foto que falhou não segura as outras. */
   isPending(photo: number): boolean {
-    return !this.ready.has(photo) && !this.failed.has(String(photo));
+    return !this.ready.has(photo) && !this.retries.has(String(photo));
   }
 
   /** Chamado a cada desenho com o que está na tela, seguido do que vem depois. */
@@ -77,7 +80,7 @@ export class Textures {
 
   private async add(photo: number, full: boolean) {
     const key = `${photo}${full ? "+" : ""}`;
-    if (this.loading.has(key) || this.failed.has(key)) return;
+    if (this.loading.has(key) || this.retries.get(key)?.waiting) return;
     this.loading.add(key);
     try {
       const file = await (full ? this.files.sharp(photo, this.width) : this.files.preview(photo));
@@ -93,10 +96,12 @@ export class Textures {
         const { width, height } = this.images[photo];
         this.ready.set(photo, { aspect: width / height, small: handle, full: null, sharp: 0 });
       }
+      this.retries.get(key)?.stop();
+      this.retries.delete(key);
       this.forget();
     } catch {
-      // Sem esta foto, a galeria segue com as outras
-      this.failed.add(key);
+      // Sem esta foto, a galeria segue com as outras; ela volta a ser pedida se ainda estiver por perto
+      if (this.alive) this.retry(key);
     } finally {
       this.loading.delete(key);
       if (this.alive) {
@@ -104,6 +109,12 @@ export class Textures {
         this.load();
       }
     }
+  }
+
+  private retry(key: string) {
+    const retry = this.retries.get(key) ?? new Retry(() => this.load());
+    this.retries.set(key, retry);
+    retry.failed();
   }
 
   private upload(bitmap: ImageBitmap): WebGLTexture {

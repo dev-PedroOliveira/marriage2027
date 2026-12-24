@@ -76,7 +76,6 @@ export class GalleryEngine {
   /** Foto sob o dedo no começo do toque: girando, ela já é outra quando ele solta. */
   private pressed: number | null = null;
   private pressedAt = { x: 0, y: 0, time: 0 };
-  private scrollY = window.scrollY;
   /** A galeria inteira surge junta, já com as prévias. */
   private shown = 0;
   private width = 0;
@@ -94,7 +93,6 @@ export class GalleryEngine {
 
     const { signal } = this.lifetime;
     document.addEventListener("visibilitychange", () => this.sync(), { signal });
-    window.addEventListener("scroll", () => this.onScroll(), { passive: true, signal });
     this.listen();
     this.watch(NEAR, (near) => {
       this.near = near;
@@ -361,7 +359,6 @@ export class GalleryEngine {
         id: event.pointerId, x: event.clientX, y: event.clientY, moving: false,
         lastX: event.clientX, lastAt: event.timeStamp, speed: 0,
       };
-      if (event.pointerType !== "mouse") wall.hover(photoAt(event));
     });
     on("pointermove", (event) => {
       if (event.pointerType === "mouse" && !options.still) {
@@ -450,18 +447,10 @@ export class GalleryEngine {
     if (!drag || drag.id !== event.pointerId) return;
     this.drag = null;
     this.host.toggleAttribute("data-dragging", false);
-    if (event.pointerType !== "mouse") wall.hover(null);
     if (!drag.moving) return;
     const stopped = event.timeStamp - drag.lastAt > 90;
     if (!options.still) wall.release(stopped ? 0 : drag.speed);
     else if (Math.abs(event.clientX - drag.x) > 40) this.nudge(event.clientX < drag.x ? 1 : -1);
-  }
-
-  private onScroll() {
-    const moved = window.scrollY - this.scrollY;
-    this.scrollY = window.scrollY;
-    // Um salto do menu não é um empurrão
-    if (this.raf && Math.abs(moved) < 400) this.wall.scroll(moved);
   }
 }
 

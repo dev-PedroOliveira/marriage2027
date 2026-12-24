@@ -227,14 +227,6 @@ export class Wall {
     for (const row of this.rows) row.speed = clamp(velocity, -3200, 3200);
   }
 
-  scroll(dy: number) {
-    const limit = this.space.width * 0.55;
-    for (const row of this.rows) {
-      const push = row.direction * Math.abs(dy) * 1.1;
-      row.speed = clamp(row.speed + push, -limit, limit);
-    }
-  }
-
   /** Setas: 1 avança, -1 volta. */
   nudge(step: 1 | -1, still: boolean) {
     const jump = this.space.width * 0.42;

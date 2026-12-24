@@ -1,6 +1,8 @@
 import Image from "next/image";
 import type { FotoDaFlor } from "@/components/capa/fotos";
-import { FUNDO } from "@/components/capa/hortensia";
+
+/** Da cor das flores, enquanto a foto não chega. */
+const FUNDO = "#8aaade";
 
 interface FlowerCropProps {
   photo: FotoDaFlor;
