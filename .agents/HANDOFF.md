@@ -2,77 +2,125 @@
 
 Status: aprovado
 
-> **Passo 30: flores nítidas na capa, parede em ritmo constante e imagem ao compartilhar o link.** O Passo 29 (papel, "Virada do ano" e pétalas) foi auditado, aceito e publicado no commit `6bd58a6`.
+> **Passo 31: os textos do Pedro.** O Passo 30 (flores nítidas, parede em ritmo constante e imagem do link) foi auditado, aceito e publicado no commit `aa0e0e3`.
 
 ---
 
 ## Contexto & Objetivo
 
-O Pedro abriu o site publicado no iPhone e viu três coisas:
-1. As fotos das flores da capa estão borradas, e uma flor ficou sem foto, só com um círculo azul.
-2. As fotos dos capítulos aceleram quando ele rola a página. Quer o contrário: "constante, passando de um lado para o outro de uma forma lenta, mas harmônica".
-3. No WhatsApp, o link aparece sem imagem.
+O Pedro achou os textos dos capítulos e da carta genéricos e ditou os novos. O Construtor deixou a redação final abaixo. **Copiar palavra por palavra**: não melhorar, não encurtar, não trocar pontuação e não acrescentar travessão.
 
-**Causas já reproduzidas** no site publicado (`.agents/referencias/celular/`: `flores-iphone.png` é o print dele; `flores-defeito.png` mostra normal, a 30 quadros e com uma foto que falhou; `repetir-defeito.mjs` é o roteiro, com os argumentos `pasta nome 390 700 porta url normal|30|falha`):
-- **Borrão:** o iPhone dele estava no Modo Pouca Energia, que limita a página a 30 quadros por segundo. Em `capa/cena.ts`, `laco()` conta todo quadro acima de 24 ms como lento e baixa `nitidez` sem parar: 2 → 1,4 → 1 ponto por pixel, em uma tela que tem 3.
-- **Flor vazia:** a foto que falha ao baixar nunca é pedida de novo. Além disso, quando o `ImageBitmap` fica pronto, a flor já guardada em `parada` não é refeita.
-- **Parede:** `onScroll()` em `gallery/engine.ts` chama `wall.scroll()`, que soma a rolagem à velocidade.
+Havia também um erro de fato: em Medicina, a Luiza **passou no vestibular e entrou** na UERJ. Ela ainda não se formou nem dá plantão.
+
+**Nada muda no visual**, nas fotos, na ordem dos capítulos, nas cenas nem no painel.
 
 ---
 
 ## Especificação
 
-### 1. Nitidez da capa (`src/components/capa/cena.ts`)
+### 1. Capítulos (`src/data/couple.ts`)
 
-- Densidade de partida: até 3 em tela com menos de 600 px de largura; até 2 nas outras.
-- Um limite de 30 quadros por segundo **não é lentidão**. Só baixar quando o intervalo **mediano** de 90 quadros passar de 45 ms, contando apenas depois da entrada (`avisou`) e sem os primeiros quadros após uma pausa.
-- Baixa uma vez só, e nunca para menos de 2 no celular nem de 1,5 no computador (ou a densidade do aparelho, se for menor).
+Não mudar nenhum `id`: é por ele que o painel guarda as fotos.
 
-### 2. Fotos das flores (`cena.ts`, `hortensia.ts`)
+| `id` | `era` | `title` |
+|---|---|---|
+| `onde-tudo-comecou` | Desde 14 de abril de 2018 | Onde tudo começou, o início da nossa história |
+| `oito-anos-juntos` | *(não muda)* | *(não muda)* |
+| `nossa-familia` | *(sai)* | *(não muda)* |
+| `nosso-pedido` | *(não muda)* | *(não muda)* |
+| `dra-luiza-uerj` | *(não muda)* | Ver você realizar o seu sonho |
+| `nossos-dias-14` | *(sai)* | *(não muda)* |
 
-- Uma foto só vale como pronta depois de decodificada. Quando ela fica pronta, a `parada` **daquela flor** é refeita.
-- Falhou ao baixar: tentar de novo após cerca de 1, 3 e 8 segundos, e também quando a conexão ou a página voltar. Uma foto nova pelo painel continua funcionando.
-- **Nunca mostrar o círculo azul vazio.** Tocou antes de a foto chegar: a flor continua fechada, respirando de leve, e abre sozinha assim que a foto fica pronta. Se todas as tentativas falharem, ela segue fechada, e um novo toque tenta outra vez.
-- A contagem ("3 de 8") e a florada final só contam flores abertas de verdade. O nome acessível do botão acompanha.
-- **A foto preenche o círculo inteiro.** Hoje, com o enquadramento no máximo, ela acaba antes da borda e aparecem lados retos com azul no canto (ver o print). Por baixo dela, desenhar a mesma foto ampliada até cobrir o círculo. O enquadramento escolhido no painel não muda.
-- Vale também para o movimento reduzido e para a versão sem canvas.
+`description` de cada um:
 
-### 3. Parede dos capítulos (`src/components/gallery/`)
+**`onde-tudo-comecou`**
+```text
+Alguns dos nossos primeiros momentos juntos. A gente era muito novo e não tinha noção do quanto ainda ia ser feliz. Esse é o primeiro capítulo da nossa história. Obrigado por tudo, meu amor.
+```
 
-- Tirar o efeito da rolagem: `wall.scroll()`, `onScroll()` e `scrollY`. A velocidade de hoje (`DRIFT`, `SWING`) é a que ele aprovou: não mexer.
-- Encostar o dedo para rolar também não pode mudar o ritmo: tirar o `wall.hover()` do `pointerdown` de toque. O toque já usa `pressed` e não depende dele. No computador, o mouse em cima continua deixando mais devagar.
-- Continuam: arrastar de lado com inércia, setas, e quase parar durante o pedido.
-- Em `textures.ts`, uma foto que falhou tenta de novo, no mesmo ritmo do item 2, em vez de ficar em `failed` para sempre.
+**`oito-anos-juntos`**: não muda. O Pedro gostou como está.
 
-### 4. Imagem ao compartilhar
+**`nossa-familia`**
+```text
+Os cochilos de domingo depois do culto, a rotina de se ver só no fim de semana e, agora, as seis idas à rua para o Bentão fazer xixi. Ele chegou para deixar a nossa vida mais bonita, e é com ele que vamos construir o nosso futuro. Te amo, meu amor.
+```
 
-1. Copiar `.agents/prototipo-previa/opcao-1.jpg` (1200×630, 170 KB) para `src/app/opengraph-image.jpg`, sem recomprimir. Simulação da conversa: `.agents/prototipo-previa/previa.html`.
-2. Criar `src/app/opengraph-image.alt.txt`: `Para Luiza: Pedro e Luiza sorrindo dentro de uma coroa de hortênsias, em um campo florido em aquarela`.
-3. Em `src/app/layout.tsx`, no `metadata`: `metadataBase: new URL("https://lupemarriage.vercel.app")`; `openGraph` com o título e a descrição de hoje, `type: "website"`, `locale: "pt_BR"` e `url: "/"`, sem `images` (o arquivo cuida disso); `twitter: { card: "summary_large_image" }`. Título e descrição em constantes.
+**`nosso-pedido`** (tirar o comentário de texto provisório)
+```text
+Depois de seis anos juntos, só faltava uma pergunta.
+```
 
-Ler antes: `node_modules/next/dist/docs/app/api-reference/file-conventions/metadata/opengraph-image.md`.
+**`dra-luiza-uerj`**
+```text
+Foram noites acordadas, madrugadas estudando e dias difíceis até passar no vestibular. Você nunca desistiu, porque sempre soube o que queria. E você conquistou, meu amor! Viver isso ao seu lado foi uma das maiores realizações da minha vida. Eu te amo.
+```
 
-## Não fazer
+**`nossos-dias-14`**
+```text
+Desde 2018, 14 de abril é o nosso dia. Já são oito anos juntos, e aqui está um pouquinho de cada dia 14, do primeiro ao mais recente.
+```
 
-- Não mudar tamanho, lugar nem desenho das flores, a entrada da capa, as pétalas ou a velocidade da parede.
-- Não mudar título, descrição nem `robots`. Não gerar a imagem por código nem criar `twitter-image`.
-- Não testar com o Blob real. Sem `commit` nem `push`.
+### 2. Linha pequena acima do título
+
+`era` passa a ser opcional. Sem ela, `StorySection.tsx` não cria o parágrafo nem deixa espaço vazio. O pedido continua com ela, porque "Rever o pedido" mora ali.
+
+O campo `subtitle` não aparece em lugar nenhum: confirmar com uma busca e remover do tipo e dos dados.
+
+### 3. Legendas das fotos de Medicina (`couple.ts`)
+
+Aparecem com a foto ampliada:
+- `luiza-jaleco-uerj.jpg`: `Futura Dra. Luiza, com brilho nos olhos.`
+- `luiza-uerj-campus.jpg`: `A UERJ, onde o seu sonho começou a virar realidade.`
+- `casal-jaleco-uerj.jpg`: não muda.
+
+### 4. Carta grande (`NEW_YEAR_LETTER`)
+
+Título, data, assinatura e áudio não mudam. Os `paragraphs` passam a ser estes quatro:
+
+```text
+Amor, antes de o ano virar, eu queria parar um pouco o tempo para dizer o quanto sou grato por cada um desses oito anos ao seu lado. Já são quase nove, e eu tenho certeza no meu coração de que a melhor escolha que eu poderia ter feito foi crescer junto com você.
+```
+```text
+Eu me tornei um homem, você se tornou uma mulher, e a gente viu os nossos sonhos se realizarem. Quando você terminou a escola, eu estava lá. Quando eu terminei, você estava. Na primeira habilitação de cada um, também estávamos juntos. A nossa história é tão linda, e eu sou muito grato por tudo o que construímos juntos, como um casal.
+```
+```text
+Eu tenho um orgulho imenso da mulher que você se tornou e da médica que você vai se tornar.
+```
+```text
+Esse é o nosso último Réveillon como noivos. Em 09.08.2027, vamos concretizar aquilo que já estava escrito, aquilo que para Deus já aconteceu, no lugar que escolhemos e com as pessoas que escolhemos. Vai ser o fim de um ciclo e o começo da nossa vida de casados. Obrigado por ser o meu lugar favorito no mundo, meu amor.
+```
+
+### 5. Frase do varal (`LetterLine.tsx`)
+
+```text
+Quatro cartas guardadas para os nossos dias. Vire cada uma e, quando chegar a data, é só abrir.
+```
+
+As quatro mensagens, os motivos e as datas das cartas do varal **não mudam** neste passo.
 
 ---
+
+## Limites
+
+- Só textos, `era` opcional e a remoção de `subtitle`. Nenhuma mudança de CSS, a não ser que uma medida abaixo falhe; nesse caso, relatar antes de mexer.
+- Nome: **Luiza**, sem acento.
+- Sem commit nem push.
+
+## Referência de medidas
+
+O Construtor testou os textos dos capítulos no site publicado, com as fotos dele. A altura de cada capítulo não muda; a parede cede o espaço. Em 390×700, a parede ficou com 406 px (começo), 300 px (Bento) e 360 px (Medicina), com fotos grandes e a cena do Bento inteira. O título do primeiro capítulo ocupa duas linhas no celular.
 
 ## Critérios de Aceitação
 
-Uma rodada no fim, em produção local.
+1. Os textos do site são idênticos aos deste arquivo (comparar por script, não de olho).
+2. Em 390×700, 1366×641 e 1905×928: cada capítulo cabe em uma tela, nada se sobrepõe e não há rolagem lateral.
+3. Bento e Nossos dias 14 sem a linha pequena e sem vão no lugar dela. "Rever o pedido" continua funcionando.
+4. Carta grande aberta em 390×700 e 1366×641: quatro parágrafos, sem corte.
+5. Busca no `src` sem "plantões", "Nosso lar", "Todo 14 de abril" nem `subtitle` de capítulo.
+6. Fotos e ordem do painel iguais: os `id` não mudaram.
+7. `tsc`, `lint` e `build` passam, sem erro no console.
 
-- [x] `tsc`, `lint` e `build` com 0. `/` e `/painel` 200, sem erro no console.
-- [x] 390×700 com densidade 3: a capa parte de 3 pontos e continua em 3 depois de 20 s com a página limitada a 30 quadros. Com quadros de 60 ms, baixa uma vez e para em 2.
-- [x] Uma foto que falha na primeira vez: a flor fica fechada e abre sozinha quando a foto chega. Uma que demora 3 s: igual. Uma que falha sempre: segue fechada, sem círculo azul, e o toque tenta de novo.
-- [x] As oito abertas, com fotos deitadas, em pé e bem compridas (741×1600) no enquadramento máximo: sem lado reto nem azul aparecendo. Conferir em 390×700, 360×640, 1366×641 e 1905×928.
-- [x] Parede: a distância percorrida em 4 s é a mesma parada, rolando para baixo, rolando para cima e rolando com o dedo em cima dela (diferença de até 5%). Arrastar, tocar e setas continuam.
-- [x] HTML de `/` com `og:title`, `og:description`, `og:url`, `og:image` absoluto em `https://lupemarriage.vercel.app`, largura 1200, altura 630, `og:image:alt` e `twitter:card`. O caminho da imagem responde 200, `image/jpeg`, com os mesmos bytes do arquivo.
-- [x] Capturas em `.agents/prova-convite/` com o prefixo `nitidez-`: capa aberta nos quatro tamanhos, com densidade 3 nos dois de celular.
-
----
+Passo pequeno: uma captura por tela basta, sem medir desempenho.
 
 ## Comandos de Validação (PowerShell 5.1)
 
@@ -89,34 +137,27 @@ Encerrar só o servidor da porta 3100 que você abriu. Não tocar no da 3000.
 
 ## Relatório do Executor
 
-**Entregue em 24/12/2026.** Sem `commit` nem `push`. O servidor da porta 3000 não foi reiniciado, e nada foi testado com o Blob real.
+**Entregue em 24/12/2026.** Sem `commit` nem `push`. O servidor da porta 3000 não foi tocado, e nada foi testado com o Blob real.
 
-**Arquivos**
-- `src/lib/retry.ts` (novo): as novas tentativas, após 1, 3 e 8 s e quando a conexão ou a página volta. Usado pela capa e pela parede.
-- `src/components/capa/chegada.ts` (novo): acompanha cada foto até ela estar decodificada.
-- `cena.ts`, `hortensia.ts`, `Capa.tsx` e `capa.module.css`: nitidez, flor que espera a foto, foto ampliada por baixo e versão sem canvas.
-- `gallery/engine.ts`, `wall.ts` e `textures.ts`: sem efeito da rolagem nem do dedo encostado; foto que falhou tenta de novo.
-- `src/app/layout.tsx`, `opengraph-image.jpg` (cópia da `opcao-1.jpg`) e `opengraph-image.alt.txt`.
-- `painel/FlowerCrop.tsx`: só recebeu a constante do fundo azul, que a capa deixou de usar. O painel não mudou.
+**Arquivos:** `src/data/couple.ts` (textos, `era` opcional, sem `subtitle`), `src/components/StorySection.tsx` (sem `era`, sem parágrafo) e `src/components/finale/LetterLine.tsx` (frase do varal). Nenhum CSS mudou. Os textos foram copiados deste arquivo por script.
 
-**Decisões**
-- Se as tentativas acabam, a flor tocada para de respirar, mas ainda abre sozinha se a conexão voltar e a foto chegar.
-- Sem canvas, a flor à espera aparece como a hortênsia dos planos (`PlanFlower`). Antes, a foto que falhava deixava um círculo vazio também ali.
-- Depois de uma pausa, os 12 primeiros quadros ficam fora da conta da nitidez.
+**Resultado de cada critério** (Chrome, cópia do projeto em produção local, com um álbum no formato do publicado)
+1. Descrições, títulos, os quatro parágrafos, as legendas e a frase do varal: o que aparece na página foi comparado com este arquivo por script, e está idêntico.
+2. Nos três tamanhos, cada capítulo tem exatamente a altura da janela abaixo do menu, sem sobreposição nem rolagem lateral. Parede em 390×700: 406 px (começo), 300 (Bento), 268 (pedido) e 360 (Medicina), iguais às medidas de referência.
+3. Bento e Nossos dias 14 sem a linha pequena, com vão de 0 px no lugar dela. "Rever o pedido" recomeça a cena sem sair do lugar (390×700). A cena do Bento funciona em 390 e 1366, e nenhum balão cobre texto ou foto.
+4. Carta aberta com quatro parágrafos e sem corte nos três tamanhos.
+5. Busca no `src` sem "plantões", "Nosso lar", "Todo 14 de abril" nem `subtitle`.
+6. Nenhum `id` mudou; o álbum de teste abriu com as fotos nos mesmos capítulos. `/painel` responde 200, mas as telas de dentro não foram abertas.
+7. `tsc`, `lint` e `build` 0. Nenhum erro no console.
 
-**Resultado de cada critério** (Chrome, cópia do projeto em produção local, com um álbum de teste)
-1. `tsc`, `lint` e `build` 0. `/` e `/painel` 200, sem erro no console. A prévia na porta 3000 também abre as oito.
-2. 390×700, densidade 3: a 30 quadros, ficou em 3 por 20 s. Com quadros de 60 ms, baixou uma vez para 2 e ficou. Em 1366×641 com densidade 2, baixou para 1,5.
-3. Foto que falha, que demora 3 s depois do toque e que falha sempre: flor fechada, sem círculo azul, contagem parada; abre sozinha quando a foto chega, ou depois de um novo toque. Também com a volta da conexão (evento `online` simulado), com movimento reduzido e sem canvas.
-4. As oito no enquadramento máximo (deitadas, em pé, 900×1600 e 741×1600), nos quatro tamanhos: nenhum lado reto nem azul.
-5. Parede, distância em 4 s: em 390×700, 59,5 px parada, 59,5 descendo, 59,7 subindo e 59,5 com o dedo em cima, nos dois sentidos. Em 1366×641, 106,9 px nos três casos na fileira que dá a volta. A outra fileira ali é curta e vai e volta, então a distância depende do ponto do balanço; o relógio dela andou os mesmos 4,00 s. Arraste com inércia, setas, toque e mouse em cima (30% do ritmo) continuam. Uma foto que falhou duas vezes voltou sozinha.
-6. Todas as tags no HTML, com `og:image` absoluto, 1200×630 e texto alternativo. A imagem responde 200, `image/jpeg`, com os mesmos bytes.
-7. Quatro capturas `nitidez-`, as de celular com densidade 3. Usam as fotos extremas do teste, não as escolhidas pelo Pedro.
+Capturas: `textos-390.jpg`, `textos-1366.jpg` e `textos-1905.jpg` em `.agents/prova-convite/`.
 
-**Não testado:** iPhone, Safari e Firefox; Modo Pouca Energia de verdade; a prévia no WhatsApp, que só existe depois de publicar. FPS e memória não foram medidos com a capa em densidade 3 em um telefone real.
+**Para o Construtor decidir:** as mensagens das cartas do varal e uma fala da cena do pedido ("Melhor médica...") não estavam neste passo e continuam como antes. A fala trata a Luiza como já médica, o que este passo corrigiu no capítulo e na carta.
+
+**Não testado:** iPhone, Safari e Firefox.
 
 ---
 
 # FILA
 
-Vazia.
+**Aguardando o Pedro decidir, não executar:** editar pelo painel as mensagens das cartas do varal. Ele quer escrever a da "Virada do ano" depois.

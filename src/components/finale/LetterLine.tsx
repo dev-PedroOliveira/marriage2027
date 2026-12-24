@@ -82,8 +82,8 @@ export function LetterLine() {
       <header className={styles.heading}>
         <h2 id="titulo-2027">2027, o nosso ano</h2>
         <p>
-          Quatro cartas guardadas para os nossos dias. Vire cada uma para ver quando
-          abre.
+          Quatro cartas guardadas para os nossos dias. Vire cada uma e, quando
+          chegar a data, é só abrir.
         </p>
       </header>
 

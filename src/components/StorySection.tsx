@@ -54,10 +54,12 @@ function Chapter({ chapter, tone, paused, open, onOpen }: ChapterProps) {
     >
       <div className={styles.space}>
         <div className={styles.text}>
-          <p className={styles.era}>
-            {era}
-            {scene === "pedido" && <span ref={setReplaySlot} />}
-          </p>
+          {era && (
+            <p className={styles.era}>
+              {era}
+              {scene === "pedido" && <span ref={setReplaySlot} />}
+            </p>
+          )}
           {/* No pedido, dá para subir no título */}
           <h2 data-piso={scene === "pedido" ? "" : undefined}>{title}</h2>
           <p className={styles.description}>{description}</p>

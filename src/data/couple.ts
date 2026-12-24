@@ -31,9 +31,9 @@ export type StoryImage = StoryMedia;
 
 export interface StoryChapter {
   id: string;
-  era: string;
+  /** Linha pequena acima do título. */
+  era?: string;
   title: string;
-  subtitle: string;
   description: string;
   /** As três primeiras são as maiores da parede de fotos e começam no centro. */
   images: StoryMedia[];
@@ -66,10 +66,9 @@ export const STORY_CHAPTERS: StoryChapter[] = [
   {
     id: "onde-tudo-comecou",
     era: "Desde 14 de abril de 2018",
-    title: "Onde tudo começou, ainda tão novos",
-    subtitle: "O começo de uma história que virou destino",
+    title: "Onde tudo começou, o início da nossa história",
     description:
-      "Os primeiros registros de nós dois, ainda tão novos e sem imaginar o tamanho da vida linda que construiríamos lado a lado.",
+      "Alguns dos nossos primeiros momentos juntos. A gente era muito novo e não tinha noção do quanto ainda ia ser feliz. Esse é o primeiro capítulo da nossa história. Obrigado por tudo, meu amor.",
     images: CHAPTER_1_PHOTOS.map((n, idx) =>
       galleryPhoto(n, `Nosso começo — memória ${idx + 1} de Luiza e Pedro`),
     ),
@@ -78,7 +77,6 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     id: "oito-anos-juntos",
     era: "Nossa vida",
     title: "Crescer juntos foi a melhor escolha",
-    subtitle: "As conquistas que vivemos lado a lado",
     description:
       "Terminar a escola, tirar a primeira habilitação, comemorar cada conquista: a gente cresceu lado a lado, um torcendo pelo outro.",
     images: [
@@ -100,11 +98,9 @@ export const STORY_CHAPTERS: StoryChapter[] = [
   },
   {
     id: "nossa-familia",
-    era: "Nosso lar",
     title: "A vida simples com o Bento",
-    subtitle: "Os dias calmos que já têm cara de casa nossa",
     description:
-      "Nos domingos preguiçosos, nos cochilos no sofá e na rotina leve ao lado do Bento, já dá para sentir o gostinho da família que estamos construindo.",
+      "Os cochilos de domingo depois do culto, a rotina de se ver só no fim de semana e, agora, as seis idas à rua para o Bentão fazer xixi. Ele chegou para deixar a nossa vida mais bonita, e é com ele que vamos construir o nosso futuro. Te amo, meu amor.",
     images: [
       photo(
         "/media/pedro-cachorro-sofa.jpg",
@@ -130,24 +126,21 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     id: "nosso-pedido",
     era: "O dia do sim",
     title: "Nosso pedido de casamento",
-    subtitle: "A pergunta mais fácil de responder",
-    // Texto provisório: o Pedro ainda vai contar como foi
     description:
-      "Depois de tantos anos lado a lado, faltava só uma pergunta.",
+      "Depois de seis anos juntos, só faltava uma pergunta.",
     images: [],
   },
   {
     id: "dra-luiza-uerj",
     era: "Medicina UERJ",
-    title: "Ver você realizar o sonho do jaleco",
-    subtitle: "Orgulho de acompanhar de perto a futura Dra. Luiza",
+    title: "Ver você realizar o seu sonho",
     description:
-      "Entre estudos, plantões e corredores da UERJ, ver a sua dedicação à Medicina e o carinho com que você cuida das pessoas só me faz te admirar ainda mais.",
+      "Foram noites acordadas, madrugadas estudando e dias difíceis até passar no vestibular. Você nunca desistiu, porque sempre soube o que queria. E você conquistou, meu amor! Viver isso ao seu lado foi uma das maiores realizações da minha vida. Eu te amo.",
     images: [
       photo(
         "/media/luiza-jaleco-uerj.jpg",
         "Luiza de jaleco da Medicina UERJ",
-        "Dra. Luiza — vocação, entrega e brilho nos olhos.",
+        "Futura Dra. Luiza, com brilho nos olhos.",
       ),
       photo(
         "/media/casal-jaleco-uerj.jpg",
@@ -157,17 +150,15 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       photo(
         "/media/luiza-uerj-campus.jpg",
         "Luiza no campus da UERJ",
-        "Os dias na UERJ que moldaram esse sonho.",
+        "A UERJ, onde o seu sonho começou a virar realidade.",
       ),
     ],
   },
   {
     id: "nossos-dias-14",
-    era: "Todo 14 de abril",
     title: "Nossos dias 14",
-    subtitle: "Os nossos aniversários de namoro",
     description:
-      "Desde 2018, 14 de abril é o nosso dia. Já foram oito aniversários de namoro, e cada um deles guarda um pedaço da gente.",
+      "Desde 2018, 14 de abril é o nosso dia. Já são oito anos juntos, e aqui está um pouquinho de cada dia 14, do primeiro ao mais recente.",
     images: [],
   },
 ];
@@ -221,10 +212,10 @@ export const NEW_YEAR_LETTER: NewYearLetter = {
   title: "Para você, antes de 2027 começar",
   dateLabel: "Na virada de 2026 para 2027",
   paragraphs: [
-    "Luiza, antes de o relógio virar para o nosso ano, eu queria parar um pouco o tempo para dizer o quanto sou grato por cada um desses oito anos ao seu lado — já quase nove em 14 de abril. Crescer com você foi a escolha mais certa da minha vida.",
-    "Ver a dedicação com que você trilha a Medicina na UERJ, o carinho no jeito de cuidar das pessoas e o brilho nos seus olhos quando veste o jaleco só me fazem te admirar mais a cada dia. Eu tenho um orgulho imenso da mulher e da médica que você está se tornando.",
-    "Até nos dias mais simples — nos nossos descansos no sofá com o Bento, nos risos sem pressa e na paz de estar em casa — você transforma rotina em lar. Com você, o futuro nunca parece distante; ele já mora aqui.",
-    "Este é o nosso último Réveillon como noivos. Em 09.08.2027, vamos dizer sim no cenário que escolhemos juntos e começar o capítulo mais bonito da nossa história. Obrigado por ser o meu lugar favorito no mundo.",
+    "Amor, antes de o ano virar, eu queria parar um pouco o tempo para dizer o quanto sou grato por cada um desses oito anos ao seu lado. Já são quase nove, e eu tenho certeza no meu coração de que a melhor escolha que eu poderia ter feito foi crescer junto com você.",
+    "Eu me tornei um homem, você se tornou uma mulher, e a gente viu os nossos sonhos se realizarem. Quando você terminou a escola, eu estava lá. Quando eu terminei, você estava. Na primeira habilitação de cada um, também estávamos juntos. A nossa história é tão linda, e eu sou muito grato por tudo o que construímos juntos, como um casal.",
+    "Eu tenho um orgulho imenso da mulher que você se tornou e da médica que você vai se tornar.",
+    "Esse é o nosso último Réveillon como noivos. Em 09.08.2027, vamos concretizar aquilo que já estava escrito, aquilo que para Deus já aconteceu, no lugar que escolhemos e com as pessoas que escolhemos. Vai ser o fim de um ciclo e o começo da nossa vida de casados. Obrigado por ser o meu lugar favorito no mundo, meu amor.",
   ],
   signature: "Com todo o meu amor, Pedro",
   audioSrc: null,
