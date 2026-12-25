@@ -2,125 +2,55 @@
 
 Status: aprovado
 
-> **Passo 31: os textos do Pedro.** O Passo 30 (flores nítidas, parede em ritmo constante e imagem do link) foi auditado, aceito e publicado no commit `aa0e0e3`.
-
 ---
+
+# Passo 38 — A paisagem nova da capa
 
 ## Contexto & Objetivo
 
-O Pedro achou os textos dos capítulos e da carta genéricos e ditou os novos. O Construtor deixou a redação final abaixo. **Copiar palavra por palavra**: não melhorar, não encurtar, não trocar pontuação e não acrescentar travessão.
+O Pedro escolheu uma paisagem nova para a capa do site ("Para Luiza"): colinas com ciprestes e lavanda, em aquarela. A lavanda original é roxa; ele aprovou a versão **azul**, para combinar com as hortênsias e com a cor do casamento (25/12).
 
-Havia também um erro de fato: em Medicina, a Luiza **passou no vestibular e entrou** na UERJ. Ela ainda não se formou nem dá plantão.
+**O Passo 37 (o curta no fim do site) foi auditado e aceito.** A capa e a abertura do curta foram refeitas com a paisagem nova, com os mesmos nomes de arquivo. O código do curta não muda.
 
-**Nada muda no visual**, nas fotos, na ordem dos capítulos, nas cenas nem no painel.
+## Material (já está no lugar, não gerar de novo)
 
----
+| Arquivo | O que mudou |
+|---|---|
+| `assets/convite/paisagem-ciprestes.jpg` | A pintura original que o Pedro mandou |
+| `scripts/convite/paisagem.mjs` | Novo: pinta a lavanda de azul, clareia atrás do texto e no chão das flores e grava a paisagem |
+| `public/convite/paisagem.webp` | A paisagem nova: 2672×1530, 493 KB |
+| `public/media/curta-nossa-historia.webp` | A capa do curta com a paisagem nova: 1920×1080. O título "A nossa história, até aqui" vai de 21% a 48% da altura |
+| `public/media/curta-nossa-historia.mp4` | O curta com a abertura nova; mesma duração, mesma música |
 
-## Especificação
+## Especificação / Arquivos
 
-### 1. Capítulos (`src/data/couple.ts`)
+### 1. Alterar `src/components/capa/capa.module.css`
 
-Não mudar nenhum `id`: é por ele que o painel guarda as fotos.
+No celular e no tablet em pé cabe só um pedaço da pintura, e no centro não há cipreste. Deslocar a imagem para ele aparecer:
 
-| `id` | `era` | `title` |
-|---|---|---|
-| `onde-tudo-comecou` | Desde 14 de abril de 2018 | Onde tudo começou, o início da nossa história |
-| `oito-anos-juntos` | *(não muda)* | *(não muda)* |
-| `nossa-familia` | *(sai)* | *(não muda)* |
-| `nosso-pedido` | *(não muda)* | *(não muda)* |
-| `dra-luiza-uerj` | *(não muda)* | Ver você realizar o seu sonho |
-| `nossos-dias-14` | *(sai)* | *(não muda)* |
+- Em `.paisagem`, trocar `50% 100%` por `var(--lado) 100%`, com `--lado: 72%` como padrão.
+- No `@media (min-width: 600px)` que já existe: `--lado: 50%` só quando a janela for deitada. Usar `@media (min-width: 600px) and (min-aspect-ratio: 4 / 3)`, em um bloco próprio.
+- `.paisagem::after` herda o fundo (`background: inherit`): conferir que ele acompanha o deslocamento, sem emenda.
+- `background: #cfe3f2` da `.cena` continua: é a cor enquanto a imagem carrega.
 
-`description` de cada um:
+### 2. Alterar `scripts/convite/recortar.mjs`
 
-**`onde-tudo-comecou`**
-```text
-Alguns dos nossos primeiros momentos juntos. A gente era muito novo e não tinha noção do quanto ainda ia ser feliz. Esse é o primeiro capítulo da nossa história. Obrigado por tudo, meu amor.
-```
+Tirar só o bloco que grava `paisagem` (o `save` que lê `paisagem.png`), porque ele apagaria a paisagem nova. No comentário do topo, dizer que a paisagem é de `paisagem.mjs`. Não rodar o script. **Não apagar** `assets/convite/paisagem.png`.
 
-**`oito-anos-juntos`**: não muda. O Pedro gostou como está.
+### 3. Mais nada
 
-**`nossa-familia`**
-```text
-Os cochilos de domingo depois do culto, a rotina de se ver só no fim de semana e, agora, as seis idas à rua para o Bentão fazer xixi. Ele chegou para deixar a nossa vida mais bonita, e é com ele que vamos construir o nosso futuro. Te amo, meu amor.
-```
-
-**`nosso-pedido`** (tirar o comentário de texto provisório)
-```text
-Depois de seis anos juntos, só faltava uma pergunta.
-```
-
-**`dra-luiza-uerj`**
-```text
-Foram noites acordadas, madrugadas estudando e dias difíceis até passar no vestibular. Você nunca desistiu, porque sempre soube o que queria. E você conquistou, meu amor! Viver isso ao seu lado foi uma das maiores realizações da minha vida. Eu te amo.
-```
-
-**`nossos-dias-14`**
-```text
-Desde 2018, 14 de abril é o nosso dia. Já são oito anos juntos, e aqui está um pouquinho de cada dia 14, do primeiro ao mais recente.
-```
-
-### 2. Linha pequena acima do título
-
-`era` passa a ser opcional. Sem ela, `StorySection.tsx` não cria o parágrafo nem deixa espaço vazio. O pedido continua com ela, porque "Rever o pedido" mora ali.
-
-O campo `subtitle` não aparece em lugar nenhum: confirmar com uma busca e remover do tipo e dos dados.
-
-### 3. Legendas das fotos de Medicina (`couple.ts`)
-
-Aparecem com a foto ampliada:
-- `luiza-jaleco-uerj.jpg`: `Futura Dra. Luiza, com brilho nos olhos.`
-- `luiza-uerj-campus.jpg`: `A UERJ, onde o seu sonho começou a virar realidade.`
-- `casal-jaleco-uerj.jpg`: não muda.
-
-### 4. Carta grande (`NEW_YEAR_LETTER`)
-
-Título, data, assinatura e áudio não mudam. Os `paragraphs` passam a ser estes quatro:
-
-```text
-Amor, antes de o ano virar, eu queria parar um pouco o tempo para dizer o quanto sou grato por cada um desses oito anos ao seu lado. Já são quase nove, e eu tenho certeza no meu coração de que a melhor escolha que eu poderia ter feito foi crescer junto com você.
-```
-```text
-Eu me tornei um homem, você se tornou uma mulher, e a gente viu os nossos sonhos se realizarem. Quando você terminou a escola, eu estava lá. Quando eu terminei, você estava. Na primeira habilitação de cada um, também estávamos juntos. A nossa história é tão linda, e eu sou muito grato por tudo o que construímos juntos, como um casal.
-```
-```text
-Eu tenho um orgulho imenso da mulher que você se tornou e da médica que você vai se tornar.
-```
-```text
-Esse é o nosso último Réveillon como noivos. Em 09.08.2027, vamos concretizar aquilo que já estava escrito, aquilo que para Deus já aconteceu, no lugar que escolhemos e com as pessoas que escolhemos. Vai ser o fim de um ciclo e o começo da nossa vida de casados. Obrigado por ser o meu lugar favorito no mundo, meu amor.
-```
-
-### 5. Frase do varal (`LetterLine.tsx`)
-
-```text
-Quatro cartas guardadas para os nossos dias. Vire cada uma e, quando chegar a data, é só abrir.
-```
-
-As quatro mensagens, os motivos e as datas das cartas do varal **não mudam** neste passo.
-
----
-
-## Limites
-
-- Só textos, `era` opcional e a remoção de `subtitle`. Nenhuma mudança de CSS, a não ser que uma medida abaixo falhe; nesse caso, relatar antes de mexer.
-- Nome: **Luiza**, sem acento.
-- Sem commit nem push.
-
-## Referência de medidas
-
-O Construtor testou os textos dos capítulos no site publicado, com as fotos dele. A altura de cada capítulo não muda; a parede cede o espaço. Em 390×700, a parede ficou com 406 px (começo), 300 px (Bento) e 360 px (Medicina), com fotos grandes e a cena do Bento inteira. O título do primeiro capítulo ocupa duas linhas no celular.
+Título, frase, contagem, hortênsias, flores do campo, pétalas e a dissolvência do pé do campo ficam como estão.
 
 ## Critérios de Aceitação
 
-1. Os textos do site são idênticos aos deste arquivo (comparar por script, não de olho).
-2. Em 390×700, 1366×641 e 1905×928: cada capítulo cabe em uma tela, nada se sobrepõe e não há rolagem lateral.
-3. Bento e Nossos dias 14 sem a linha pequena e sem vão no lugar dela. "Rever o pedido" continua funcionando.
-4. Carta grande aberta em 390×700 e 1366×641: quatro parágrafos, sem corte.
-5. Busca no `src` sem "plantões", "Nosso lar", "Todo 14 de abril" nem `subtitle` de capítulo.
-6. Fotos e ordem do painel iguais: os `id` não mudaram.
-7. `tsc`, `lint` e `build` passam, sem erro no console.
-
-Passo pequeno: uma captura por tela basta, sem medir desempenho.
+- [x] A capa mostra a paisagem nova em 1920×950, 1366×650, 768×1024 e 390×700.
+- [x] Em 390×700 e em 768×1024 aparece pelo menos um cipreste inteiro, à direita.
+- [x] A frase, a contagem e "Toque nas flores" se leem bem nos quatro tamanhos.
+- [x] Não há falha branca nas bordas, nem com o movimento do mouse levando a paisagem para os lados.
+- [x] No pé da capa não aparece emenda nem repetição visível da lavanda, e a passagem para o primeiro capítulo continua suave.
+- [x] As oito hortênsias abrem as fotos, e a oitava faz a ventania, como antes.
+- [x] O curta mostra a capa nova, toca do começo ao fim, e a capa some sem salto: o vídeo abre com a mesma paisagem.
+- [x] Nenhum erro no console, e nada mais mudou no site.
 
 ## Comandos de Validação (PowerShell 5.1)
 
@@ -128,36 +58,66 @@ Passo pequeno: uma captura por tela basta, sem medir desempenho.
 npx tsc --noEmit
 npm run lint
 npm run build
-node node_modules/next/dist/bin/next start -p 3100
 ```
 
-Encerrar só o servidor da porta 3100 que você abriu. Não tocar no da 3000.
+- Antes do `build`, conferir se há servidor aberto em `3000`, `3100` ou `3101`. Se não for seu, perguntar ao Pedro.
+- **Limpar o cache de imagens antes de testar** (`.next/cache/images`): a capa do curta manteve o nome, e o servidor pode mostrar a antiga.
+- Capturas em modo de produção nos quatro tamanhos: capa parada, capa com três flores abertas, o pé da capa com o começo do primeiro capítulo e a seção do curta.
+
+## Git
+
+- Não fazer commit nem push sem o Pedro pedir.
+- `assets/video-historia/` e `assets/musica/` ficam fora do Git (`.gitignore`).
 
 ---
 
 ## Relatório do Executor
 
-**Entregue em 24/12/2026.** Sem `commit` nem `push`. O servidor da porta 3000 não foi tocado, e nada foi testado com o Blob real.
+**Passo 38 entregue em 25/12/2026.** Sem commit, push nem deploy.
 
-**Arquivos:** `src/data/couple.ts` (textos, `era` opcional, sem `subtitle`), `src/components/StorySection.tsx` (sem `era`, sem parágrafo) e `src/components/finale/LetterLine.tsx` (frase do varal). Nenhum CSS mudou. Os textos foram copiados deste arquivo por script.
+### O que foi feito
+- **`src/components/capa/capa.module.css`**: a paisagem usa `--lado`, com um valor para cada formato de janela.
+- **`scripts/convite/recortar.mjs`**: saiu o bloco que gravava a paisagem, e o comentário do topo aponta para `paisagem.mjs`. O script não foi rodado, e `assets/convite/paisagem.png` continua no lugar.
 
-**Resultado de cada critério** (Chrome, cópia do projeto em produção local, com um álbum no formato do publicado)
-1. Descrições, títulos, os quatro parágrafos, as legendas e a frase do varal: o que aparece na página foi comparado com este arquivo por script, e está idêntico.
-2. Nos três tamanhos, cada capítulo tem exatamente a altura da janela abaixo do menu, sem sobreposição nem rolagem lateral. Parede em 390×700: 406 px (começo), 300 (Bento), 268 (pedido) e 360 (Medicina), iguais às medidas de referência.
-3. Bento e Nossos dias 14 sem a linha pequena, com vão de 0 px no lugar dela. "Rever o pedido" recomeça a cena sem sair do lugar (390×700). A cena do Bento funciona em 390 e 1366, e nenhum balão cobre texto ou foto.
-4. Carta aberta com quatro parágrafos e sem corte nos três tamanhos.
-5. Busca no `src` sem "plantões", "Nosso lar", "Todo 14 de abril" nem `subtitle`.
-6. Nenhum `id` mudou; o álbum de teste abriu com as fotos nos mesmos capítulos. `/painel` responde 200, mas as telas de dentro não foram abertas.
-7. `tsc`, `lint` e `build` 0. Nenhum erro no console.
+### Diferença da especificação
+**No celular (até 599 px), `--lado` é 78%, e não 72%.** Com 72%, em 390×700, o cipreste da direita ficava atrás de uma hortênsia e o menor atrás de outra, e o critério pede um inteiro. Com 78%, dois ciprestes caem nos vãos entre as flores da primeira fileira. Conferido em 390×700, 360×640, 430×740 e 390×844. No tablet em pé continua 72% e, na janela deitada, 50%, como pedido.
 
-Capturas: `textos-390.jpg`, `textos-1366.jpg` e `textos-1905.jpg` em `.agents/prova-convite/`.
+### Comandos
+| Comando | Resultado |
+|---|---|
+| `npx tsc --noEmit` | 0 |
+| `npm run lint` | 0 erros |
+| `npm run build` | 0 |
 
-**Para o Construtor decidir:** as mensagens das cartas do varal e uma fala da cena do pedido ("Melhor médica...") não estavam neste passo e continuam como antes. A fala trata a Luiza como já médica, o que este passo corrigiu no capítulo e na carta.
+Não havia servidor aberto. O cache `.next/cache/images` foi apagado antes dos testes. O servidor de teste (porta 3101) já foi encerrado.
 
-**Não testado:** iPhone, Safari e Firefox.
+### Validação no Chrome, em modo de produção
+| Critério | Resultado |
+|---|---|
+| Paisagem nova | Nos quatro tamanhos pedidos e em 844×390 |
+| Ciprestes | 390×700: dois inteiros, entre as flores. 768×1024: dois inteiros, à direita |
+| Leitura | Contraste medido sobre a pintura, no trecho mais escuro atrás de cada texto: de 5,3 para cima. Exceção: "Toque nas flores" em 390×700 dá 4,3, por causa da ponta do cipreste na borda da pastilha, fora das letras |
+| Bordas | A pintura passa da cena em pelo menos 8 px de cada lado, com o mouse nos dois cantos |
+| Pé da capa | Sem emenda. Sem as flores, dá para notar de leve a lavanda repetida no canto esquerdo em 1920 px; com as flores, não aparece |
+| Flores | As oito abrem, a oitava faz a ventania, e tocar de novo abre a foto grande |
+| Curta | Capa nova nos quatro tamanhos. Tocou do começo ao fim em velocidade 4x, sem travar nem pular. A capa some para o papel claro, e a mesma paisagem aparece em seguida |
+| Console | Limpo em todos os testes |
+
+### Não testado
+- iPhone, Safari e Firefox.
+- As outras seções não foram repetidas, porque nenhum código delas mudou.
+
+### Observações
+- Com uma flor da primeira fileira aberta no celular, a foto cobre parte de um cipreste. É esperado: a coroa aberta é maior que o vão.
+- A imagem do link no WhatsApp (`src/app/opengraph-image.jpg`) foi refeita pelo Construtor com a paisagem nova. O Pedro autorizou publicar os Passos 37 e 38 em 25/12/2026.
+
+### Capturas
+Em `.agents/prova-convite/`: `paisagem-*` (capa, três flores, ventania e pé) e `curta-*` (atualizadas com a capa nova).
 
 ---
 
 # FILA
 
-**Aguardando o Pedro decidir, não executar:** editar pelo painel as mensagens das cartas do varal. Ele quer escrever a da "Virada do ano" depois.
+**Aguardando o Pedro:**
+- A mensagem da carta "Virada do ano", até 30/12.
+- O teste do curta no iPhone dele, depois de publicado: tocar em "Assistir", virar o celular, fechar no meio e continuar, e ver até o fim.

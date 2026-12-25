@@ -48,3 +48,7 @@ next-env.d.ts
 
 # Capturas de teste, com fotos pessoais
 /.agents/prova-convite/
+
+# Material de montagem do curta: fica só neste computador (o site usa public/media/curta-nossa-historia.mp4)
+/assets/video-historia/
+/assets/musica/

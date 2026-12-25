@@ -17,9 +17,11 @@
 }
 
 .paisagem {
+  /* Em pé cabe só um pedaço da pintura. No celular, dois ciprestes caem entre as hortênsias */
+  --lado: 78%;
   position: absolute;
   inset: -16px -16px calc(var(--sobra) - 16px);
-  background: url("/convite/paisagem.webp") 50% 100% / cover no-repeat;
+  background: url("/convite/paisagem.webp") var(--lado) 100% / cover no-repeat;
   will-change: transform;
 }
 
@@ -273,12 +275,22 @@
     min-height: calc(max(100svh, 36rem) + var(--sobra));
   }
 
+  .paisagem {
+    --lado: 72%;
+  }
+
   .campo {
     min-height: 15rem;
   }
 
   .seta {
     display: grid;
+  }
+}
+
+@media (min-width: 600px) and (min-aspect-ratio: 4 / 3) {
+  .paisagem {
+    --lado: 50%;
   }
 }
 

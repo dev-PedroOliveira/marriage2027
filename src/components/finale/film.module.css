@@ -1,0 +1,201 @@
+/* Na frente das pétalas, como os planos */
+.film {
+  position: relative;
+  z-index: 2;
+  margin: clamp(56px, 9vh, 96px) auto 0;
+  scroll-margin-top: 5rem;
+}
+
+.heading {
+  padding: 0 20px;
+  text-align: center;
+}
+
+.heading h2 {
+  color: var(--accent-strong);
+  font-family: var(--font-didone), Georgia, serif;
+  font-size: clamp(2.4rem, 3.6vw, 3.5rem);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+.heading p {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 1.0625rem;
+  text-wrap: balance;
+}
+
+/* A altura da janela manda na largura: título e vídeo aparecem juntos.
+   O mínimo é só para o celular deitado, em que a conta deixaria a capa menor que o botão */
+.frame {
+  width: min(var(--wide), max(22rem, calc((100svh - 17rem) * 16 / 9)));
+  margin: clamp(18px, 3vh, 28px) auto 0;
+  padding: 12px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(43, 70, 100, 0.14),
+    0 22px 44px -22px rgba(43, 70, 100, 0.38);
+}
+
+.box {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 2px;
+  background: #dfebf5;
+}
+
+.box video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A caixa corta o que passa da borda: o contorno do foco fica para dentro */
+.box video:focus-visible:not(:fullscreen) {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -2px;
+}
+
+/* ---------- Capa ---------- */
+
+.cover {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  cursor: pointer;
+}
+
+.cover:focus-visible {
+  outline-offset: -6px;
+}
+
+/* Atrás do contorno do foco, que senão some embaixo dela */
+.cover img {
+  z-index: -1;
+  object-fit: cover;
+}
+
+/* Some aos poucos; no fim, volta de uma vez, antes de o vídeo pular para o começo */
+.cover[inert] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 400ms ease,
+    visibility 0s 400ms;
+}
+
+.invite {
+  position: absolute;
+  top: 74%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  translate: -50% -50%;
+}
+
+.circle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  box-shadow: 0 10px 24px -10px rgba(43, 70, 100, 0.6);
+  color: #fff;
+  transition: scale 300ms ease;
+}
+
+.circle svg {
+  width: 40%;
+  height: 40%;
+}
+
+.play {
+  fill: currentColor;
+  translate: 8% 0; /* O triângulo pesa para a esquerda */
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 18px;
+  border-radius: 1.4rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--accent-strong);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.label small {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+@media (hover: hover) {
+  .cover:hover .circle {
+    scale: 1.06;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .waiting {
+    animation: turn 900ms linear infinite;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (max-width: 767px) {
+  .heading p {
+    font-size: 1rem;
+  }
+
+  .frame {
+    width: var(--wide);
+    padding: 9px;
+  }
+
+  .invite {
+    gap: 10px;
+  }
+
+  .circle {
+    width: 56px;
+    height: 56px;
+  }
+
+  .label {
+    padding: 7px 14px;
+    font-size: 0.9375rem;
+  }
+
+  .label small {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover[inert],
+  .circle {
+    transition: none;
+  }
+
+  .cover:hover .circle {
+    scale: none;
+  }
+}

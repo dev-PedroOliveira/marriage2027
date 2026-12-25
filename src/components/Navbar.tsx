@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { label: "Nossa história", href: "#historia" },
   { label: "Carta", href: "#carta" },
   { label: "2027", href: "#2027" },
+  { label: "O curta", href: "#curta" },
 ] as const;
 
 export function Navbar() {

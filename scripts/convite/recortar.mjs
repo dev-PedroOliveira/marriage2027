@@ -1,4 +1,5 @@
 // Recorta os desenhos de assets/convite/ e grava em public/convite/.
+// A paisagem da capa não sai daqui: ela é de paisagem.mjs.
 // Uso: node scripts/convite/recortar.mjs
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import sharp from "sharp";
@@ -111,17 +112,7 @@ await save(
   { quality: 86 },
 );
 
-/* ---------- Campo: paisagem e peças das flores ---------- */
-
-await save(
-  // Fora as falhas brancas das laterais. Ampliada aqui para não borrar em tela larga
-  sharp(`${FROM}/paisagem.png`)
-    .extract({ left: 70, top: 0, width: 1204, height: 756 })
-    .resize(1806, null, { kernel: "lanczos3" })
-    .sharpen({ sigma: 1.1, m1: 0.6, m2: 1.4 }),
-  "paisagem",
-  { quality: 76 },
-);
+/* ---------- Campo: peças das flores ---------- */
 
 // Caixas x0, y0, x1, y1 em flores.png
 const PIECES = {
